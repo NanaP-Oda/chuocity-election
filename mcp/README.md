@@ -1,0 +1,70 @@
+# 中央区長・区議会議員選挙Wiki の MCP サーバー（読み取り専用）
+
+公開用 SQLite（`db/export_sqlite.py` で作る）をイメージに入れ、Cloud Run で動かす MCP サーバーです。
+接続先：https://chuocity-election.web.app/mcp （認証なし）
+
+- 読むだけ。書き込みの道具はありません。SQLite は `file:…?mode=ro&immutable=1` と `PRAGMA query_only` で開き、SQL はすべてプレースホルダ
+- Streamable HTTP で `/mcp`。状態を持たない（stateless）・答えは JSON（SSE を使わない）。Firebase Hosting の rewrite を通すため
+- すべての答えに `notice`（注記）・`notes`（種類ごとの注記）・`sources`（出典の URL）・`data_version`（データの版）を付けます
+- 運営者の名義は「NanaP Oda」（サーバーの説明と注記に入れています）
+
+## 道具
+
+| 道具 | すること | 主な入力 |
+|---|---|---|
+| `search_members` | 議員（と過去の候補者）を名前・かな・会派で探す | query, current_only, faction, limit, offset |
+| `get_member` | 議員 1 人の全体（任期・立候補と得票・会派と党籍・役職・経歴・委員会・連絡先（公表分）・発信媒体・未確認事項） | person_id |
+| `get_member_speeches` | 議員 1 人の一般質問・委員会での質疑の一覧。先頭に件数の集計（種類 × 任期。サイトの議員のページと同じ数え方） | person_id, kind, period, date_from, date_to, limit, offset |
+| `search_bills` | 議案・請願などを件名で探す | query, year, kind, divided_only, limit, offset |
+| `get_bill_votes` | 議案 1 件の議決・会派ごとの賛否・議員ごとの賛否（記録と導出） | bill_id |
+| `get_member_votes` | 議員 1 人の賛否の一覧と件数 | person_id, choice, divided_only, year, limit, offset |
+| `search_speeches` | 会議録の発言を語で探す（発言の一部と speech_id を返す） | query, person_id, date_from, date_to, limit, offset |
+| `get_speech` | 質疑 1 つ（質問と答弁のセット）を原文のまま | speech_id, limit, offset |
+| `get_pledges` | 公約の項目・分野とテーマのタグ・原文と出典（1 回 50 件まで） | person_id, election_id, query, limit, offset |
+| `get_ward_stats` | 中央区の統計（区・都などの公式統計の値）：値・単位・時点・地域・区分と出典。計算した値は `computed` に分けて返す | field, query, category, area, population_scope, year_from, year_to, latest_only, catalog, limit, offset |
+
+- 会議録の検索：3 文字以上の語は全文検索（FTS5 trigram、`detail=none`）の索引を `LIKE` で引きます。2 文字以下はもとの表をそのまま `LIKE`
+- 写真・投稿の本文は SQLite に入っていません。公約の原文は、サイトと同じ扱い（削除の申し出があった人の分は入れない）で表 `pledge_text` に入れています
+- 会議録の原文・公約の原文は各発言者・各候補者の著作物で、このリポジトリのライセンスは及びません（`data/README.md`）
+
+## 使いすぎ・重い問い合わせへの備え
+
+| 上限 | 値 | 変え方 |
+|---|---|---|
+| 1 回の件数 | 50 件（get_speech は 30 発言）。既定 20 | コード（`MAX_LIMIT`） |
+| ページ送り | offset 5,000 まで | コード（`MAX_OFFSET`） |
+| 入力の長さ | 検索語 50 文字・5 語まで。ID は形を正規表現で確かめる | コード |
+| 問い合わせの時間 | 3 秒で打ち切る | 環境変数 `QUERY_TIMEOUT_S` |
+| 答えの大きさ | 200,000 バイトまで。超えたら一覧の後ろから削り、`truncated` に理由を書く | 環境変数 `MAX_RESPONSE_BYTES` |
+| 同時に動かす問い合わせ | 1 台 4 つまで | 環境変数 `MAX_CONCURRENT_QUERIES` |
+| リクエストの大きさ | 64 KiB まで | コード（`MAX_REQUEST_BODY_BYTES`） |
+
+Cloud Run は最大 2 台・同時 20・1 vCPU / 1 GiB・タイムアウト 30 秒・最小 0 台で動かしています（`deploy/README.md`）。
+
+## 手元で動かす
+
+```
+# 1. 公開用 SQLite を作る（作業用の PostgreSQL が要る。確かめが全部 OK の時だけ build/public_<版>.sqlite ができる）
+python -X utf8 db/export_sqlite.py
+
+# 2. サーバーを起こす（Python 3.13。pip install -r mcp/requirements.txt）
+DB_PATH=build/public_r20261209.sqlite HOST=127.0.0.1 PORT=18080 python -X utf8 mcp/server.py
+
+# 3. 全部の道具を呼んで確かめる（公式 SDK のクライアント）
+python -X utf8 mcp/test_client.py http://127.0.0.1:18080/mcp
+```
+
+- `python mcp/server.py --self-check`：データが読み取り専用で開け、全文検索が引けるかだけ確かめて終わる（イメージを作る時にも回す）
+- 公開用 SQLite は、このリポジトリには入れていません（作業用の DB から作るため）。中身は `data/public/` の CSV とほぼ同じで、加えて会議録の発言の原文と公約の原文が入ります
+
+## イメージを作る
+
+リポジトリの根から：
+
+```
+docker build -f mcp/Dockerfile --build-arg DB_FILE=build/public_r20261210.sqlite -t chuocity-mcp:r20261210 .
+```
+
+- 根の `.dockerignore` が、`mcp/server.py`・`mcp/requirements.txt`・`build/public_*.sqlite` 以外を全部はじきます
+- イメージの中で `server.py --self-check` を回します。通らなければイメージはできません
+- Cloud Build で作る手順は `deploy/README.md`

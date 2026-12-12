@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<!--
+  OGP 画像（1200×630）の版。make_ogp.py が headless Chrome で撮る（?v=a|b|c|d で案を切り替える。既定は d）。
+  色は src/styles/tokens.css と同じ値、字はサイトと同じ並び（Windows では Noto Sans JP）。
+  区・区議会の公式に見えないように：ロゴ・紋章・写真・区の配色は使わない。「個人運営・非公式」はヘッダーの札と同じ見た目。
+  X の summary_large_image は上下・左右が少し切れることがある。真ん中の正方形（630×630）だけを見せる所もあるので、
+  既定の案 d は字をすべて真ん中の 560px 幅に置く（a〜c は中央の 1040×550 の中）。
+-->
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<style>
+  :root {
+    --c-accent: #1d6a72; --c-accent-strong: #14525a; --c-accent-soft: #e8f2f3; --c-accent-line: #c5dcdf;
+    --c-ink: #1d2327; --c-ink-2: #4a545c; --c-ink-3: #6b757d;
+    --c-line: #e2e6ea; --c-line-strong: #b9c3c8; --c-bg: #f6f7f8; --c-surface: #ffffff; --c-surface-2: #f8f9fa;
+    --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body { font-family: var(--font-sans); color: var(--c-ink); background: var(--c-surface); -webkit-font-smoothing: antialiased; }
+  .frame { position: relative; width: 1200px; height: 630px; }
+  .name { font-weight: 700; font-size: 62px; line-height: 1.2; letter-spacing: .02em; white-space: nowrap; }
+  /* ヘッダーの「個人運営・非公式」と同じ見た目（字・枠・地の色）を大きくしたもの */
+  .unofficial { display: inline-block; font-size: 24px; line-height: 1.4; color: var(--c-ink-2); padding: 4px 16px;
+    border: 2px solid var(--c-line-strong); border-radius: 5px; background: var(--c-surface-2); white-space: nowrap; }
+  .lead { font-size: 34px; line-height: 1.6; color: var(--c-ink); font-weight: 500; }
+  .elec { font-size: 26px; line-height: 1.5; color: var(--c-ink-2); }
+  .elec b { color: var(--c-accent-strong); font-weight: 700; }
+  .url { font-size: 20px; color: var(--c-ink-3); letter-spacing: .02em; }
+
+  /* 案 A：白地・左寄せ。ヘッダーのロゴの前の小さな四角と、罫線1本 */
+  .a .box { position: absolute; left: 100px; top: 96px; width: 1000px; }
+  .a .name::before { content: ""; display: inline-block; width: 30px; height: 30px; background: var(--c-accent); border-radius: 4px;
+    margin-right: 22px; vertical-align: 6px; }
+  .a .unofficial { margin: 22px 0 0 52px; }
+  .a hr { border: 0; border-top: 2px solid var(--c-line); margin: 34px 0 30px; }
+  .a .elec { margin-top: 26px; }
+  .a .url { position: absolute; right: 100px; bottom: 62px; }
+  .a .rule-top { position: absolute; left: 0; top: 0; width: 1200px; height: 8px; background: var(--c-accent); }
+
+  /* 案 B：ページの地（薄い灰色）に、サイトのヘッダーと同じ白い帯。帯にサイト名と札、下に一言 */
+  .b { background: var(--c-bg); }
+  .b .bar { position: absolute; left: 0; top: 118px; width: 1200px; height: 150px; background: var(--c-surface);
+    border-top: 2px solid var(--c-line); border-bottom: 2px solid var(--c-line); }
+  .b .bar-in { position: absolute; left: 96px; right: 96px; top: 0; height: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .b .name { font-size: 50px; }
+  .b .unofficial { font-size: 21px; padding: 3px 14px; }
+  .b .name::before { content: ""; display: inline-block; width: 26px; height: 26px; background: var(--c-accent); border-radius: 4px;
+    margin-right: 20px; vertical-align: 5px; }
+  .b .body { position: absolute; left: 100px; right: 100px; top: 312px; }
+  .b .elec { margin-top: 24px; }
+  .b .url { position: absolute; right: 100px; bottom: 62px; }
+
+  /* 案 C：中央揃え。サイト名の上下に細い罫線、札はサイト名の上 */
+  .c .box { position: absolute; left: 80px; right: 80px; top: 70px; text-align: center; }
+  .c .name { font-size: 64px; padding: 18px 0 22px; border-top: 3px solid var(--c-accent); border-bottom: 1px solid var(--c-line-strong); margin: 22px 40px 0; }
+  .c .lead { margin-top: 30px; }
+  .c .elec { margin-top: 22px; }
+  .c .url { margin-top: 26px; }
+  /* 案 D（既定）：真ん中の正方形（左右 285px を除いた 630×630）で切られても読めるように、字はすべて真ん中の 560px 幅に縦に積む。
+     左右の外側は地の色と罫線だけ（字を置かない）。上の細い帯はアクセントの色 */
+  .d { background: var(--c-bg); }
+  .d .col { position: absolute; left: 285px; top: 0; width: 630px; height: 630px; background: var(--c-surface);
+    border-left: 2px solid var(--c-line); border-right: 2px solid var(--c-line); }
+  .d .rule-top { position: absolute; left: 0; top: 0; width: 1200px; height: 8px; background: var(--c-accent); }
+  .d .box { position: absolute; left: 320px; width: 560px; top: 0; height: 630px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; padding-top: 8px; }
+  .d .unofficial { font-size: 22px; padding: 3px 14px; }
+  .d .name { font-size: 54px; line-height: 1.22; letter-spacing: 0; margin-top: 22px; }
+  .d .name::after { content: ""; display: block; width: 56px; height: 3px; background: var(--c-accent); margin: 20px auto 0; }
+  .d .lead { font-size: 25px; line-height: 1.6; margin-top: 20px; }
+  .d .elec { font-size: 22px; margin-top: 16px; }
+  .d .url { font-size: 18px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  const v = new URLSearchParams(location.search).get("v") || "d";
+  const NAME = "中央区長・区議会議員選挙Wiki";
+  const UNOFF = `<span class="unofficial">個人運営・非公式</span>`;
+  const LEAD = `中央区議会議員の経歴・議会での質問・<br>議案への賛否・選挙公約を、出典つきで。`;
+  const ELEC = `<b>2027年4月</b>　中央区長選挙・中央区議会議員選挙`;
+  const URL_ = `chuocity-election.web.app`;
+  const html = {
+    a: `<div class="frame a"><div class="rule-top"></div><div class="box">
+          <div class="name">${NAME}</div>${UNOFF}<hr>
+          <p class="lead">${LEAD}</p><p class="elec">${ELEC}</p></div>
+        <div class="url">${URL_}</div></div>`,
+    b: `<div class="frame b"><div class="bar"><div class="bar-in"><div class="name">${NAME}</div>${UNOFF}</div></div>
+          <div class="body"><p class="lead">${LEAD}</p><p class="elec">${ELEC}</p></div>
+          <div class="url">${URL_}</div></div>`,
+    c: `<div class="frame c"><div class="box">${UNOFF}<div class="name">${NAME}</div>
+          <p class="lead">${LEAD}</p><p class="elec">${ELEC}</p><p class="url">${URL_}</p></div></div>`,
+    d: `<div class="frame d"><div class="col"></div><div class="rule-top"></div><div class="box">${UNOFF}
+          <div class="name">中央区長・区議会議員<br>選挙Wiki</div>
+          <p class="lead">${LEAD}</p><p class="elec"><b>2027年4月</b><br>中央区長選挙・中央区議会議員選挙</p>
+          <p class="url">${URL_}</p></div></div>`,
+  }[v];
+  document.getElementById("root").innerHTML = html;
+</script>
+</body>
+</html>

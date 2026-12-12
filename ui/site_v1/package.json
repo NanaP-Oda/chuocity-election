@@ -1,0 +1,6 @@
+{
+  "name": "chuo-kugikai-site",
+  "private": true,
+  "type": "module",
+  "description": "中央区議会の情報サイト（静的）。tools/build.py が DB から JSON を作り、tools/render.mjs が HTML を作る。依存パッケージなし"
+}

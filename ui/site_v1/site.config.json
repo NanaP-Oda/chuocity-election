@@ -1,0 +1,30 @@
+{
+  "as_of": "2026-12-11",
+  "base_url": "https://chuocity-election.web.app",
+  "site_name": "中央区長・区議会議員選挙Wiki",
+  "site_name_suffix": "",
+  "noindex": false,
+  "mockbar": false,
+  "operator": {
+    "name": "NanaP Oda",
+    "links": [
+      {
+        "label": "note",
+        "url": "https://note.com/nanap_oda"
+      },
+      {
+        "label": "X",
+        "url": "https://x.com/NanapOda1989"
+      }
+    ]
+  },
+  "corrections_contact": {
+    "text": "当面、X のダイレクトメッセージ（{account}）でお受けします",
+    "account": "@NanapOda1989",
+    "url": "https://x.com/NanapOda1989"
+  },
+  "election_commission": {
+    "label": "中央区選挙管理委員会（中央区ホームページの「選挙」）",
+    "url": "https://www.city.chuo.lg.jp/kusei/senkyo/index.html"
+  }
+}

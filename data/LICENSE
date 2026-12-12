@@ -1,0 +1,45 @@
+データのライセンス（data/ 以下）
+
+data/ 以下のデータは、クリエイティブ・コモンズ 表示 4.0 国際（CC BY 4.0）で提供します。
+https://creativecommons.org/licenses/by/4.0/deed.ja
+https://creativecommons.org/licenses/by/4.0/legalcode.ja
+
+帰属表示：中央区長・区議会議員選挙Wiki（NanaP Oda）
+例）「出典：中央区長・区議会議員選挙Wiki（NanaP Oda）https://chuocity-election.web.app 」。加工した場合は、その旨を添えてください。
+
+リポジトリのコード（data/ 以外）は MIT ライセンスです（リポジトリの根の LICENSE）。
+
+
+■ ライセンスの対象外
+
+次のものには、このデータのライセンスは及びません。それぞれの出典の利用条件に従ってください。
+
+1. 中央区議会・中央区・東京都・国などの公表物の記載をそのまま用いた部分
+   （議案の件名・要旨、議決結果の記載、統計表の項目名など。例：pub/bill.csv の summary、pub/decision.csv の vote_text）
+   出典は各行の source_id（→ pub/source.csv の url）にあります。
+
+2. 本人・第三者の文の引用
+   （本人のサイト・ブログ等からの短い引用、質問の項目など。例：pub/activity_participant.csv の self_framing、
+   pub/activity_report.csv の quote、pub/pledge_followup.csv の what の引用部分、pub/speech_topic.csv の topic）
+   著作権は各著作者にあります。出典は各行の source_id にあります。
+
+列ごとの扱いは data/public/README.md と data/public/pub/column_license.csv に記載しています。
+
+
+■ 含めていないもの
+
+次のものは、このデータに含めていません。取得先（URL・ページ・番号）だけを記載しています。
+
+- 会議録の原文（発言の文章）：各発言者の著作物です。pub/speech_remark.csv の text と pub/speech.csv の range_start・range_end は空欄です。
+  原文は pub/speech.csv の minutes_url（中央区議会ホームページの会議録）で確認してください。
+- 公約の原文：各候補者・政党の著作物です。取得先は pub/pledge_source.csv・pub/party_pledge.csv にあります（選挙公報は中央区選挙管理委員会、ほかは本人・政党の文書）。
+- 写真：含めていません（withheld.csv に一覧）。
+- X などの投稿の本文：含めていません。投稿の URL だけを pub/source.csv に記載しています。
+
+一覧は data/public/withheld.csv です。
+
+
+■ ご注意
+
+このデータは、個人が AI を使って公開情報から収集したもので、個々の内容は検証していません。
+正確性・完全性は保証しません。利用の際は出典で確認してください。

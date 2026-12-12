@@ -1,0 +1,63 @@
+/* デザイントークン ― 色・余白・文字の大きさ。部品の CSS はここの変数だけを使う */
+:root {
+  /* 色: 白地＋落ち着いたアクセント1色（青緑）。グラデーション・影・ネオンは使わない */
+  --c-accent: #1d6a72;
+  --c-accent-strong: #14525a;
+  --c-accent-soft: #e8f2f3;
+  --c-accent-line: #c5dcdf;
+
+  --c-ink: #1d2327;        /* 本文 */
+  --c-ink-2: #4a545c;      /* 補助の文字 */
+  --c-ink-3: #6b757d;      /* 注記 */
+  --c-ink-faint: #b6bcc2;  /* 0 など */
+  --c-line: #e2e6ea;       /* 罫線 */
+  --c-line-strong: #b9c3c8;
+  --c-bg: #f6f7f8;         /* ページの地 */
+  --c-surface: #ffffff;    /* カード */
+  --c-surface-2: #f8f9fa;  /* 表の見出し・引用 */
+  --c-unknown-bg: #eef0f2;
+
+  --c-mock-bg: #fff8e6;    /* 試作版の帯（公開時に外す） */
+  --c-mock-line: #f0e2bd;
+  --c-mock-ink: #6b5a2b;
+
+  /* 文字 */
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Yu Gothic", "YuGothic", "Meiryo", sans-serif;
+  --fs-xs: 11px;
+  --fs-sm: 12.5px;
+  --fs-md: 13.5px;
+  --fs-base: 15px;
+  --fs-h3: 16.5px;
+  --fs-h2: 21px;
+  --fs-h1: 30px;
+  --fs-stat: 26px;
+  --lh-base: 1.75;
+  --lh-tight: 1.5;
+
+  /* 余白（4px 刻み） */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 20px;
+  --sp-6: 24px;
+  --sp-8: 32px;
+  --sp-10: 40px;
+
+  /* 形 */
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --page-max: 1040px;
+  --header-h: 56px;      /* 固定のヘッダーの高さ（罫線込み）。左のパネル・区分線・目次の貼りつく位置もこれ */
+  --pagenav-h: 56px;     /* 議員ページの目次の高さ（#… で飛んだ時の余白に使う） */
+}
+
+@media (max-width: 640px) {
+  :root {
+    --fs-base: 14.5px;
+    --fs-h1: 25px;
+    --fs-h2: 18.5px;
+    --fs-stat: 22px;
+  }
+}

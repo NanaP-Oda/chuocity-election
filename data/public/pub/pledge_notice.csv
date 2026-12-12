@@ -1,0 +1,2 @@
+﻿id,person_id,org_id,status,sent_on,inquiry_id,removal,removal_requested_on,removal_requested_at,removal_switched_at,note
+NT0001,P0001,,未送付,,,なし,,,,送らない方針（運営者の判断 2026-12-09）。公約は原文のまま載せ、申し出はサイトの窓口で受ける
