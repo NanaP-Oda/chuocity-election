@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1760" height="800" viewBox="0 0 1760 800" font-family="Yu Gothic UI, Meiryo, sans-serif">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <style>
+      .grp{fill:#f5f6f8;stroke:#d1d5db;stroke-width:1.5}
+      .gl{font-size:18px;font-weight:700;fill:#1f2937}
+      .box{fill:#ffffff;stroke:#6b7280;stroke-width:1.5}
+      .key{fill:#ffffff;stroke:#1f4e8c;stroke-width:2.5}
+      .cell{fill:#f5f6f8;stroke:#9ca3af;stroke-width:1.2}
+      .priv{fill:#fff7f0;stroke:#c2410c;stroke-width:1.5;stroke-dasharray:6 4}
+      .gate{fill:#fdeee3;stroke:#c2410c;stroke-width:1.5}
+      .t{font-size:16px;font-weight:700;fill:#1f2937}
+      .tk{font-size:16px;font-weight:700;fill:#1f4e8c}
+      .tc{font-size:14px;font-weight:700;fill:#1f2937}
+      .s{font-size:13px;fill:#4b5563}
+      .lb{font-size:12.5px;fill:#374151}
+      .go{font-size:14px;font-weight:700;fill:#c2410c}
+      .po{font-size:12px;fill:#c2410c}
+      .ln{stroke:#374151;stroke-width:1.6;fill:none;marker-end:url(#ar)}
+    </style>
+  </defs>
+
+  <rect x="0" y="0" width="1760" height="800" fill="#ffffff"/>
+
+  <!-- タイトル -->
+  <text x="30" y="58" font-size="26" font-weight="700" fill="#111827">中央区議会 議員情報サイト　システム構成</text>
+  <text x="1730" y="58" font-size="14" fill="#6b7280" text-anchor="end">2026-12-09</text>
+
+  <!-- ===== 作業用サーバー ===== -->
+  <rect class="grp" x="30" y="100" width="520" height="660" rx="8"/>
+  <text class="gl" x="50" y="134">作業用サーバー（非公開）</text>
+
+  <!-- 正本 -->
+  <rect class="box" x="60" y="165" width="460" height="70" rx="5"/>
+  <text class="t" x="78" y="194">正本データ（CSV・git で管理）</text>
+  <text class="s" x="78" y="218">直した履歴がすべて残る</text>
+
+  <path class="ln" d="M290,235 L290,263"/>
+  <text class="lb" x="302" y="254">読み込み・自動チェック</text>
+
+  <!-- 作業用 DB -->
+  <rect class="box" x="60" y="265" width="460" height="125" rx="5"/>
+  <text class="t" x="78" y="293">作業用 DB（PostgreSQL）</text>
+  <text class="s" x="78" y="315">すべてのデータを持つ。正本から毎回作り直す</text>
+
+  <rect class="cell" x="76" y="327" width="136" height="50" rx="4"/>
+  <text class="tc" x="144" y="348" text-anchor="middle">公開分</text>
+  <text class="s" x="144" y="368" text-anchor="middle">MCP・サイトに出す</text>
+
+  <rect class="cell" x="222" y="327" width="136" height="50" rx="4"/>
+  <text class="tc" x="290" y="348" text-anchor="middle">サイト用</text>
+  <text class="s" x="290" y="368" text-anchor="middle">写真・公約の原文</text>
+
+  <rect class="priv" x="368" y="327" width="136" height="50" rx="4"/>
+  <text class="tc" x="436" y="348" text-anchor="middle" fill="#c2410c">非公開分</text>
+  <text class="po" x="436" y="368" text-anchor="middle">クラウドに置かない</text>
+
+  <!-- 書き出し -->
+  <path class="ln" d="M170,390 L170,428"/>
+  <text class="lb" x="182" y="414">サイトを生成</text>
+  <path class="ln" d="M410,390 L410,428"/>
+  <text class="lb" x="422" y="414">公開分だけ書き出す</text>
+
+  <rect class="box" x="60" y="430" width="220" height="100" rx="5"/>
+  <text class="t" x="78" y="460">静的サイト</text>
+  <text class="s" x="78" y="484">全ページ・JSON を</text>
+  <text class="s" x="78" y="505">前もって作る</text>
+
+  <rect class="key" x="300" y="430" width="220" height="100" rx="5"/>
+  <text class="tk" x="318" y="460">公開用 DB（SQLite）</text>
+  <text class="s" x="318" y="484">公開してよい行だけ</text>
+  <text class="s" x="318" y="505">書き出すたびに検証</text>
+
+  <!-- ===== 公開の関門 ===== -->
+  <text class="go" x="660" y="385" text-anchor="middle">運営者の確認</text>
+  <text class="po" x="660" y="405" text-anchor="middle">OK の後だけ公開</text>
+  <rect class="gate" x="645" y="418" width="30" height="302" rx="4"/>
+
+  <!-- ===== Google Cloud ===== -->
+  <rect class="grp" x="760" y="100" width="620" height="660" rx="8"/>
+  <text class="gl" x="780" y="134">Google Cloud（公開側・書き込みの入口なし）</text>
+
+  <!-- Cloud Run -->
+  <rect class="box" x="790" y="165" width="570" height="100" rx="5"/>
+  <text class="t" x="808" y="203">Cloud Run</text>
+  <text class="s" x="808" y="228">MCP サーバー（読む道具だけ）</text>
+  <rect class="key" x="1090" y="181" width="252" height="68" rx="4"/>
+  <text class="tk" x="1106" y="209">公開用 DB（SQLite）</text>
+  <text class="s" x="1106" y="233">イメージに同梱・読み取り専用</text>
+
+  <!-- Artifact Registry -->
+  <rect class="box" x="790" y="430" width="310" height="100" rx="5"/>
+  <text class="t" x="808" y="460">Artifact Registry</text>
+  <text class="s" x="808" y="484">コンテナイメージ</text>
+  <text class="s" x="808" y="505">（MCP サーバー＋公開用 DB（SQLite））</text>
+
+  <path class="ln" d="M945,430 L945,267"/>
+  <text class="lb" x="933" y="352" text-anchor="end">イメージを取得して起動</text>
+
+  <!-- Firebase Hosting -->
+  <rect class="box" x="790" y="610" width="570" height="115" rx="5"/>
+  <text class="t" x="808" y="639">Firebase Hosting</text>
+  <text class="s" x="808" y="663">静的サイト（ページは前もって作ったもの）</text>
+  <text class="s" x="808" y="685">公開した版を残し、前の版にすぐ戻せる</text>
+
+  <path class="ln" d="M1200,610 L1200,267"/>
+  <text class="lb" x="1212" y="352">/mcp を転送（rewrite）</text>
+
+  <!-- 作業 → クラウド -->
+  <path class="ln" d="M520,480 L788,480"/>
+  <text class="lb" x="580" y="454" text-anchor="middle">SQLite を</text>
+  <text class="lb" x="580" y="470" text-anchor="middle">イメージに同梱</text>
+
+  <path class="ln" d="M170,530 L170,700 L788,700"/>
+  <text class="lb" x="400" y="690" text-anchor="middle">サイトを配置</text>
+
+  <!-- ===== 利用者 ===== -->
+  <rect class="grp" x="1500" y="560" width="230" height="200" rx="8"/>
+  <text class="gl" x="1520" y="590">利用者</text>
+
+  <rect class="box" x="1520" y="606" width="190" height="56" rx="5"/>
+  <text class="t" x="1536" y="631">ブラウザで見る人</text>
+  <text class="s" x="1536" y="652">パソコン・スマホ</text>
+
+  <rect class="box" x="1520" y="684" width="190" height="56" rx="5"/>
+  <text class="t" x="1536" y="709">AI から使う人</text>
+  <text class="s" x="1536" y="730">MCP クライアント</text>
+
+  <path class="ln" d="M1520,634 L1362,634"/>
+  <text class="lb" x="1440" y="624" text-anchor="middle">サイトを見る</text>
+  <path class="ln" d="M1520,712 L1362,712"/>
+  <text class="lb" x="1440" y="702" text-anchor="middle">同じドメインの /mcp</text>
+</svg>

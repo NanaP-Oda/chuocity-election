@@ -1,0 +1,14 @@
+# Cloud Build に上げるものを絞る（gcloud builds submit が読む）。.dockerignore と同じ考え方：通すものだけ書く
+# build_image.sh は、まず通すファイルだけを一時のフォルダに写し、そこから上げる。これは二重の守り
+# 正本（data/v3。priv が入る）・収集物・サイト・設計は上げない（design/07 §2「priv は GCP に上げない」）
+*
+!mcp/
+!mcp/Dockerfile
+!mcp/server.py
+!mcp/requirements.txt
+!build/
+!build/public_r*.sqlite
+build/*.tmp.sqlite
+build/*.ng.sqlite
+!.dockerignore
+!cloudbuild.yaml

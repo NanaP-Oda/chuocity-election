@@ -1,0 +1,268 @@
+-- 公開用 SQLite のビュー（db/export_sqlite.py が流す）。2026-12-09（構築作業 A）
+-- もとは db/schema/30_views.sql の pub のビュー。中身（行）は作業用 DB と同じになるように書き直した。
+-- 同じになっているかは checks_sqlite.py が毎回、全部の行を比べて確かめる（30_views.sql を直したら、ここも直す）
+--
+-- PostgreSQL からの書き直し
+--   スキーマ（pub.）           付けない（公開用 SQLite には pub しか無い）
+--   真偽                       0 / 1
+--   日付                       'YYYY-MM-DD' の文字。±infinity は '0000-01-01' / '9999-12-31'
+--   bool_or                    max
+--   FILTER (WHERE …)           CASE を集計の中に
+--   array_agg / string_agg     group_concat（並べた下の問い合わせから。区切りは OSS データの CSV と同じ ;）
+--   DISTINCT ON                ROW_NUMBER() OVER (PARTITION BY …)
+--   x = ANY(配列)              x IN (SELECT …)
+--   v_*_bounds（下ごしらえ）   ビューにしない（OSS データでも出さない）。使うビューの中に WITH で持つ
+
+DROP VIEW IF EXISTS v_person_source;
+DROP VIEW IF EXISTS v_activity_count;
+DROP VIEW IF EXISTS v_faction_opposed;
+DROP VIEW IF EXISTS v_election_summary;
+DROP VIEW IF EXISTS v_term_count_check;
+DROP VIEW IF EXISTS v_person_overview;
+DROP VIEW IF EXISTS v_current_affiliation;
+DROP VIEW IF EXISTS v_vote_uncertain;
+DROP VIEW IF EXISTS v_person_vote;
+
+-- 個人の賛否（1人・1つの議決に1行。記録＞申告＞導出の強い方）。basis=導出 は画面で必ず「導出値」と書く
+CREATE VIEW v_person_vote AS
+WITH d AS (
+  SELECT id AS decision_id, is_unanimous, ballot, meeting_id,
+         COALESCE(decided_earliest, '0000-01-01') AS d0,
+         COALESCE(decided_latest,   '9999-12-31') AS d1
+  FROM decision
+),
+affiliation_bounds AS (
+  SELECT a.id AS affiliation_id, a.person_id, a.org_id, o.kind AS org_kind,
+         COALESCE(a.start_earliest, '0000-01-01') AS s_poss,
+         COALESCE(a.start_latest,   '9999-12-31') AS s_sure,
+         CASE WHEN a.is_ongoing THEN '9999-12-31' ELSE COALESCE(a.end_latest,   '9999-12-31') END AS e_poss,
+         CASE WHEN a.is_ongoing THEN '9999-12-31' ELSE COALESCE(a.end_earliest, '0000-01-01') END AS e_sure
+  FROM affiliation a JOIN org o ON o.id = a.org_id
+),
+term_bounds AS (
+  SELECT t.id AS term_id, t.person_id,
+         COALESCE(t.start_earliest, '0000-01-01') AS s_poss,
+         COALESCE(t.start_latest,   '9999-12-31') AS s_sure,
+         CASE WHEN t.is_ongoing THEN '9999-12-31' ELSE COALESCE(t.end_latest,   '9999-12-31') END AS e_poss,
+         CASE WHEN t.is_ongoing THEN '9999-12-31' ELSE COALESCE(t.end_earliest, '0000-01-01') END AS e_sure
+  FROM term t
+),
+recusal AS (
+  SELECT DISTINCT decision_id, person_id FROM sanction WHERE decision_id IS NOT NULL
+),
+absent AS (
+  SELECT d.decision_id, a.person_id
+  FROM d JOIN meeting_attendance a ON a.meeting_id = d.meeting_id AND a.status = '欠席'
+  WHERE NOT d.is_unanimous
+    AND NOT EXISTS (SELECT 1 FROM recusal r WHERE r.decision_id = d.decision_id AND r.person_id = a.person_id)
+),
+cand AS (
+  SELECT d.decision_id, b.person_id, b.org_id,
+         max(b.s_sure <= d.d0 AND b.e_sure > d.d1) AS org_sure
+  FROM d
+  JOIN affiliation_bounds b
+    ON b.org_kind = '会派' AND b.s_poss <= d.d1 AND b.e_poss > d.d0
+  WHERE NOT d.is_unanimous AND d.ballot = '通常'
+    AND EXISTS (SELECT 1 FROM faction_vote fv WHERE fv.decision_id = d.decision_id)
+  GROUP BY d.decision_id, b.person_id, b.org_id
+),
+per AS (
+  SELECT decision_id, person_id, count(*) AS n_orgs, max(org_sure) AS any_sure,
+         group_concat(org_id, ';') AS candidate_org_ids
+  FROM (SELECT * FROM cand ORDER BY decision_id, person_id, org_id)
+  GROUP BY decision_id, person_id
+),
+derived_faction AS (
+  SELECT p.decision_id, p.person_id,
+         CASE WHEN p.n_orgs = 1 AND p.any_sure THEN '確定' ELSE '不確定' END AS certainty,
+         p.candidate_org_ids,
+         (SELECT CASE WHEN count(DISTINCT fv.choice) = 1 AND count(*) = p.n_orgs THEN min(fv.choice) END
+            FROM faction_vote fv
+           WHERE fv.decision_id = p.decision_id
+             AND fv.org_id IN (SELECT c.org_id FROM cand c WHERE c.decision_id = p.decision_id AND c.person_id = p.person_id)) AS choice
+  FROM per p
+  WHERE NOT EXISTS (SELECT 1 FROM recusal r WHERE r.decision_id = p.decision_id AND r.person_id = p.person_id)
+    AND NOT EXISTS (SELECT 1 FROM absent ab WHERE ab.decision_id = p.decision_id AND ab.person_id = p.person_id)
+),
+derived_unanimous AS (
+  SELECT d.decision_id, tb.person_id,
+         max(tb.s_sure <= d.d0 AND tb.e_sure > d.d1) AS in_term_sure,
+         max(a.status) AS attendance
+  FROM d
+  JOIN term_bounds tb ON tb.s_poss <= d.d1 AND tb.e_poss > d.d0
+  LEFT JOIN meeting_attendance a ON a.meeting_id = d.meeting_id AND a.person_id = tb.person_id
+  WHERE d.is_unanimous AND d.ballot = '通常'
+    AND NOT EXISTS (SELECT 1 FROM recusal r WHERE r.decision_id = d.decision_id AND r.person_id = tb.person_id)
+  GROUP BY d.decision_id, tb.person_id
+),
+allv AS (
+SELECT pv.decision_id, pv.person_id, pv.choice AS choice, pv.basis,
+       NULL AS derived_from, '確定' AS certainty, NULL AS candidate_org_ids,
+       pv.choice AS display_text,
+       CASE WHEN pv.basis = '本人の申告' THEN 2 ELSE 1 END AS basis_rank,
+       pv.source_id
+FROM person_vote pv
+UNION ALL
+SELECT df.decision_id, df.person_id, df.choice, '導出', '会派の賛否', df.certainty, df.candidate_org_ids,
+       CASE WHEN df.choice IS NOT NULL AND df.certainty = '確定' THEN df.choice
+            WHEN df.choice IS NOT NULL THEN df.choice || '（会派は不確定）'
+            WHEN df.certainty = '不確定' THEN '不明（候補の会派で賛否が分かれる、または記録が無い）'
+            ELSE '不明（会派の賛否の記録が無い）' END,
+       3, NULL
+FROM derived_faction df
+UNION ALL
+SELECT du.decision_id, du.person_id,
+       CASE WHEN du.in_term_sure AND du.attendance = '出席' THEN '賛成'
+            WHEN du.in_term_sure AND du.attendance = '欠席' THEN '欠席' END,
+       '導出',
+       CASE du.attendance WHEN '出席' THEN '全会一致（出席確認）'
+                          WHEN '欠席' THEN '全会一致（欠席）'
+                          ELSE '全会一致（出席未確認）' END,
+       CASE WHEN du.in_term_sure THEN '確定' ELSE '不確定' END,
+       NULL,
+       CASE WHEN du.in_term_sure AND du.attendance = '出席' THEN '賛成'
+            WHEN du.in_term_sure AND du.attendance = '欠席' THEN '欠席'
+            ELSE '全会一致（出席未確認）' END,
+       3, NULL
+FROM derived_unanimous du
+UNION ALL
+SELECT ab.decision_id, ab.person_id, '欠席', '導出', '会議録の出欠（欠席）', '確定', p.candidate_org_ids,
+       '欠席', 3, NULL
+FROM absent ab LEFT JOIN per p ON p.decision_id = ab.decision_id AND p.person_id = ab.person_id
+UNION ALL
+SELECT r.decision_id, r.person_id, NULL, '導出', '除斥（本人の懲罰の議決）', '確定', NULL,
+       '除斥（本人の懲罰の議決のため加わらない）', 3, NULL
+FROM recusal r
+),
+ranked AS (
+  SELECT a.*, ROW_NUMBER() OVER (
+           PARTITION BY a.decision_id, a.person_id
+           ORDER BY a.basis_rank, (a.certainty = '確定') DESC, (a.choice IS NOT NULL) DESC, a.basis) AS rn
+  FROM allv a
+)
+SELECT decision_id, person_id, choice, basis, derived_from, certainty, candidate_org_ids,
+       display_text, basis_rank, source_id
+FROM ranked WHERE rn = 1;
+
+-- 不確定になった導出の一覧
+CREATE VIEW v_vote_uncertain AS
+SELECT decision_id, person_id, derived_from, candidate_org_ids, choice, display_text
+FROM v_person_vote
+WHERE basis = '導出' AND certainty = '不確定';
+
+-- 今の所属（会派・党籍）。続いているか分からない（NULL）ものも「未確認」として出す
+CREATE VIEW v_current_affiliation AS
+SELECT a.person_id, a.org_id, o.kind AS org_kind, o.name AS org_name, o.short_name AS org_short_name,
+       a.is_ongoing, a.certainty,
+       CASE WHEN a.is_ongoing THEN '続いている' ELSE '続いているか未確認' END AS status_text,
+       a.id AS affiliation_id, a.source_id
+FROM affiliation a JOIN org o ON o.id = a.org_id
+WHERE a.is_ongoing IS NULL OR a.is_ongoing <> 0;
+
+-- 人の要約。当選回数の表示は名簿の値（official_term_count）を使う
+CREATE VIEW v_person_overview AS
+SELECT p.id AS person_id, p.display_name, p.display_kana,
+       p.birth_earliest AS birth_date_if_exact,
+       (p.birth_earliest IS NOT NULL AND p.birth_earliest = p.birth_latest)                          AS birth_is_exact,
+       p.official_term_count, p.official_term_count_as_of,
+       (SELECT count(*) FROM candidacy c WHERE c.person_id = p.id
+                                       AND c.result IN ('当選','繰上当選','無投票当選'))             AS times_elected_counted,
+       (SELECT count(*) FROM term t WHERE t.person_id = p.id)                                       AS terms_counted,
+       (SELECT count(*) FROM candidacy c WHERE c.person_id = p.id)                                  AS candidacies,
+       EXISTS (SELECT 1 FROM term t WHERE t.person_id = p.id AND t.is_ongoing)                      AS is_incumbent,
+       EXISTS (SELECT 1 FROM term t WHERE t.person_id = p.id)                                       AS has_served,
+       (SELECT t.seat_number FROM term t WHERE t.person_id = p.id AND t.is_ongoing LIMIT 1)         AS seat_number,
+       (SELECT group_concat(nm, '・') FROM (
+          SELECT COALESCE(ca.org_short_name, ca.org_name) AS nm
+            FROM v_current_affiliation ca
+           WHERE ca.person_id = p.id AND ca.org_kind = '会派' AND ca.is_ongoing
+           ORDER BY ca.org_id))                                                                     AS current_faction
+FROM person p;
+
+-- 名簿の当選回数 と DB の当選回数の突き合わせ
+CREATE VIEW v_term_count_check AS
+SELECT o.person_id, o.display_name, o.official_term_count, o.official_term_count_as_of,
+       o.times_elected_counted, o.terms_counted,
+       CASE WHEN o.official_term_count = o.times_elected_counted THEN '一致'
+            WHEN o.official_term_count > o.times_elected_counted
+              THEN '名簿の方が多い（DB に無い古い選挙・補欠選挙の当選の可能性）'
+            ELSE '食い違い（DB の方が多い）' END AS check_result
+FROM v_person_overview o
+WHERE o.official_term_count IS NOT NULL;
+
+-- 選挙の要約（立候補から数える）
+CREATE VIEW v_election_summary AS
+SELECT e.id AS election_id, e.vote_date, e.seats,
+       count(CASE WHEN c.result IS NOT NULL THEN c.id END)                                AS candidates,
+       count(CASE WHEN c.result IN ('当選','繰上当選','無投票当選') THEN c.id END)        AS winners,
+       min(CASE WHEN c.result IN ('当選','繰上当選','無投票当選') THEN c.votes END)       AS lowest_winner_votes,
+       max(CASE WHEN c.result = '落選' THEN c.votes END)                                  AS runner_up_votes
+FROM election e LEFT JOIN candidacy c ON c.election_id = e.id
+GROUP BY e.id, e.vote_date, e.seats;
+
+-- 会派として反対した議決
+CREATE VIEW v_faction_opposed AS
+SELECT fv.org_id, fv.decision_id, d.bill_id, b.title, d.result, fv.label_at_time, d.source_id
+FROM faction_vote fv
+JOIN decision d ON d.id = fv.decision_id
+JOIN bill b     ON b.id = d.bill_id
+WHERE fv.choice = '反対'
+  AND d.result IN ('原案可決','修正可決','原案同意','原案承認','原案認定','採択');
+
+-- 活動の件数（基準の版ごと）。年は活動の始まりの日（幅なら早い方）
+CREATE VIEW v_activity_count AS
+SELECT j.person_id, j.rubric_version_id, rv.version,
+       CAST(substr(COALESCE(a.start_earliest, a.start_latest), 1, 4) AS INTEGER) AS year,
+       a.kind, j.verdict, count(*) AS n
+FROM activity_judgment j
+JOIN activity a ON a.id = j.activity_id
+JOIN rubric_version rv ON rv.id = j.rubric_version_id
+GROUP BY j.person_id, j.rubric_version_id, rv.version,
+         CAST(substr(COALESCE(a.start_earliest, a.start_latest), 1, 4) AS INTEGER), a.kind, j.verdict;
+
+-- 人ごとの出典の一覧（行の原則の出典と fact_source）
+CREATE VIEW v_person_source AS
+WITH r0 AS (
+  SELECT 'person' AS t, id, id AS person_id, source_id FROM person
+  UNION ALL SELECT 'person_name', id, person_id, source_id FROM person_name
+  UNION ALL SELECT 'external_id', id, person_id, source_id FROM external_id
+  UNION ALL SELECT 'contact', id, person_id, source_id FROM contact
+  UNION ALL SELECT 'candidacy', id, person_id, source_id FROM candidacy
+  UNION ALL SELECT 'term', id, person_id, source_id FROM term
+  UNION ALL SELECT 'affiliation', id, person_id, source_id FROM affiliation
+  UNION ALL SELECT 'org_role', r.id, a.person_id, r.source_id FROM org_role r JOIN affiliation a ON a.id = r.affiliation_id
+  UNION ALL SELECT 'career', id, person_id, source_id FROM career
+  UNION ALL SELECT 'occupation_claim', id, person_id, source_id FROM occupation_claim
+  UNION ALL SELECT 'committee_member', id, person_id, source_id FROM committee_member
+  UNION ALL SELECT 'speech', id, person_id, source_id FROM speech
+  UNION ALL SELECT 'person_vote', id, person_id, source_id FROM person_vote
+  UNION ALL SELECT 'sanction', id, person_id, source_id FROM sanction
+  UNION ALL SELECT 'expense_report', id, person_id, source_id FROM expense_report WHERE person_id IS NOT NULL
+  UNION ALL SELECT 'media_account', id, person_id, source_id FROM media_account
+  UNION ALL SELECT 'media_snapshot', s.id, m.person_id, s.source_id FROM media_snapshot s JOIN media_account m ON m.id = s.media_account_id
+  UNION ALL SELECT 'media_monthly', s.id, m.person_id, s.source_id FROM media_monthly s JOIN media_account m ON m.id = s.media_account_id
+  UNION ALL SELECT 'media_collection', s.id, m.person_id, s.source_id FROM media_collection s JOIN media_account m ON m.id = s.media_account_id
+  UNION ALL SELECT 'activity_report', id, person_id, source_id FROM activity_report
+  UNION ALL SELECT 'activity_participant', id, person_id, source_id FROM activity_participant
+  UNION ALL SELECT 'pledge_item', pi.id, c.person_id, pi.source_id FROM pledge_item pi JOIN candidacy c ON c.id = pi.candidacy_id
+  UNION ALL SELECT 'pledge_followup', f.id, c.person_id, f.source_id FROM pledge_followup f JOIN pledge_item pi ON pi.id = f.pledge_item_id JOIN candidacy c ON c.id = pi.candidacy_id
+  UNION ALL SELECT 'permission', id, person_id, source_id FROM permission WHERE source_id IS NOT NULL
+),
+withfs AS (
+  SELECT r.person_id, r.t, r.id, r.source_id FROM r0 r
+  UNION ALL
+  SELECT r.person_id, r.t, r.id, fs.source_id
+  FROM r0 r JOIN fact_source fs ON fs.target_table = r.t AND fs.target_id = r.id
+),
+by_t AS (
+  SELECT person_id, source_id, t, count(*) AS n
+  FROM withfs GROUP BY person_id, source_id, t
+  ORDER BY person_id, source_id, t
+),
+agg AS (
+  SELECT person_id, source_id, sum(n) AS n_uses, group_concat(t, ';') AS used_in_tables
+  FROM by_t GROUP BY person_id, source_id
+)
+SELECT g.person_id, g.source_id, s.title, s.publisher, s.primary_kind, s.author_type, s.url, s.archive_url, s.retrieved_on,
+       g.n_uses, g.used_in_tables
+FROM agg g JOIN source s ON s.id = g.source_id;

@@ -1,0 +1,13 @@
+# 生成物（git に入れない）
+__pycache__/
+*.pyc
+build/
+ui/site_v1/dist/
+deploy/_public/
+deploy/.firebase/
+node_modules/
+# 手元だけのもの
+.env
+.env.*
+*.sqlite
+public_text_markers.tsv

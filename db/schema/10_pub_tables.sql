@@ -1,0 +1,1050 @@
+-- 配る表（pub）。v3 2026-12-09（12/9 運営者の決めで、公約の原文を site へ・pledge_notice と pledge_source を足した）
+-- 決まり（05 §1・§2）
+--  * ID   = 表ごとの記号＋0で埋めた連番のテキスト。選挙 E2023 / 立候補 C2023-0001 だけ年を入れる
+--  * 出典 = 事実の行には原則の出典 source_id（必須）。列ごとの例外と追加は fact_source
+--  * 〔幅〕 = x_earliest / x_latest / x_text / x_estimated。期間は [始まり, 終わり)（終わりの日を含まない）
+--  * is_ongoing = 続いているか（TRUE / FALSE / NULL＝分からない）。TRUE なら終わりの列は空
+--  * 列挙は CHECK で縛る（値の一覧は 04 §1-5 と 05 §4）
+--  * 日付だけ分かるものは DATE（_on）、時刻まで分かるものは TIMESTAMPTZ（_at）
+
+-- =====================================================================
+-- H. 出典（ほかの表が参照するので先に作る）
+-- =====================================================================
+CREATE TABLE pub.source (
+  id                  TEXT PRIMARY KEY CHECK (id ~ '^S[0-9]{6,}$'),
+  url                 TEXT NOT NULL,
+  title               TEXT NOT NULL,                 -- こちらで付けた短い題（投稿の本文を入れない）
+  publisher           TEXT NOT NULL,                 -- 載っている所（中央区議会、選挙ドットコム、X…）
+  publisher_short     TEXT,                          -- 画面の短い名前（区議会、本人HP…）
+  author_type         TEXT NOT NULL CHECK (author_type IN ('公的機関','本人','政党','報道','第三者')),
+  primary_kind        TEXT NOT NULL CHECK (primary_kind IN ('一次','二次')),
+  via                 TEXT NOT NULL CHECK (via IN ('直接','保存記録','API','検索結果')),
+  retrieved_on        DATE NOT NULL,                 -- 取った日（日本時間）
+  retrieved_at        TIMESTAMPTZ,                   -- 時刻まで分かれば
+  archive_url         TEXT,                          -- Wayback などの保存記録
+  published_earliest  DATE,
+  published_latest    DATE,
+  published_text      TEXT,
+  published_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  description         TEXT,                          -- 画面に出す説明
+  reuse               TEXT NOT NULL DEFAULT '不明' CHECK (reuse IN ('自由','引用の範囲','リンクのみ','不明')),
+  note                TEXT,
+  CHECK (published_earliest IS NULL OR published_latest IS NULL OR published_earliest <= published_latest),
+  CHECK (retrieved_at IS NULL OR (retrieved_at AT TIME ZONE 'Asia/Tokyo')::date = retrieved_on)
+);
+COMMENT ON TABLE pub.source IS '出典';
+
+-- =====================================================================
+-- A. 人
+-- =====================================================================
+CREATE TABLE pub.person (
+  id                         TEXT PRIMARY KEY CHECK (id ~ '^P[0-9]{4,}$'),
+  display_name               TEXT NOT NULL,
+  display_kana               TEXT,
+  birth_earliest             DATE,
+  birth_latest               DATE,
+  birth_text                 TEXT,
+  birth_estimated            BOOLEAN NOT NULL DEFAULT FALSE,
+  official_term_count        INT CHECK (official_term_count >= 0),  -- 区議会の議員名簿の「当選回数」（事実として持つ）
+  official_term_count_as_of  DATE,                                  -- 名簿の「○月○日現在」
+  source_id                  TEXT NOT NULL REFERENCES pub.source(id),
+  note                       TEXT,
+  CHECK (birth_earliest IS NULL OR birth_latest IS NULL OR birth_earliest <= birth_latest),
+  CHECK ((official_term_count IS NULL) = (official_term_count_as_of IS NULL))
+);
+COMMENT ON TABLE pub.person IS '人（写真の URL は site.person_photo。OSS データには入れない）';
+COMMENT ON COLUMN pub.person.official_term_count IS '議員名簿の当選回数。出典は行の原則（名簿）か fact_source の official_term_count';
+
+CREATE TABLE pub.person_name (
+  id          TEXT PRIMARY KEY CHECK (id ~ '^PN[0-9]{4,}$'),
+  person_id   TEXT NOT NULL REFERENCES pub.person(id),
+  name        TEXT NOT NULL,
+  kind        TEXT NOT NULL CHECK (kind IN ('表示名','届出の氏名','通称','公的記録の表記','かな','旧字・異体字','別の表記')),
+  where_seen  TEXT,
+  source_id   TEXT NOT NULL REFERENCES pub.source(id),
+  note        TEXT,
+  UNIQUE (person_id, name, kind)
+);
+COMMENT ON TABLE pub.person_name IS '名前の表記';
+
+CREATE TABLE pub.external_id (
+  id         TEXT PRIMARY KEY CHECK (id ~ '^PX[0-9]{4,}$'),
+  person_id  TEXT NOT NULL REFERENCES pub.person(id),
+  system     TEXT NOT NULL CHECK (system IN ('区議会の議員名簿','区議会の発言者番号','選挙ドットコム','政治山','Wikidata','その他')),
+  value      TEXT NOT NULL,
+  url        TEXT,
+  source_id  TEXT NOT NULL REFERENCES pub.source(id),
+  note       TEXT,
+  UNIQUE (system, value)
+);
+COMMENT ON TABLE pub.external_id IS '外部のID';
+
+CREATE TABLE pub.contact (                            -- 本人・議会・政党が公表している連絡先だけ
+  id            TEXT PRIMARY KEY CHECK (id ~ '^CT[0-9]{4,}$'),
+  person_id     TEXT NOT NULL REFERENCES pub.person(id),
+  kind          TEXT NOT NULL CHECK (kind IN ('事務所の電話','FAX','公式メール','問い合わせフォーム','事務所の所在地（町名まで）','その他')),
+  value         TEXT NOT NULL,
+  published_by  TEXT NOT NULL CHECK (published_by IN ('本人','議会','政党')),
+  as_of         DATE NOT NULL,
+  source_id     TEXT NOT NULL REFERENCES pub.source(id),
+  note          TEXT,
+  UNIQUE (person_id, kind, value),
+  -- 所在地は町名まで（数字・丁目・番地・号を入れない）
+  CHECK (kind <> '事務所の所在地（町名まで）'
+         OR (value !~ '[0-9０-９]' AND value !~ '丁目|番地|号' AND value !~ '[一二三四五六七八九十〇]番'))
+);
+COMMENT ON TABLE pub.contact IS '連絡先（公表されているものだけ。所在地は町名まで）';
+
+-- =====================================================================
+-- C. 所属団体（立候補が参照するので B より先）
+-- =====================================================================
+CREATE TABLE pub.org (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^O[0-9]{4,}$'),
+  name            TEXT NOT NULL,
+  short_name      TEXT,
+  kind            TEXT NOT NULL CHECK (kind IN ('会派','政党')),
+  party_type      TEXT CHECK (party_type IN ('国政政党','地域政党','その他の政治団体')),
+  start_earliest  DATE, start_latest DATE, start_text TEXT, start_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  end_earliest    DATE, end_latest   DATE, end_text   TEXT, end_estimated   BOOLEAN NOT NULL DEFAULT FALSE,
+  is_ongoing      BOOLEAN,
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK (party_type IS NULL OR kind = '政党'),
+  CHECK (start_earliest IS NULL OR start_latest IS NULL OR start_earliest <= start_latest),
+  CHECK (end_earliest IS NULL OR end_latest IS NULL OR end_earliest <= end_latest),
+  CHECK (is_ongoing IS NOT TRUE OR (end_earliest IS NULL AND end_latest IS NULL))
+);
+COMMENT ON TABLE pub.org IS '所属団体（会派・政党）。改称したら新しい行';
+
+CREATE TABLE pub.org_alias (
+  id          TEXT PRIMARY KEY CHECK (id ~ '^OA[0-9]{4,}$'),
+  org_id      TEXT NOT NULL REFERENCES pub.org(id),
+  alias       TEXT NOT NULL,                        -- 同じ書き方が2つの団体を指すことがある
+  where_seen  TEXT,
+  used_from   DATE,
+  used_until  DATE,
+  source_id   TEXT NOT NULL REFERENCES pub.source(id),
+  note        TEXT,
+  UNIQUE (org_id, alias),
+  CHECK (used_from IS NULL OR used_until IS NULL OR used_from <= used_until)
+);
+COMMENT ON TABLE pub.org_alias IS '所属団体の別名';
+
+CREATE TABLE pub.org_lineage (
+  id           TEXT PRIMARY KEY CHECK (id ~ '^OL[0-9]{4,}$'),
+  from_org_id  TEXT NOT NULL REFERENCES pub.org(id),
+  to_org_id    TEXT NOT NULL REFERENCES pub.org(id),
+  kind         TEXT NOT NULL CHECK (kind IN ('改称','合流','分裂','吸収')),
+  on_earliest  DATE, on_latest DATE, on_text TEXT, on_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  source_id    TEXT NOT NULL REFERENCES pub.source(id),
+  note         TEXT,
+  CHECK (from_org_id <> to_org_id),
+  CHECK (on_earliest IS NULL OR on_latest IS NULL OR on_earliest <= on_latest)
+);
+COMMENT ON TABLE pub.org_lineage IS '所属団体の変遷';
+
+-- =====================================================================
+-- B. 選挙
+-- =====================================================================
+CREATE TABLE pub.election (
+  id                     TEXT PRIMARY KEY CHECK (id ~ '^E[0-9]{4}(B[0-9]+)?$'),   -- E2023, E2025B1
+  name                   TEXT NOT NULL,
+  kind                   TEXT NOT NULL CHECK (kind IN ('一般','補欠','再選挙')),
+  status                 TEXT NOT NULL CHECK (status IN ('予定','終了')),
+  notice_date            DATE,
+  vote_date              DATE NOT NULL,
+  seats                  INT CHECK (seats > 0),
+  electorate_male        INT CHECK (electorate_male >= 0),
+  electorate_female      INT CHECK (electorate_female >= 0),
+  electorate_total       INT CHECK (electorate_total >= 0),
+  voters_total           INT CHECK (voters_total >= 0),
+  turnout_pct            pub.d_pct,
+  valid_votes            pub.d_votes,
+  total_candidate_votes  pub.d_votes,
+  invalid_votes          INT CHECK (invalid_votes >= 0),
+  early_voters           INT CHECK (early_voters >= 0),
+  absentee_voters        INT CHECK (absentee_voters >= 0),
+  legal_threshold        pub.d_votes,               -- 法定得票数
+  deposit_threshold      pub.d_votes,               -- 供託物没収点
+  concurrent_elections   TEXT,
+  source_id              TEXT NOT NULL REFERENCES pub.source(id),
+  note                   TEXT,
+  UNIQUE (vote_date, kind),
+  CHECK (substr(id, 2, 4) = to_char(vote_date, 'YYYY')),
+  CHECK (notice_date IS NULL OR notice_date < vote_date)
+);
+COMMENT ON TABLE pub.election IS '選挙（中央区議会議員選挙だけ）';
+
+CREATE TABLE pub.election_precinct (
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^EP[0-9]{4,}$'),
+  election_id        TEXT NOT NULL REFERENCES pub.election(id),
+  precinct_no        INT NOT NULL CHECK (precinct_no > 0),
+  polling_place      TEXT,
+  electorate_male    INT, electorate_female INT, electorate_total INT,
+  voters_male        INT, voters_female     INT, voters_total     INT,
+  turnout_pct        pub.d_pct,
+  early_voters       INT,
+  source_id          TEXT NOT NULL REFERENCES pub.source(id),
+  note               TEXT,
+  UNIQUE (election_id, precinct_no)
+);
+COMMENT ON TABLE pub.election_precinct IS '選挙の投票区別集計';
+
+CREATE TABLE pub.election_age_turnout (
+  id                  TEXT PRIMARY KEY CHECK (id ~ '^EA[0-9]{4,}$'),
+  election_id         TEXT NOT NULL REFERENCES pub.election(id),
+  age_band            TEXT NOT NULL,                -- 選管の区切りのまま（20歳、21-24…）
+  band_order          INT  NOT NULL,                -- 選管の表の順（並べるため。年代の文字では並ばない）
+  electorate_male     INT, electorate_female INT, electorate_total INT,
+  voters_male         INT, voters_female     INT, voters_total     INT,
+  turnout_male_pct    pub.d_pct,
+  turnout_female_pct  pub.d_pct,
+  turnout_pct         pub.d_pct,
+  source_id           TEXT NOT NULL REFERENCES pub.source(id),
+  note                TEXT,
+  UNIQUE (election_id, age_band),
+  UNIQUE (election_id, band_order)
+);
+COMMENT ON TABLE pub.election_age_turnout IS '選挙の年代別投票率';
+
+CREATE TABLE pub.candidacy (
+  id                   TEXT PRIMARY KEY CHECK (id ~ '^C[0-9]{4}(B[0-9]+)?-[0-9]{4,}$'),  -- C2023-0001（DB に登録した順）
+  election_id          TEXT NOT NULL REFERENCES pub.election(id),
+  person_id            TEXT NOT NULL REFERENCES pub.person(id),
+  filed_name           TEXT,                        -- 届け出たときの姿（今の値で上書きしない）
+  filed_kana           TEXT,
+  filed_gender         TEXT CHECK (filed_gender IN ('男','女','その他・記載なし')),
+  age                  INT CHECK (age BETWEEN 25 AND 120),   -- 被選挙権は25歳から
+  filed_occupation     TEXT,
+  filed_town           pub.d_town,                  -- 届出の住所。町名まで
+  filed_party          TEXT,                        -- 届出党派（原文）。党籍ではない
+  filed_party_org_id   TEXT REFERENCES pub.org(id),
+  incumbency           TEXT CHECK (incumbency IN ('新','現','元')),
+  ballot_no            INT,
+  in_kouhou            BOOLEAN,
+  votes                pub.d_votes,                 -- 按分票の小数あり
+  vote_share_pct       pub.d_pct,
+  vote_share_derived   BOOLEAN NOT NULL DEFAULT FALSE,
+  rank                 INT CHECK (rank > 0),
+  result               TEXT CHECK (result IN ('当選','落選','繰上当選','無投票当選')),
+  source_id            TEXT NOT NULL REFERENCES pub.source(id),
+  note                 TEXT,
+  UNIQUE (election_id, person_id),
+  CHECK (split_part(substr(id, 2), '-', 1) = substr(election_id, 2))   -- ID の年＝選挙の ID の年
+);
+CREATE UNIQUE INDEX candidacy_rank ON pub.candidacy(election_id, rank) WHERE rank IS NOT NULL;
+COMMENT ON TABLE pub.candidacy IS '立候補';
+
+CREATE TABLE pub.candidacy_status (
+  id            TEXT PRIMARY KEY CHECK (id ~ '^CS[0-9]{4,}$'),
+  candidacy_id  TEXT NOT NULL REFERENCES pub.candidacy(id),
+  status        TEXT NOT NULL CHECK (status IN ('表明','予定（報道など）','届出','取下げ','不出馬の表明')),
+  on_earliest   DATE, on_latest DATE, on_text TEXT, on_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  source_id     TEXT NOT NULL REFERENCES pub.source(id),
+  note          TEXT,
+  CHECK (on_earliest IS NULL OR on_latest IS NULL OR on_earliest <= on_latest)
+);
+COMMENT ON TABLE pub.candidacy_status IS '立候補の状態';
+
+CREATE TABLE pub.endorsement (
+  id             TEXT PRIMARY KEY CHECK (id ~ '^EN[0-9]{4,}$'),
+  candidacy_id   TEXT NOT NULL REFERENCES pub.candidacy(id),
+  kind           TEXT NOT NULL CHECK (kind IN ('公認','推薦','支持','支援')),
+  org_id         TEXT REFERENCES pub.org(id),
+  endorser_name  TEXT,
+  on_earliest    DATE, on_latest DATE, on_text TEXT, on_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  source_id      TEXT NOT NULL REFERENCES pub.source(id),
+  note           TEXT,
+  CHECK (org_id IS NOT NULL OR endorser_name IS NOT NULL),
+  CHECK (on_earliest IS NULL OR on_latest IS NULL OR on_earliest <= on_latest)
+);
+COMMENT ON TABLE pub.endorsement IS '推薦・支持（公認を含む）';
+
+CREATE TABLE pub.term (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^T[0-9]{4,}$'),
+  person_id       TEXT NOT NULL REFERENCES pub.person(id),
+  candidacy_id    TEXT NOT NULL UNIQUE REFERENCES pub.candidacy(id),
+  start_earliest  DATE, start_latest DATE, start_text TEXT, start_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  end_earliest    DATE, end_latest   DATE, end_text   TEXT, end_estimated   BOOLEAN NOT NULL DEFAULT FALSE,
+  is_ongoing      BOOLEAN,
+  end_reason      TEXT CHECK (end_reason IN ('任期満了','辞職','失職','死去','除名','議会の解散')),
+  seat_number     INT,
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK (start_earliest IS NULL OR start_latest IS NULL OR start_earliest <= start_latest),
+  CHECK (end_earliest IS NULL OR end_latest IS NULL OR end_earliest <= end_latest),
+  CHECK (is_ongoing IS NOT TRUE OR (end_earliest IS NULL AND end_latest IS NULL AND end_reason IS NULL))
+);
+COMMENT ON TABLE pub.term IS '任期（中央区議会議員だった期間）。終わりの日は含まない（任期満了 4/30 なら end は 5/1）';
+
+-- =====================================================================
+-- C. 所属と経歴
+-- =====================================================================
+CREATE TABLE pub.affiliation (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^AF[0-9]{4,}$'),
+  person_id       TEXT NOT NULL REFERENCES pub.person(id),
+  org_id          TEXT NOT NULL REFERENCES pub.org(id),
+  start_earliest  DATE, start_latest DATE, start_text TEXT, start_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  end_earliest    DATE, end_latest   DATE, end_text   TEXT, end_estimated   BOOLEAN NOT NULL DEFAULT FALSE,
+  is_ongoing      BOOLEAN,
+  basis           TEXT NOT NULL CHECK (basis IN ('議会の公式記録','本人の申告','政党の発表','届出党派','報道','その他')),
+  certainty       TEXT NOT NULL CHECK (certainty IN ('確認済み','推定','未確認','食い違いあり')),
+  member_type     TEXT CHECK (member_type IN ('一般党員','議員の党員','党の役職者','不明')),
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK (start_earliest IS NULL OR start_latest IS NULL OR start_earliest <= start_latest),
+  CHECK (end_earliest IS NULL OR end_latest IS NULL OR end_earliest <= end_latest),
+  CHECK (is_ongoing IS NOT TRUE OR (end_earliest IS NULL AND end_latest IS NULL))
+);
+COMMENT ON TABLE pub.affiliation IS '所属（会派か党籍かは org.kind で決まる）';
+
+CREATE TABLE pub.org_role (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^R[0-9]{4,}$'),
+  affiliation_id  TEXT NOT NULL REFERENCES pub.affiliation(id),
+  title           TEXT NOT NULL,                    -- 代表・幹事長・副幹事長…（列挙にしない）
+  start_earliest  DATE, start_latest DATE, start_text TEXT, start_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  end_earliest    DATE, end_latest   DATE, end_text   TEXT, end_estimated   BOOLEAN NOT NULL DEFAULT FALSE,
+  is_ongoing      BOOLEAN,
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK (start_earliest IS NULL OR start_latest IS NULL OR start_earliest <= start_latest),
+  CHECK (end_earliest IS NULL OR end_latest IS NULL OR end_earliest <= end_latest),
+  CHECK (is_ongoing IS NOT TRUE OR (end_earliest IS NULL AND end_latest IS NULL))
+);
+COMMENT ON TABLE pub.org_role IS '役職（所属の中の）';
+
+CREATE TABLE pub.career (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^CR[0-9]{4,}$'),
+  person_id       TEXT NOT NULL REFERENCES pub.person(id),
+  kind            TEXT NOT NULL CHECK (kind IN ('学歴','職歴','資格','政治歴','公職','地域の団体','その他')),
+  organization    TEXT NOT NULL,
+  role            TEXT,
+  description     TEXT,
+  start_earliest  DATE, start_latest DATE, start_text TEXT, start_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  end_earliest    DATE, end_latest   DATE, end_text   TEXT, end_estimated   BOOLEAN NOT NULL DEFAULT FALSE,
+  is_ongoing      BOOLEAN,
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK (start_earliest IS NULL OR start_latest IS NULL OR start_earliest <= start_latest),
+  CHECK (end_earliest IS NULL OR end_latest IS NULL OR end_earliest <= end_latest),
+  CHECK (is_ongoing IS NOT TRUE OR (end_earliest IS NULL AND end_latest IS NULL))
+);
+COMMENT ON TABLE pub.career IS '経歴（中央区議会の議員歴は任期に持つ）';
+
+CREATE TABLE pub.occupation_claim (
+  id               TEXT PRIMARY KEY CHECK (id ~ '^OC[0-9]{4,}$'),
+  person_id        TEXT NOT NULL REFERENCES pub.person(id),
+  stated_earliest  DATE, stated_latest DATE, stated_text TEXT, stated_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  where_kind       TEXT NOT NULL CHECK (where_kind IN ('選挙公報','本人のサイト','SNSの表示名','SNSの自己紹介','事業のサイト','第三者のサイト','その他')),
+  where_detail     TEXT,
+  main             TEXT,
+  side             TEXT,
+  main_short       TEXT,
+  side_short       TEXT,
+  use_for_card     BOOLEAN NOT NULL DEFAULT FALSE,
+  source_id        TEXT NOT NULL REFERENCES pub.source(id),
+  note             TEXT,
+  CHECK (stated_earliest IS NULL OR stated_latest IS NULL OR stated_earliest <= stated_latest)
+);
+CREATE UNIQUE INDEX occupation_claim_one_card ON pub.occupation_claim(person_id) WHERE use_for_card;
+COMMENT ON TABLE pub.occupation_claim IS '職業の名乗り（届出の職業欄は candidacy.filed_occupation）';
+
+-- =====================================================================
+-- D. 議会での活動
+-- =====================================================================
+CREATE TABLE pub.session (
+  id                  TEXT PRIMARY KEY CHECK (id ~ '^SS[0-9]{4,}$'),
+  year                INT  NOT NULL,
+  kind                TEXT NOT NULL CHECK (kind IN ('定例会','臨時会')),
+  number              INT  NOT NULL CHECK (number > 0),
+  name                TEXT NOT NULL,
+  start_date          DATE,
+  end_date            DATE,
+  results_status      TEXT NOT NULL CHECK (results_status IN ('取得済み','一部取得','未公開','未取得')),  -- 結果ページを取れたか
+  decisions_loaded    TEXT NOT NULL CHECK (decisions_loaded IN ('全部','一部','なし')),              -- DB に議決を入れた範囲
+  results_checked_on  DATE,
+  source_id           TEXT NOT NULL REFERENCES pub.source(id),
+  note                TEXT,
+  UNIQUE (year, kind, number),
+  CHECK (start_date IS NULL OR end_date IS NULL OR start_date <= end_date)
+);
+COMMENT ON TABLE pub.session IS '会期';
+
+CREATE TABLE pub.committee (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^CM[0-9]{4,}$'),
+  name            TEXT NOT NULL,
+  kind            TEXT NOT NULL CHECK (kind IN ('常任','特別','議会運営','予算特別','決算特別')),
+  fiscal_year     INT,                              -- 予算・決算特別委員会は年度ごとに1行
+  established_on  DATE,
+  abolished_on    DATE,
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK ((fiscal_year IS NOT NULL) = (kind IN ('予算特別','決算特別')))
+);
+CREATE UNIQUE INDEX committee_name_year ON pub.committee(name, COALESCE(fiscal_year, 0));
+COMMENT ON TABLE pub.committee IS '委員会';
+
+CREATE TABLE pub.meeting (
+  id            TEXT PRIMARY KEY CHECK (id ~ '^M[0-9]{4,}$'),
+  session_id    TEXT NOT NULL REFERENCES pub.session(id),
+  held_on       DATE NOT NULL,
+  body_kind     TEXT NOT NULL CHECK (body_kind IN ('本会議','常任委員会','特別委員会','議会運営委員会','予算特別委員会','決算特別委員会','全員協議会','その他')),
+  committee_id  TEXT REFERENCES pub.committee(id),
+  name          TEXT NOT NULL,
+  minutes_url   TEXT,
+  source_id     TEXT NOT NULL REFERENCES pub.source(id),
+  note          TEXT,
+  CHECK ((body_kind = '本会議') = (committee_id IS NULL) OR body_kind IN ('全員協議会','その他'))
+);
+COMMENT ON TABLE pub.meeting IS '会議';
+
+-- 会議の出席（会議録の出席議員の欄から）。全会一致の議決で、個人の「賛成」を出すのに使う（05 §5-2）
+CREATE TABLE pub.meeting_attendance (
+  id          TEXT PRIMARY KEY CHECK (id ~ '^AT[0-9]{6,}$'),
+  meeting_id  TEXT NOT NULL REFERENCES pub.meeting(id),
+  person_id   TEXT NOT NULL REFERENCES pub.person(id),
+  status      TEXT NOT NULL CHECK (status IN ('出席','欠席','遅刻','早退')),
+  source_id   TEXT NOT NULL REFERENCES pub.source(id),
+  note        TEXT,
+  UNIQUE (meeting_id, person_id)
+);
+COMMENT ON TABLE pub.meeting_attendance IS '会議の出席（会議録の出席・欠席議員の欄）';
+
+CREATE TABLE pub.committee_member (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^CMM[0-9]{4,}$'),
+  person_id       TEXT NOT NULL REFERENCES pub.person(id),
+  committee_id    TEXT NOT NULL REFERENCES pub.committee(id),
+  role            TEXT NOT NULL CHECK (role IN ('委員長','副委員長','委員')),
+  start_earliest  DATE, start_latest DATE, start_text TEXT, start_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  end_earliest    DATE, end_latest   DATE, end_text   TEXT, end_estimated   BOOLEAN NOT NULL DEFAULT FALSE,
+  is_ongoing      BOOLEAN,
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK (start_earliest IS NULL OR start_latest IS NULL OR start_earliest <= start_latest),
+  CHECK (end_earliest IS NULL OR end_latest IS NULL OR end_earliest <= end_latest),
+  CHECK (is_ongoing IS NOT TRUE OR (end_earliest IS NULL AND end_latest IS NULL))
+);
+COMMENT ON TABLE pub.committee_member IS '委員会の所属';
+
+-- 質疑（v3 で形を変えた）。1行＝会議録の1つの範囲（会議・日・発言の始めと終わり）。
+-- 議員の質問と答弁をセットで原文のまま speech_remark に持つ。会議録の全文は持たない。
+CREATE TABLE pub.speech (
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^SP[0-9]{6,}$'),
+  meeting_id         TEXT NOT NULL REFERENCES pub.meeting(id),
+  person_id          TEXT NOT NULL REFERENCES pub.person(id),   -- 質問した議員
+  kind               TEXT NOT NULL CHECK (kind IN ('代表質問','一般質問','質疑','討論','意見','その他','議事進行')),
+                                                  -- 議事進行＝進行の動議・資料要求の申し出・撮影許可や人数の届け・「異議なし」など、
+                                                  --   質問・意見の中身が無い手続だけの発言（12/11。件数の「委員会での質疑」からは除く）
+  order_in_day       INT,
+  org_label_at_time  TEXT,                          -- そのときの会派の書き方（原文）
+  org_id             TEXT REFERENCES pub.org(id),
+  minutes_url        TEXT,                          -- 会議録のその箇所へのリンク
+  range_start        TEXT,                          -- 範囲の始め（会議録の発言番号・見出し）
+  range_end          TEXT,                          -- 範囲の終わり
+  summary            TEXT,                          -- こちらで書いた要約
+  summary_url        TEXT,                          -- 区議会の「質問・答弁の要旨」のページ
+  char_count         INT CHECK (char_count >= 0),   -- 範囲の文字数（会議録から）
+  source_id          TEXT NOT NULL REFERENCES pub.source(id),
+  note               TEXT,
+  CHECK ((range_start IS NULL) = (range_end IS NULL))
+);
+COMMENT ON TABLE pub.speech IS '質疑（会議録の範囲1つ。質問＋答弁）';
+
+CREATE TABLE pub.speech_topic (                       -- 出典は質疑の行を引き継ぐ
+  id         TEXT PRIMARY KEY CHECK (id ~ '^SPT[0-9]{6,}$'),
+  speech_id  TEXT NOT NULL REFERENCES pub.speech(id),
+  seq        INT  NOT NULL CHECK (seq > 0),
+  topic      TEXT NOT NULL,                         -- 質問の項目（区議会の一覧の原文）
+  theme      TEXT,                                  -- こちらで付けたテーマ（分類）
+  UNIQUE (speech_id, seq)
+);
+COMMENT ON TABLE pub.speech_topic IS '質疑の項目';
+
+CREATE TABLE pub.speech_remark (                      -- 出典は質疑の行を引き継ぐ。text はデータのライセンスの対象外（column_license）
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^SPR[0-9]{6,}$'),
+  speech_id          TEXT NOT NULL REFERENCES pub.speech(id),
+  seq                INT  NOT NULL CHECK (seq > 0),
+  role               TEXT NOT NULL CHECK (role IN ('質問','答弁','再質問','再答弁','その他')),
+  speaker_label      TEXT NOT NULL,                 -- 会議録の書き方（「○区長（○○君）」など）
+  speaker_person_id  TEXT REFERENCES pub.person(id),-- 議員なら
+  remark_no          TEXT,                          -- 会議録の発言番号
+  text               TEXT NOT NULL,                 -- 原文のまま。切り出しで意味を変えない
+  UNIQUE (speech_id, seq)
+);
+COMMENT ON TABLE pub.speech_remark IS '質疑の発言（原文）。各発言者の著作物。著作権法40条1項により利用';
+
+CREATE TABLE pub.bill (
+  id          TEXT PRIMARY KEY CHECK (id ~ '^B[0-9]{6,}$'),
+  session_id  TEXT NOT NULL REFERENCES pub.session(id),
+  number      TEXT,
+  kind        TEXT NOT NULL CHECK (kind IN ('議案','請願','陳情','発議','報告','諮問','その他')),
+  submitter   TEXT CHECK (submitter IN ('区長','議員','委員会','その他')),
+  title       TEXT NOT NULL,
+  summary     TEXT,
+  source_id   TEXT NOT NULL REFERENCES pub.source(id),
+  note        TEXT
+);
+COMMENT ON TABLE pub.bill IS '議案';
+
+CREATE TABLE pub.decision (
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^D[0-9]{6,}$'),
+  bill_id            TEXT NOT NULL REFERENCES pub.bill(id),
+  meeting_id         TEXT REFERENCES pub.meeting(id),
+  decided_earliest   DATE, decided_latest DATE, decided_text TEXT, decided_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  result             TEXT NOT NULL CHECK (result IN ('原案可決','修正可決','否決','原案同意','不同意','原案承認','不承認','原案認定','不認定','採択','不採択','継続審査','その他')),
+  is_unanimous       BOOLEAN NOT NULL,
+  ballot             TEXT NOT NULL DEFAULT '通常' CHECK (ballot IN ('通常','記名投票','無記名投票')),
+  yes_count          INT CHECK (yes_count >= 0),
+  no_count           INT CHECK (no_count >= 0),
+  vote_text          TEXT,                          -- 賛否の原文
+  source_id          TEXT NOT NULL REFERENCES pub.source(id),
+  note               TEXT,
+  CHECK (decided_earliest IS NULL OR decided_latest IS NULL OR decided_earliest <= decided_latest),
+  CHECK (NOT (is_unanimous AND ballot = '無記名投票'))
+);
+COMMENT ON TABLE pub.decision IS '議決（議会全体の分を全部。全員賛成も）';
+
+CREATE TABLE pub.faction_vote (
+  id             TEXT PRIMARY KEY CHECK (id ~ '^FV[0-9]{6,}$'),
+  decision_id    TEXT NOT NULL REFERENCES pub.decision(id),
+  org_id         TEXT NOT NULL REFERENCES pub.org(id),
+  label_at_time  TEXT NOT NULL,
+  choice         pub.d_vote_choice NOT NULL,
+  source_id      TEXT NOT NULL REFERENCES pub.source(id),
+  note           TEXT,
+  UNIQUE (decision_id, org_id)
+);
+COMMENT ON TABLE pub.faction_vote IS '会派の賛否（公式の記録）';
+
+CREATE TABLE pub.person_vote (                        -- 導出の分は入れない（v_person_vote で作る）
+  id           TEXT PRIMARY KEY CHECK (id ~ '^PV[0-9]{6,}$'),
+  decision_id  TEXT NOT NULL REFERENCES pub.decision(id),
+  person_id    TEXT NOT NULL REFERENCES pub.person(id),
+  choice       pub.d_vote_choice NOT NULL,
+  basis        TEXT NOT NULL CHECK (basis IN ('記名投票の記録','公式記録（個人名）','本人の申告')),
+  source_id    TEXT NOT NULL REFERENCES pub.source(id),
+  note         TEXT,
+  UNIQUE (decision_id, person_id, basis)
+);
+COMMENT ON TABLE pub.person_vote IS '個人の賛否（記録・申告の分）';
+
+CREATE TABLE pub.faction_stance (
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^FS[0-9]{4,}$'),
+  session_id         TEXT NOT NULL REFERENCES pub.session(id),
+  org_id             TEXT NOT NULL REFERENCES pub.org(id),
+  decision_id        TEXT REFERENCES pub.decision(id),
+  subject            TEXT NOT NULL,
+  stance             TEXT NOT NULL CHECK (stance IN ('賛成','反対','その他')),
+  speaker_person_id  TEXT REFERENCES pub.person(id),
+  summary            TEXT,
+  source_id          TEXT NOT NULL REFERENCES pub.source(id),
+  note               TEXT
+);
+COMMENT ON TABLE pub.faction_stance IS '会派の態度表明（予算・決算）';
+
+CREATE TABLE pub.expense_report (
+  id            TEXT PRIMARY KEY CHECK (id ~ '^EX[0-9]{4,}$'),
+  person_id     TEXT REFERENCES pub.person(id),
+  org_id        TEXT REFERENCES pub.org(id),
+  fiscal_year   INT  NOT NULL,
+  period_label  TEXT NOT NULL,                      -- 令和5年度（4月分）など
+  granted       INT,                                -- 交付済額
+  confirmed     INT,                                -- 交付確定額
+  spent_total   INT,                                -- 支出計
+  remaining     INT,                                -- 残額（マイナスあり）
+  returned      INT,                                -- 返還額
+  source_id     TEXT NOT NULL REFERENCES pub.source(id),
+  note          TEXT,
+  CHECK ((person_id IS NULL) <> (org_id IS NULL))
+);
+CREATE UNIQUE INDEX expense_report_unique ON pub.expense_report(COALESCE(person_id,''), COALESCE(org_id,''), fiscal_year, period_label);
+COMMENT ON TABLE pub.expense_report IS '政務活動費の報告（総括表1枚）';
+
+CREATE TABLE pub.expense_item (                       -- 出典は報告の行を引き継ぐ
+  id         TEXT PRIMARY KEY CHECK (id ~ '^EXI[0-9]{6,}$'),
+  report_id  TEXT NOT NULL REFERENCES pub.expense_report(id),
+  category   TEXT NOT NULL CHECK (category IN ('研究研修費','視察調査費','資料費','広報広聴費','人件費','事務費','その他')),
+  amount     INT  NOT NULL CHECK (amount >= 0),
+  UNIQUE (report_id, category)
+);
+COMMENT ON TABLE pub.expense_item IS '政務活動費の費目';
+
+CREATE TABLE pub.sanction (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^SA[0-9]{4,}$'),
+  person_id       TEXT NOT NULL REFERENCES pub.person(id),
+  decision_id     TEXT REFERENCES pub.decision(id),
+  decided_on      DATE NOT NULL,
+  kind            TEXT NOT NULL CHECK (kind IN ('戒告','陳謝','出席停止','除名','その他')),
+  kind_detail     TEXT,
+  reason_summary  TEXT,
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT
+);
+COMMENT ON TABLE pub.sanction IS '処分';
+
+-- =====================================================================
+-- E. その他の活動
+-- =====================================================================
+CREATE TABLE pub.media_account (                      -- source_id ＝ 本人のものと確かめた根拠
+  id            TEXT PRIMARY KEY CHECK (id ~ '^MA[0-9]{4,}$'),
+  person_id     TEXT NOT NULL REFERENCES pub.person(id),
+  platform      TEXT NOT NULL CHECK (platform IN ('web','x','youtube','instagram','facebook','line','blog','tiktok','note','その他')),
+  url           TEXT NOT NULL,
+  handle        TEXT,
+  display_name  TEXT,                               -- アカウントの表示名・チャンネル名（取った時点）
+  is_personal   BOOLEAN NOT NULL DEFAULT TRUE,
+  opened_on     DATE,
+  state         TEXT NOT NULL DEFAULT '不明' CHECK (state IN ('使用中','休止','削除','不明')),
+  verified_how  TEXT,
+  source_id     TEXT NOT NULL REFERENCES pub.source(id),
+  note          TEXT,
+  UNIQUE (person_id, platform, url)               -- 会派などの共有のアカウントは、人ごとに1行（is_personal = false）。12/9 夜 区議団の X で (platform, url) から直した
+);
+COMMENT ON TABLE pub.media_account IS '発信媒体';
+
+CREATE TABLE pub.media_snapshot (                     -- source_id ＝ 数値の出典（本人確認の出典とは別）
+  id                  TEXT PRIMARY KEY CHECK (id ~ '^MS[0-9]{6,}$'),
+  media_account_id    TEXT NOT NULL REFERENCES pub.media_account(id),
+  as_of               DATE NOT NULL,                -- 数を見た日（日本時間）
+  followers           INT CHECK (followers >= 0),
+  posts_count         INT CHECK (posts_count >= 0),
+  last_post_earliest  DATE, last_post_latest DATE, last_post_text TEXT, last_post_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  source_id           TEXT NOT NULL REFERENCES pub.source(id),
+  note                TEXT,
+  CHECK (last_post_earliest IS NULL OR last_post_latest IS NULL OR last_post_earliest <= last_post_latest)
+);
+COMMENT ON TABLE pub.media_snapshot IS '媒体の数値の記録';
+
+CREATE TABLE pub.media_monthly (
+  id                TEXT PRIMARY KEY CHECK (id ~ '^MM[0-9]{6,}$'),
+  media_account_id  TEXT NOT NULL REFERENCES pub.media_account(id),
+  month             TEXT NOT NULL CHECK (month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'),   -- 日本時間の月
+  post_type         TEXT NOT NULL CHECK (post_type IN ('全部','本人の投稿','引用','自分への返信','他人への返信','AI要約','リポスト')),
+  count             INT  NOT NULL CHECK (count >= 0),
+  is_partial        BOOLEAN NOT NULL DEFAULT FALSE,
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),
+  note              TEXT,
+  UNIQUE (media_account_id, month, post_type)
+);
+COMMENT ON TABLE pub.media_monthly IS '媒体の月ごとの投稿数';
+
+CREATE TABLE pub.media_collection (
+  id                TEXT PRIMARY KEY CHECK (id ~ '^MC[0-9]{4,}$'),
+  media_account_id  TEXT NOT NULL REFERENCES pub.media_account(id),
+  from_date         DATE NOT NULL,
+  to_date           DATE NOT NULL,
+  completeness      TEXT NOT NULL CHECK (completeness IN ('取り切った','一部','未取得')),
+  method            TEXT CHECK (method IN ('API','検索','画面を読む','手作業')),
+  collected_on      DATE,
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),
+  note              TEXT,
+  CHECK (from_date <= to_date)
+);
+COMMENT ON TABLE pub.media_collection IS '媒体の取得範囲';
+
+CREATE TABLE pub.activity (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^AC[0-9]{6,}$'),
+  kind            TEXT NOT NULL CHECK (kind IN ('祭り・地域行事','地域の会議','区政報告会・タウンミーティング','区政報告レポート発行','街頭活動','消防団','区民相談への対応報告','地域清掃','要望活動','他選挙の応援','公務の視察・見学','本業','その他')),
+  title           TEXT NOT NULL,
+  place           TEXT,
+  start_earliest  DATE, start_latest DATE, start_text TEXT, start_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  end_earliest    DATE, end_latest   DATE, end_text   TEXT, end_estimated   BOOLEAN NOT NULL DEFAULT FALSE,
+  is_ongoing      BOOLEAN,
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK (start_earliest IS NULL OR start_latest IS NULL OR start_earliest <= start_latest),
+  CHECK (end_earliest IS NULL OR end_latest IS NULL OR end_earliest <= end_latest)
+);
+COMMENT ON TABLE pub.activity IS '活動（行事・案件1つ。同じ祭りに何日出ても1つ）';
+
+CREATE TABLE pub.activity_participant (
+  id            TEXT PRIMARY KEY CHECK (id ~ '^AP[0-9]{6,}$'),
+  activity_id   TEXT NOT NULL REFERENCES pub.activity(id),
+  person_id     TEXT NOT NULL REFERENCES pub.person(id),
+  role          TEXT NOT NULL CHECK (role IN ('参加','主催','運営','来賓','観覧','相談への対応','不明')),
+  self_framing  TEXT,                               -- 本人の言い方（短い引用）
+  source_id     TEXT NOT NULL REFERENCES pub.source(id),
+  note          TEXT,
+  UNIQUE (activity_id, person_id)
+);
+COMMENT ON TABLE pub.activity_participant IS '活動への参加';
+
+CREATE TABLE pub.activity_report (                    -- source_id ＝ その投稿そのもの（URL は出典に）
+  id                TEXT PRIMARY KEY CHECK (id ~ '^AR[0-9]{6,}$'),
+  activity_id       TEXT NOT NULL REFERENCES pub.activity(id),
+  person_id         TEXT NOT NULL REFERENCES pub.person(id),
+  media_account_id  TEXT REFERENCES pub.media_account(id),
+  posted_on         DATE,                           -- 投稿の日（日本時間）
+  posted_at         TIMESTAMPTZ,                    -- 時刻まで分かれば（X は投稿の ID から分かる）
+  event_on          DATE,                           -- 報告が指す行事の日（本日・昨日などから）
+  report_type       TEXT NOT NULL CHECK (report_type IN ('実施報告','告知','受付のみ','続報')),
+  post_kind         TEXT CHECK (post_kind IN ('本人の投稿','引用','自分への返信','他人への返信','ブログ記事','固定ページ','動画')),
+  date_wording      TEXT CHECK (date_wording IN ('本日','昨日','昨夜','一昨日','先日','先月末','日付の記載あり','埋め込み投稿の日付','告知の開催日','記載なし')),
+  summary           TEXT NOT NULL,                  -- こちらで書いた要約
+  quote             TEXT,                           -- 短い引用（私人の名前・アカウントは入れない）
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),
+  note              TEXT,
+  CHECK (posted_at IS NULL OR posted_on IS NULL OR (posted_at AT TIME ZONE 'Asia/Tokyo')::date = posted_on)
+);
+COMMENT ON TABLE pub.activity_report IS '活動の報告（投稿1本ずつ）。本文は priv.report_body';
+
+-- =====================================================================
+-- F. 選挙公約と評価
+-- =====================================================================
+-- 許諾（法務の確認 12/9。運営者 12/9 で中身を変えた）。人ごと（政党の公約は政党ごと）に持つ
+--   写真の掲載            サイトに写真を出してよいか
+--   写真のOSS再配布       OSS データに写真を入れてよいか（ふつうは無い）
+--   公約の原文のOSS再配布 OSS データに公約の原文を入れてよいか（サイトに出すのは、許諾ではなく「お知らせ」。pledge_notice）
+--   訂正の窓口            本人の訂正の連絡先を登録してよいか
+CREATE TABLE pub.permission (
+  id          TEXT PRIMARY KEY CHECK (id ~ '^PM[0-9]{4,}$'),
+  person_id   TEXT REFERENCES pub.person(id),
+  org_id      TEXT REFERENCES pub.org(id),          -- 政党の公約の許諾の時
+  kind        TEXT NOT NULL CHECK (kind IN ('写真の掲載','写真のOSS再配布','公約の原文のOSS再配布','訂正の窓口')),
+  status      TEXT NOT NULL CHECK (status IN ('未依頼','依頼中','許諾あり','許諾なし','回答なし')),
+  status_on   DATE NOT NULL,                        -- その状態になった日
+  scope_note  TEXT,                                 -- 許諾の範囲（どの写真・どの文書か、条件）
+  inquiry_id  TEXT,                                 -- 依頼の照会（外部キーは 40_indexes.sql で足す。inquiry が後ろにあるため）
+  source_id   TEXT REFERENCES pub.source(id),       -- 答えの出典（許諾あり・なしの時は必須）
+  note        TEXT,
+  UNIQUE (person_id, kind),
+  UNIQUE (org_id, kind),
+  CHECK (num_nonnulls(person_id, org_id) = 1),
+  CHECK (status NOT IN ('許諾あり','許諾なし') OR source_id IS NOT NULL),
+  CHECK (status = '未依頼' OR inquiry_id IS NOT NULL)
+);
+COMMENT ON TABLE pub.permission IS '本人（政党）の許諾（写真の掲載・写真のOSS再配布・公約の原文のOSS再配布・訂正の窓口）';
+
+-- 公約の原文の「掲載のお知らせ」（運営者 12/9・法務の確認 12/9）。許諾ではなく、お知らせ
+--   お知らせの文は「こう載せます。訂正・削除の申し出はここへ」。「異議がなければ同意とみなす」とは書かない
+--   削除の申し出があった人（政党）は、サイトに出典へのリンクだけを出す（site.v_pledge_text が切り替える）
+CREATE TABLE pub.pledge_notice (
+  id                    TEXT PRIMARY KEY CHECK (id ~ '^NT[0-9]{4,}$'),
+  person_id             TEXT REFERENCES pub.person(id),
+  org_id                TEXT REFERENCES pub.org(id),    -- 政党の公約の時
+  status                TEXT NOT NULL CHECK (status IN ('未送付','送付済み')),
+  sent_on               DATE,                           -- 送った日
+  inquiry_id            TEXT,                           -- 送った照会（外部キーは 40_indexes.sql）
+  removal               TEXT NOT NULL DEFAULT 'なし' CHECK (removal IN ('なし','削除申出')),
+  removal_requested_on  DATE,                           -- 申し出の日
+  removal_requested_at  TIMESTAMPTZ,                    -- 申し出の時刻（分かれば。選挙期間中は24時間以内に切り替える）
+  removal_switched_at   TIMESTAMPTZ,                    -- サイトを出典リンクだけに切り替えた時刻
+  note                  TEXT,
+  UNIQUE (person_id),
+  UNIQUE (org_id),
+  CHECK (num_nonnulls(person_id, org_id) = 1),
+  CHECK ((status = '送付済み') = (sent_on IS NOT NULL)),
+  CHECK (status = '未送付' OR inquiry_id IS NOT NULL),
+  CHECK ((removal = '削除申出') = (removal_requested_on IS NOT NULL)),
+  CHECK (removal = '削除申出' OR (removal_requested_at IS NULL AND removal_switched_at IS NULL)),
+  CHECK (removal_requested_at IS NULL OR (removal_requested_at AT TIME ZONE 'Asia/Tokyo')::date = removal_requested_on),
+  CHECK (removal_switched_at IS NULL OR removal_requested_at IS NULL OR removal_switched_at >= removal_requested_at)
+);
+COMMENT ON TABLE pub.pledge_notice IS '公約の原文の掲載のお知らせと、削除の申し出（人・政党ごとに1行）';
+
+-- 公約の項目に付ける分野・テーマのタグの一覧（2026-12-11）。pledge_item.field・theme に入れてよい語と、その定義
+-- テーマは1つの分野に属する（field）。定義は全員に同じ物差しを当てるための公開の説明。本文は design/08
+CREATE TABLE pub.pledge_tag (
+  name        TEXT PRIMARY KEY,
+  kind        TEXT NOT NULL CHECK (kind IN ('分野','テーマ')),
+  field       TEXT,                                 -- テーマの属する分野（分野の行は空）
+  seq         INTEGER NOT NULL,                     -- 並べる順
+  definition  TEXT NOT NULL,
+  CHECK ((kind = '分野') = (field IS NULL))
+);
+COMMENT ON TABLE pub.pledge_tag IS '公約の分野・テーマのタグの一覧と定義（運営者が付与する分類の物差し）';
+
+-- 公約の項目（運営者 12/9）。こちらの言葉の要約は持たない。原文は site.pledge_text（サイトに出す）
+-- ここには、項目の番号・分類・テーマのタグ・原文から読み取った期限や予算だけを持つ
+CREATE TABLE pub.pledge_item (
+  id               TEXT PRIMARY KEY CHECK (id ~ '^PI[0-9]{6,}$'),
+  candidacy_id     TEXT NOT NULL REFERENCES pub.candidacy(id),
+  seq              TEXT NOT NULL,                   -- 元の文書の番号
+  kind             TEXT NOT NULL DEFAULT '公約' CHECK (kind IN ('公約','前文・約束の仕方')),
+  category_major   TEXT,                            -- 元の文書の見出し（大）。原文のまま。こちらの分類ではない
+  category         TEXT,                            -- 元の文書の見出し（中）。原文のまま。こちらの分類ではない
+  field            TEXT,                            -- こちらで付けた分野のタグ（; で区切る。一覧は design/08）。2026-12-11 追加
+  theme            TEXT,                            -- こちらで付けたテーマのタグ（; で区切る。一覧は design/08）。付け間違いは訂正の窓口で受ける
+  deadline_stated  TEXT,
+  budget_stated    TEXT,
+  priority_stated  TEXT,
+  source_id        TEXT NOT NULL REFERENCES pub.source(id),
+  note             TEXT,
+  UNIQUE (candidacy_id, seq)
+);
+COMMENT ON TABLE pub.pledge_item IS '公約の項目（立候補ごと）。原文は site.pledge_text、原文のある場所は pledge_source';
+
+-- 公約の原文のある場所（文書ごと）。OSS データに必ず入る。原文を配れない人でも、ここから取れる
+CREATE TABLE pub.pledge_source (
+  pledge_item_id  TEXT NOT NULL REFERENCES pub.pledge_item(id),
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),   -- 文書（URL は source.url）
+  locator         TEXT NOT NULL,                    -- 文書の中の番号（公報の「02-1」、マニフェストの「1」など）
+  page            TEXT,                             -- ページ（分かれば）
+  url             TEXT,                             -- その箇所への直接のリンク（あれば。無ければ source.url）
+  is_excerpt      BOOLEAN NOT NULL,                 -- 抜粋か（原文の一部だけ）。TRUE なら画面に「抜粋」と書き、全文の出典リンクをつける
+  note            TEXT,
+  PRIMARY KEY (pledge_item_id, source_id)
+);
+COMMENT ON TABLE pub.pledge_source IS '公約の原文のある場所（文書・番号・ページ・リンク・抜粋か）';
+
+CREATE TABLE pub.party_pledge (
+  id             TEXT PRIMARY KEY CHECK (id ~ '^PP[0-9]{4,}$'),
+  org_id         TEXT NOT NULL REFERENCES pub.org(id),
+  election_id    TEXT NOT NULL REFERENCES pub.election(id),
+  seq            TEXT,
+  category       TEXT,
+  theme          TEXT,                              -- こちらで付けたテーマのタグ
+  source_id      TEXT NOT NULL REFERENCES pub.source(id),
+  locator        TEXT,                              -- 文書の中の番号・見出し（原文のある場所）
+  page           TEXT,
+  url            TEXT,                              -- その箇所への直接のリンク（無ければ source.url）
+  is_excerpt     BOOLEAN NOT NULL DEFAULT FALSE,
+  note           TEXT
+);
+COMMENT ON TABLE pub.party_pledge IS '党の公約（別枠で見せ、本人の評価に入れない）。原文は site.party_pledge_text';
+
+CREATE TABLE pub.pledge_followup (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^PF[0-9]{4,}$'),
+  pledge_item_id  TEXT NOT NULL REFERENCES pub.pledge_item(id),
+  on_earliest     DATE, on_latest DATE, on_text TEXT, on_estimated BOOLEAN NOT NULL DEFAULT FALSE,
+  kind            TEXT NOT NULL CHECK (kind IN ('本人の発信','議会の記録','区の発表','報道','その他')),
+  what            TEXT NOT NULL,
+  speech_id       TEXT REFERENCES pub.speech(id),
+  decision_id     TEXT REFERENCES pub.decision(id),
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  note            TEXT,
+  CHECK (on_earliest IS NULL OR on_latest IS NULL OR on_earliest <= on_latest)
+);
+COMMENT ON TABLE pub.pledge_followup IS '公約の追跡記録（判定の材料）';
+
+CREATE TABLE pub.rubric (
+  id       TEXT PRIMARY KEY CHECK (id ~ '^RB[0-9]{4,}$'),
+  name     TEXT NOT NULL UNIQUE,
+  subject  TEXT NOT NULL CHECK (subject IN ('活動の数え方','発言の数え方','公約の判定','その他')),
+  purpose  TEXT
+);
+COMMENT ON TABLE pub.rubric IS '基準';
+
+CREATE TABLE pub.rubric_version (
+  id             TEXT PRIMARY KEY CHECK (id ~ '^RV[0-9]{4,}$'),
+  rubric_id      TEXT NOT NULL REFERENCES pub.rubric(id),
+  version        TEXT NOT NULL,
+  status         TEXT NOT NULL CHECK (status IN ('案','公開','廃止')),
+  body           TEXT NOT NULL,                     -- 公開する文章そのまま（Markdown）
+  published_on   DATE,
+  supersedes_id  TEXT REFERENCES pub.rubric_version(id),
+  UNIQUE (rubric_id, version),
+  CHECK (supersedes_id IS NULL OR supersedes_id <> id)
+);
+COMMENT ON TABLE pub.rubric_version IS '基準の版';
+
+CREATE TABLE pub.metric (
+  id          TEXT PRIMARY KEY CHECK (id ~ '^MT[0-9]{4,}$'),
+  rubric_id   TEXT NOT NULL REFERENCES pub.rubric(id),
+  name        TEXT NOT NULL,
+  unit        TEXT,
+  definition  TEXT NOT NULL,
+  UNIQUE (rubric_id, name)
+);
+COMMENT ON TABLE pub.metric IS '指標';
+
+CREATE TABLE pub.score (
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^SC[0-9]{6,}$'),
+  metric_id          TEXT NOT NULL REFERENCES pub.metric(id),
+  rubric_version_id  TEXT NOT NULL REFERENCES pub.rubric_version(id),
+  person_id          TEXT NOT NULL REFERENCES pub.person(id),
+  period_from        DATE NOT NULL,
+  period_to          DATE NOT NULL,
+  value              NUMERIC NOT NULL,
+  scope_note         TEXT,                          -- 数えた範囲（媒体・会期）
+  computed_at        TIMESTAMPTZ NOT NULL,
+  UNIQUE (metric_id, rubric_version_id, person_id, period_from, period_to),
+  CHECK (period_from <= period_to)
+);
+COMMENT ON TABLE pub.score IS 'スコア';
+
+CREATE TABLE pub.activity_judgment (
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^AJ[0-9]{6,}$'),
+  rubric_version_id  TEXT NOT NULL REFERENCES pub.rubric_version(id),
+  activity_id        TEXT NOT NULL REFERENCES pub.activity(id),
+  person_id          TEXT NOT NULL REFERENCES pub.person(id),
+  verdict            TEXT NOT NULL CHECK (verdict IN ('数える','参考（公務）','参考（本業）','数えない','保留')),
+  reason             TEXT,
+  UNIQUE (rubric_version_id, activity_id, person_id)
+);
+COMMENT ON TABLE pub.activity_judgment IS '活動の判定（基準の版ごとに数えたか）';
+
+CREATE TABLE pub.pledge_assessment (                  -- 根拠の出典は fact_source で付ける
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^PA[0-9]{6,}$'),
+  pledge_item_id     TEXT NOT NULL REFERENCES pub.pledge_item(id),
+  rubric_version_id  TEXT NOT NULL REFERENCES pub.rubric_version(id),
+  term_id            TEXT REFERENCES pub.term(id),   -- 評価する任期（その立候補で当選した任期）
+  status             TEXT NOT NULL CHECK (status IN ('達成','一部達成','着手','未着手','後退','判定不能')),
+  evidence           TEXT NOT NULL,
+  assessed_on        DATE NOT NULL,
+  UNIQUE (pledge_item_id, rubric_version_id)
+);
+COMMENT ON TABLE pub.pledge_assessment IS '公約の評価（公約の項目 × 基準の版）';
+
+-- =====================================================================
+-- H. 確からしさ（残り）
+-- =====================================================================
+CREATE TABLE pub.inquiry (
+  id                 TEXT PRIMARY KEY CHECK (id ~ '^IQ[0-9]{4,}$'),
+  to_kind            TEXT NOT NULL CHECK (to_kind IN ('本人','政党','議会局','選管','その他')),
+  to_name            TEXT NOT NULL,
+  to_person_id       TEXT REFERENCES pub.person(id),
+  to_org_id          TEXT REFERENCES pub.org(id),
+  about_person_id    TEXT REFERENCES pub.person(id),
+  subject            TEXT NOT NULL CHECK (subject IN ('党籍','写真の使用','許諾','掲載のお知らせ','職業','日付','経歴','その他')),
+  question_summary   TEXT NOT NULL,
+  question_text      TEXT,                          -- 送った文面（こちらが書いたもの）
+  channel            TEXT CHECK (channel IN ('メール','問い合わせフォーム','X','LINE','電話','郵便','窓口')),
+  sent_on            DATE,
+  no_reply_after     DATE,
+  status             TEXT NOT NULL CHECK (status IN ('準備中','送付済み','回答あり','回答なし','回答を断られた','取り下げ')),
+  answered_on        DATE,
+  answer_disclosure  TEXT CHECK (answer_disclosure IN ('公開','公開を断られた')),
+  answer_summary     TEXT,
+  answer_text        TEXT,                          -- 断られない限り全文を公開
+  answer_source_id   TEXT REFERENCES pub.source(id),
+  note               TEXT,
+  CHECK (answer_disclosure IS DISTINCT FROM '公開を断られた' OR answer_text IS NULL),
+  CHECK (status <> '準備中' OR sent_on IS NULL)
+);
+COMMENT ON TABLE pub.inquiry IS '照会';
+
+CREATE TABLE pub.open_item (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^OI[0-9]{4,}$'),
+  person_id       TEXT REFERENCES pub.person(id),
+  target_table    TEXT,
+  target_id       TEXT,
+  target_column   TEXT,
+  question        TEXT NOT NULL,
+  reason          TEXT NOT NULL CHECK (reason IN ('未調査','調査したが該当なし','未公開','資料間で記載が相違','請求が必要','日付を幅でしか特定できない','未入力','許諾が必要')),
+  how_to_resolve  TEXT,
+  inquiry_id      TEXT REFERENCES pub.inquiry(id),
+  status          TEXT NOT NULL DEFAULT '未解決' CHECK (status IN ('未解決','解決','あきらめた')),
+  opened_on       DATE NOT NULL,
+  resolved_on     DATE,
+  CHECK ((status = '未解決') = (resolved_on IS NULL)),
+  CHECK (target_id IS NULL OR target_table IS NOT NULL)
+);
+COMMENT ON TABLE pub.open_item IS '未確認事項';
+
+CREATE TABLE pub.fact_source (                        -- 例外（列ごと）と追加（target_column が空）
+  id             TEXT PRIMARY KEY CHECK (id ~ '^SL[0-9]{6,}$'),
+  target_table   TEXT NOT NULL,
+  target_id      TEXT NOT NULL,                     -- いろいろな表を指すので外部キーにできない。load.py の検査で確かめる
+  target_column  TEXT,                              -- 〔幅〕は頭の名前（start, birth…）で書く
+  source_id      TEXT NOT NULL REFERENCES pub.source(id),
+  role           TEXT NOT NULL CHECK (role IN ('根拠','補足','反証','理由')),
+  locator        TEXT,
+  note           TEXT                               -- その出典が言っていること（要点）
+);
+CREATE UNIQUE INDEX fact_source_unique ON pub.fact_source(target_table, target_id, COALESCE(target_column,''), source_id, role);
+COMMENT ON TABLE pub.fact_source IS '出典の紐付け（原則は各行の source_id）';
+
+CREATE TABLE pub.correction (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^CO[0-9]{4,}$'),
+  target_table    TEXT NOT NULL,
+  target_id       TEXT NOT NULL,
+  target_column   TEXT,
+  old_value       TEXT,
+  new_value       TEXT,
+  reason          TEXT NOT NULL,
+  requested_by    TEXT NOT NULL CHECK (requested_by IN ('本人','読者','運営','政党','議会局','その他')),
+  requester_name  TEXT,                             -- 本人・政党・議会局の時だけ。私人は priv.correction_requester
+  requested_on    DATE,
+  corrected_at    TIMESTAMPTZ NOT NULL,
+  source_id       TEXT REFERENCES pub.source(id),
+  CHECK (requested_by NOT IN ('読者','その他') OR requester_name IS NULL)
+);
+COMMENT ON TABLE pub.correction IS '訂正';
+
+CREATE TABLE pub.id_redirect (
+  old_id  TEXT PRIMARY KEY,
+  new_id  TEXT,                                     -- 削除なら空
+  kind    TEXT NOT NULL CHECK (kind IN ('統合','削除','誤登録')),
+  reason  TEXT NOT NULL,
+  on_date DATE NOT NULL,
+  CHECK (new_id IS NULL OR new_id <> old_id),
+  CHECK ((kind = '統合') = (new_id IS NOT NULL))
+);
+COMMENT ON TABLE pub.id_redirect IS 'ID の付け替え記録（欠番の行き先）';
+
+-- 列ごとの「配り方」とライセンス（法務の確認 12/9・運営者 12/9）。OSS データの書き出し（db/export.py --publish）はこの表を見る
+--   配る（データのライセンスの対象外）  OSS データに入れる。ただしデータのライセンス（CC BY など）はかからない
+--   許諾した人の分だけ配る               サイトには出す。OSS データには permission_kind の許諾がある人の行だけ
+--   配らない（出典から取れる）           OSS データに入れない。pointer の場所から自分で取れる
+--   配らない（個人の情報）               OSS データにもサイトにも出さない。取れる場所も書かない
+-- pub の列でここに無いものは、全部「配る」（データのライセンスがかかる）
+CREATE TABLE pub.column_license (
+  schema_name      TEXT NOT NULL CHECK (schema_name IN ('pub','site','priv')),
+  table_name       TEXT NOT NULL,
+  column_name      TEXT NOT NULL,
+  distribution     TEXT NOT NULL CHECK (distribution IN ('配る（データのライセンスの対象外）','許諾した人の分だけ配る','配らない（出典から取れる）','配らない（個人の情報）')),
+  permission_kind  TEXT CHECK (permission_kind IN ('写真の掲載','写真のOSS再配布','公約の原文のOSS再配布','訂正の窓口')),
+  license_note     TEXT NOT NULL,                   -- 画面と README に出す文
+  basis            TEXT NOT NULL,                   -- 何を根拠に使っているか
+  pointer          TEXT,                            -- 配らない時に、どこから取れるか（OSS データの中のどの列を見ればよいか）
+  PRIMARY KEY (schema_name, table_name, column_name),
+  CHECK ((distribution = '許諾した人の分だけ配る') = (permission_kind IS NOT NULL)),
+  CHECK (distribution IN ('配る（データのライセンスの対象外）','配らない（個人の情報）') OR pointer IS NOT NULL),
+  CHECK (schema_name <> 'pub' OR distribution = '配る（データのライセンスの対象外）'),
+  CHECK (schema_name <> 'priv' OR distribution LIKE '配らない%'),
+  CHECK (schema_name <> 'site' OR distribution IN ('許諾した人の分だけ配る','配らない（出典から取れる）'))
+);
+COMMENT ON TABLE pub.column_license IS '列ごとの配り方とライセンスの注記（pub のここに無い列は、全部配る）';
+
+-- =====================================================================
+-- K. 区の基本情報（2026-12-11）
+-- =====================================================================
+-- 公的な統計（区・都・国の公表資料）の値を、1 行に 1 つの値で持つ（縦長）。サイトの「中央区の基本情報」のページが読む
+-- 持つのは出典の表に載っている値だけ。割合・合計・順位など、こちらで計算した値は持たない（サイトで計算し、計算した値と示す）
+-- 時点の値（○年○月○日現在）は as_of、期間の値（○年中）は period_start・period_end。time_text は出典の書き方のまま
+-- 2026-12-12 暮らし（世帯・住まい・子育て・教育・高齢・外国人住民）：分野 field と区分 category を足し、指標・単位・範囲（外国人）を広げた
+CREATE TABLE pub.stat_value (
+  id                TEXT PRIMARY KEY CHECK (id ~ '^SV[0-9]{6,}$'),
+  field             TEXT NOT NULL CHECK (field IN ('人口','暮らし')),  -- 分野（サイトの「中央区の基本情報」のページ。12/12 に足した）
+  stat_name         TEXT NOT NULL,                 -- 統計の名前（出典の名前のまま。例：住民基本台帳による東京都の世帯と人口）
+  stat_table        TEXT,                          -- 出典の表の名前（例：第9-1表 区市町村年齢3区分別人口）
+  measure           TEXT NOT NULL CHECK (measure IN ('人口','世帯数','人口の構成比',
+                      '他県からの転入数','他県への転出数','他県との移動増減','都内間の転入数','都内間の転出数','都内間の移動増減',
+                      '出生数','死亡数','自然増減',
+                      '一般世帯数','一般世帯の1世帯当たり人員','住宅数',
+                      '保育所数','保育所の定員','保育所の入所児童数','就学前児童人口','保育サービス利用児童数','保育サービス利用率','待機児童数',
+                      '児童館数','学童クラブ数','学童クラブの定員','学童クラブの登録児童数',
+                      '小学校数','小学校の学級数','小学校の児童数','中学校数','中学校の学級数','中学校の生徒数',
+                      '第1号被保険者数','要介護（要支援）認定者数','外国人人口')),
+  area              TEXT NOT NULL,                 -- 地域（中央区・京橋地域・千代田区・区部 など）
+  area_code         TEXT CHECK (area_code ~ '^[0-9]{5}$'),  -- 全国地方公共団体コード（区・区部。区の中の地域は空）
+  population_scope  TEXT NOT NULL CHECK (population_scope IN ('総数','日本人','外国人')),  -- 総数＝外国人を含む
+  age_group         TEXT NOT NULL DEFAULT '全年齢' CHECK (age_group IN ('全年齢','0〜14歳','15〜64歳','65歳以上')),
+  category          TEXT NOT NULL DEFAULT '総数',  -- 区分（世帯人員1人・持ち家・公立・中国 など。分けない値は「総数」）
+  as_of             DATE,                          -- 時点（○年○月○日現在）
+  period_start      DATE,                          -- 期間（○年中）のはじめ
+  period_end        DATE,                          -- 期間のおわり
+  time_text         TEXT NOT NULL,                 -- 出典の書き方（令和8年1月1日現在・令和7年中 など）
+  value             NUMERIC NOT NULL,
+  unit              TEXT NOT NULL CHECK (unit IN ('人','世帯','%','戸','施設','校','学級')),
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),
+  note              TEXT,
+  CHECK ((as_of IS NULL) <> (period_start IS NULL)),
+  CHECK ((period_start IS NULL) = (period_end IS NULL)),
+  CHECK (period_start IS NULL OR period_start <= period_end),
+  CHECK ((unit = '%') = (measure IN ('人口の構成比','保育サービス利用率'))),
+  CHECK (unit <> '%' OR (value >= 0 AND value <= 100)),
+  CHECK (measure <> '人口の構成比' OR age_group <> '全年齢'),
+  CHECK ((period_start IS NOT NULL) = (measure IN ('他県からの転入数','他県への転出数','他県との移動増減','都内間の転入数',
+                                                  '都内間の転出数','都内間の移動増減','出生数','死亡数','自然増減'))),
+  CHECK ((population_scope = '外国人') = (measure = '外国人人口')),
+  CHECK (measure NOT LIKE '%増減' OR unit = '人'),
+  CHECK (measure LIKE '%増減' OR value >= 0),
+  UNIQUE (stat_name, measure, area, population_scope, age_group, category, time_text)
+);
+COMMENT ON TABLE pub.stat_value IS '区の基本情報：公的な統計の値（1 行に 1 つの値。出典の表に載っている値だけ）';
+COMMENT ON COLUMN pub.stat_value.population_scope IS '総数（外国人を含む）か日本人か。住民基本台帳に外国人住民が含まれるのは 2012 年 7 月から';
+COMMENT ON COLUMN pub.stat_value.time_text IS '出典の書き方の時点・期間（令和8年1月1日現在・令和7年中 など）';
+COMMENT ON COLUMN pub.stat_value.field IS '分野（人口・暮らし）。サイトの「中央区の基本情報」の分野のページと同じ';
+COMMENT ON COLUMN pub.stat_value.category IS '区分（世帯人員・家族類型・住宅の所有の関係・建て方・公立と私立・国籍など）。分けない値は「総数」';

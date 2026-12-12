@@ -1,0 +1,8 @@
+# MCP のイメージ（mcp/Dockerfile）に入れてよいものだけを通す。
+# 正本（data/v3。priv が入る）・作業中の収集物・サイト・設計はイメージに入れない（design/07 §2「priv は GCP に上げない」）
+*
+!mcp/server.py
+!mcp/requirements.txt
+!build/public_*.sqlite
+build/*.tmp.sqlite
+build/*.ng.sqlite

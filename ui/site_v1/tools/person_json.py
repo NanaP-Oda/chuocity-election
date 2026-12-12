@@ -1,0 +1,719 @@
+# -*- coding: utf-8 -*-
+"""議員1人分のページ用 JSON を、DB（chuo_kugikai）の pub と site から作る（build.py から呼ぶ）。
+
+ui/person_v0/tools/build_person_json.py を写して、現職全員に通るように直したもの（person_v0 はそのまま残す）。
+
+読むもの : DB の pub の表・ビューと、site のビュー（v_pledge_text・v_person_photo）。priv は読まない
+書くもの : build() の戻り値（person_page/v1 の dict）と、
+           <remarks_dir>/<id>/<speech_id>.json（質疑の原文。ページで開いた時だけ読む）
+
+方針
+- JSON の中身は素の文字列・数値だけ。HTML は入れない（部品の側で必ずエスケープする）
+- 事実には source_ids（S＋6桁）。計算・推定した値は derived: true。無い値は null（推測で埋めない）
+- 賛否は v_person_vote の display_text をそのまま。1つの議決に行が2つある時は basis_rank の小さい方
+- X の投稿の本文は出さない。X が出典の行は、こちらの事実と投稿へのリンクだけ（fact_source の note・活動の判定の理由も出さない）
+- 公約はサイト用のビュー（site.v_pledge_text）の原文のまま。こちらの言葉の要約は作らない
+"""
+import argparse
+import json
+import re
+import shutil
+from collections import Counter, defaultdict
+from datetime import date, timedelta
+from pathlib import Path
+
+import psycopg
+from psycopg.rows import dict_row
+
+ROOT = Path(__file__).resolve().parents[3]  # プロジェクトのフォルダ
+DSN = "host=localhost port=54329 dbname=chuo_kugikai user=postgres"
+ALLOWED_SCHEMAS = ("pub.", "site.")
+
+
+class DB:
+    """pub と site だけを読む。SQL に priv が出てきたら止める"""
+
+    def __init__(self, dsn):
+        self.conn = psycopg.connect(dsn, row_factory=dict_row)
+        self.conn.read_only = True
+
+    def q(self, sql, params=()):
+        if re.search(r"\bpriv\s*\.", sql, re.I):
+            raise RuntimeError("priv は読まない")
+        with self.conn.cursor() as cur:
+            cur.execute(sql, params)
+            return cur.fetchall()
+
+
+# ------------------------------------------------------------------ 小道具
+def iso(v):
+    return v.isoformat() if v is not None and hasattr(v, "isoformat") else v
+
+
+def num(v):
+    if v is None:
+        return None
+    f = float(v)
+    return int(f) if f == int(f) else f
+
+
+def when_text(earliest, latest, text):
+    """〔幅〕の日付を画面の文字にする。_text があればそれを使う"""
+    if text:
+        return text
+    e, l = iso(earliest), iso(latest)
+    if e and l:
+        return e if e == l else f"{e}〜{l} の間"
+    if l:
+        return f"{l} 以前"
+    if e:
+        return f"{e} 以降"
+    return None
+
+
+def is_x_source(s):
+    return s["publisher"] == "X" or re.match(r"https?://(x|twitter)\.com/", s["url"] or "") is not None
+
+
+def old_ids_to_new(text):
+    """文の中の旧い出典 ID（S26 など）を新しい ID（S000026）に直して出す。旧 S01 → S000001（05 §8-1）。
+    media_account.verified_how に旧 ID が残っているため（DB は直さない。報告済み）"""
+    return re.sub(r"\bS(\d{1,3})\b", lambda m: "S" + m.group(1).zfill(6), text) if text else text
+
+
+PLATFORM = {
+    "web": "公式サイト", "x": "X", "youtube": "YouTube", "instagram": "Instagram",
+    "facebook": "Facebook", "line": "LINE", "blog": "ブログ",
+}
+BLOG_HOSTS = {"go2senkyo.com": "選挙ドットコム内", "ameblo.jp": "アメーバブログ", "blog.goo.ne.jp": "goo blog", "note.com": "note"}
+
+
+def media_label(m):
+    """媒体の名前。ブログは置き場所を添える（P0001 は選挙ドットコム内だったが、ほかの人はアメブロなど）"""
+    if m["platform"] == "blog":
+        host = re.sub(r"^https?://(www\.)?([^/]+).*$", r"\2", m["url"] or "")
+        where = next((v for k, v in BLOG_HOSTS.items() if host.endswith(k)), None)
+        return f"ブログ（{where}）" if where else "ブログ"
+    return PLATFORM.get(m["platform"], m["platform"])
+
+
+FOLLOWER_LABEL = {"x": "フォロワー", "youtube": "登録者", "instagram": "フォロワー"}
+
+
+def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
+    used = set()  # このページで使った出典
+
+    def S(*ids):
+        out = []
+        for i in ids:
+            if i and i not in out:
+                out.append(i)
+                used.add(i)
+        return out
+
+    # ---------------------------------------------------------------- 人
+    ov = db.q("select * from pub.v_person_overview where person_id=%s", (pid,))[0]
+    person = db.q("select * from pub.person where id=%s", (pid,))[0]
+    chk = db.q("select * from pub.v_term_count_check where person_id=%s", (pid,))[0]
+    fs_person = db.q("select * from pub.fact_source where target_table='person' and target_id=%s order by id", (pid,))
+    if as_of is None:  # 基準日は build.py が site.config.json の as_of から渡す（人ごとに別の日を使わない）
+        raise ValueError("as_of（基準日）が無い")
+    bd = person["birth_earliest"] if person["birth_earliest"] == person["birth_latest"] else None
+    def age_at(b):
+        return as_of.year - b.year - ((as_of.month, as_of.day) < (b.month, b.day))
+    age = age_at(bd) if bd else None
+    # 生年月日が「1981年」「1985年12月」のように幅でしか分からない時は、年齢も幅で出す（推測で1つに決めない）
+    age_range = None
+    if bd is None and person["birth_earliest"] and person["birth_latest"]:
+        lo, hi = age_at(person["birth_latest"]), age_at(person["birth_earliest"])
+        age_range = {"min": lo, "max": hi, "birth_text": person["birth_text"]}
+
+    # 生年月日の表示：日まで分かる → 「1982年5月22日」、幅 → birth_text（無ければ日付の幅から）、無い → None（画面で「未確認」）
+    def ja(d):
+        return f"{d.year}年{d.month}月{d.day}日"
+    be, bl = person["birth_earliest"], person["birth_latest"]
+    if bd:
+        birth_text = ja(bd)
+    elif person["birth_text"]:
+        birth_text = person["birth_text"]
+    elif be and bl:
+        birth_text = f"{ja(be)}〜{ja(bl)}"
+    elif be or bl:
+        birth_text = f"{ja(be)} 以降" if be else f"{ja(bl)} 以前"
+    else:
+        birth_text = None
+    if birth_text and person["birth_estimated"] and "推定" not in birth_text:
+        birth_text += "（推定）"
+
+    terms = db.q("select * from pub.term where person_id=%s order by start_earliest", (pid,))
+    cur_term = next((t for t in terms if t["is_ongoing"]), terms[-1])
+    fs_term = db.q("select * from pub.fact_source where target_table='term' and target_id = any(%s) order by id",
+                   ([t["id"] for t in terms],))
+
+    # 議席の移り変わり：§14 #15（seat の表）が入るまでは、term の note の「8番（2019-05-28〜…）」を読む
+    seat_hist = []
+    for t in terms:
+        for m in re.finditer(r"(\d+)番（(\d{4}-\d\d-\d\d)〜([^）]*)）", t["note"] or ""):
+            seat_hist.append({"seat": int(m.group(1)), "from": m.group(2), "to": m.group(3) or None})
+    seat_src = S(*[f["source_id"] for f in fs_term if f["target_column"] == "seat_number"])
+
+    elections = {e["id"]: e for e in db.q("select * from pub.election")}
+    nxt = [e for e in elections.values() if e["status"] == "予定"]
+    nxt = sorted(nxt, key=lambda e: e["vote_date"])[0] if nxt else None
+
+    cur_aff = db.q("select * from pub.v_current_affiliation where person_id=%s", (pid,))
+    cur_faction = next((a for a in cur_aff if a["org_kind"] == "会派"), None)
+
+    affs = db.q("""select a.*, o.name org_name, o.short_name, o.kind org_kind from pub.affiliation a
+                   join pub.org o on o.id=a.org_id where a.person_id=%s
+                   order by coalesce(a.start_earliest, a.start_latest)""", (pid,))
+    roles = db.q("""select r.* from pub.org_role r join pub.affiliation a on a.id=r.affiliation_id
+                    where a.person_id=%s order by coalesce(r.start_earliest, r.start_latest)""", (pid,))
+    roles_by_aff = defaultdict(list)
+    for r in roles:
+        roles_by_aff[r["affiliation_id"]].append(r)
+    fs_aff = db.q("""select fs.*, s.publisher, s.url from pub.fact_source fs join pub.source s on s.id=fs.source_id
+                     where fs.target_table='affiliation' and fs.target_id = any(%s) order by fs.id""",
+                  ([a["id"] for a in affs],))
+
+    cur_role = None
+    if cur_faction:
+        rs = [r for r in roles_by_aff[cur_faction["affiliation_id"]] if r["is_ongoing"]]
+        cur_role = rs[0] if rs else None
+
+    occ = db.q("""select * from pub.occupation_claim where person_id=%s
+                  order by coalesce(stated_earliest, stated_latest), id""", (pid,))
+    card_occ = next((o for o in occ if o["use_for_card"]), None)
+    cands = db.q("select * from pub.candidacy where person_id=%s order by election_id", (pid,))
+    last_c = cands[-1]
+
+    photo = db.q("select * from site.v_person_photo where person_id=%s", (pid,))
+
+    out = {
+        "meta": {
+            "schema": "person_page/v1",
+            "id": pid,
+            "as_of": as_of.isoformat(),
+            "generated_from": "DB chuo_kugikai（pub の表・ビュー、site.v_pledge_text・site.v_person_photo）",
+        },
+        "person": {
+            "id": pid,
+            "name": ov["display_name"],
+            "name_kana": ov["display_kana"],
+            "birth_date": iso(bd),
+            "birth_source_ids": S(person["source_id"], *[f["source_id"] for f in fs_person if f["target_column"] == "birth"]),
+            "age": age,
+            "age_range": age_range,
+            "birth_text": birth_text,
+            "status": "現職" if ov["is_incumbent"] else ("元職" if ov["has_served"] else None),
+            "body": "中央区議会議員",
+            "term_count": {
+                "official": ov["official_term_count"], "as_of": iso(ov["official_term_count_as_of"]),
+                "counted": chk["times_elected_counted"], "check": chk["check_result"],
+                "source_ids": S(*[f["source_id"] for f in fs_person if f["target_column"] == "official_term_count"]) or S(person["source_id"]),
+            },
+            "seat": {"current": ov["seat_number"], "history": seat_hist, "source_ids": seat_src},
+            "term": {
+                "start": when_text(cur_term["start_earliest"], cur_term["start_latest"], cur_term["start_text"]),
+                "start_date": iso(cur_term["start_earliest"]),
+                "end_text": when_text(cur_term["end_earliest"], cur_term["end_latest"], cur_term["end_text"]),
+                "ongoing": cur_term["is_ongoing"],
+                "source_ids": S(cur_term["source_id"]),
+            },
+            "next_election": ({"id": nxt["id"], "notice_date": iso(nxt["notice_date"]), "vote_date": iso(nxt["vote_date"]),
+                               "status": nxt["status"], "source_ids": S(nxt["source_id"])} if nxt else None),
+            "faction": ({"name": cur_faction["org_name"], "short_name": cur_faction["org_short_name"],
+                         "role": cur_role["title"] if cur_role else None,
+                         "source_ids": S(cur_faction["source_id"], *(cur_role and [cur_role["source_id"]] or []))}
+                        if cur_faction else None),
+            "registered_party": {"label": last_c["filed_party"], "election": last_c["election_id"], "source_ids": S(last_c["source_id"])},
+            "card_occupation": ({"main": card_occ["main_short"], "side": card_occ["side_short"],
+                                 "where": card_occ["where_detail"], "source_ids": S(card_occ["source_id"])} if card_occ else None),
+            "photo": ({"url": photo[0]["photo_url"], "credit": photo[0]["credit"]} if photo else None),
+        },
+    }
+
+    # ---------------------------------------------------------------- 連絡先
+    out["contacts"] = [{
+        "kind": c["kind"], "value": c["value"], "published_by": c["published_by"], "as_of": iso(c["as_of"]),
+        "source_ids": S(c["source_id"]),
+    } for c in db.q("select * from pub.contact where person_id=%s order by id", (pid,))]
+
+    # ---------------------------------------------------------------- Web・SNS
+    snaps = defaultdict(list)
+    for s in db.q("select * from pub.media_snapshot order by as_of, id"):
+        snaps[s["media_account_id"]].append(s)
+    media = []
+    for m in db.q("select * from pub.media_account where person_id=%s order by is_personal desc, id", (pid,)):
+        ss = [s for s in snaps[m["id"]] if s["followers"] is not None or s["posts_count"] is not None]
+        last = ss[-1] if ss else None
+        metric = None
+        if last:
+            if last["followers"] is not None and m["platform"] in FOLLOWER_LABEL:
+                metric = {"label": FOLLOWER_LABEL[m["platform"]], "value": last["followers"]}
+            elif last["posts_count"] is not None:
+                metric = {"label": "投稿", "value": last["posts_count"]}
+            if metric:
+                metric.update({"as_of": iso(last["as_of"]), "source_ids": S(last["source_id"])})
+        media.append({
+            "platform": m["platform"], "label": media_label(m),
+            "url": m["url"], "handle": m["handle"], "display_name": m["display_name"],
+            "personal": m["is_personal"], "metric": metric,
+            "metric_note": None if metric else ("非公開" if m["platform"] == "line" else "未確認"),
+            "verified_how": old_ids_to_new(m["verified_how"]), "verified_source_ids": S(m["source_id"]),
+        })
+    out["media"] = media
+
+    # ---------------------------------------------------------------- 経歴
+    out["career"] = [{
+        "kind": c["kind"], "title": c["organization"], "role": c["role"], "note": c["description"],
+        "start": when_text(c["start_earliest"], c["start_latest"], c["start_text"]),
+        "end": when_text(c["end_earliest"], c["end_latest"], c["end_text"]),
+        "estimated": bool(c["start_estimated"] or c["end_estimated"]),
+        "source_ids": S(c["source_id"]),
+    } for c in db.q("select * from pub.career where person_id=%s order by coalesce(start_earliest, start_latest) nulls last, id", (pid,))]
+
+    # ---------------------------------------------------------------- 会派・党籍
+    def fs_for(aid):
+        return [f for f in fs_aff if f["target_id"] == aid]
+
+    factions = []
+    for a in affs:
+        if a["org_kind"] != "会派":
+            continue
+        factions.append({
+            "name": a["org_name"],
+            "start": when_text(a["start_earliest"], a["start_latest"], a["start_text"]),
+            "end": None if a["is_ongoing"] else when_text(a["end_earliest"], a["end_latest"], a["end_text"]),
+            "current": bool(a["is_ongoing"]), "certainty": a["certainty"], "note": a["note"],
+            "roles": [{"title": r["title"],
+                       "start": when_text(r["start_earliest"], r["start_latest"], r["start_text"]),
+                       "end": None if r["is_ongoing"] else when_text(r["end_earliest"], r["end_latest"], r["end_text"]),
+                       "source_ids": S(r["source_id"])} for r in roles_by_aff[a["id"]]],
+            "source_ids": S(a["source_id"], *[f["source_id"] for f in fs_for(a["id"]) if f["role"] == "根拠"]),
+        })
+    out["factions"] = factions
+
+    parties = []
+    for a in affs:
+        if a["org_kind"] != "政党":
+            continue
+        facts = []
+        for f in fs_for(a["id"]):
+            x = is_x_source(f)
+            facts.append({"role": f["role"], "text": None if x else f["note"], "x_post": x, "source_ids": S(f["source_id"])})
+        order = {"根拠": 0, "反証": 1, "補足": 2}
+        facts.sort(key=lambda f: order.get(f["role"], 9))
+        parties.append({
+            "name": a["org_name"], "basis": a["basis"], "certainty": a["certainty"],
+            "start": when_text(a["start_earliest"], a["start_latest"], a["start_text"]),
+            "status": next((c["status_text"] for c in cur_aff if c["affiliation_id"] == a["id"]), None),
+            "roles": [{"title": r["title"],
+                       "start": when_text(r["start_earliest"], r["start_latest"], r["start_text"]),
+                       "end": None if r["is_ongoing"] else when_text(r["end_earliest"], r["end_latest"], r["end_text"]),
+                       "source_ids": S(r["source_id"])} for r in roles_by_aff[a["id"]]],
+            "facts": facts, "source_ids": S(a["source_id"]),
+        })
+    out["parties"] = parties
+
+    out["occupations"] = [{
+        "when": when_text(o["stated_earliest"], o["stated_latest"], o["stated_text"]),
+        "where_kind": o["where_kind"], "where": o["where_detail"], "main": o["main"], "side": o["side"],
+        "source_ids": S(o["source_id"]),
+    } for o in occ]
+
+    # ---------------------------------------------------------------- 委員会
+    cms = db.q("""select cm.*, c.name, c.kind ckind, c.fiscal_year from pub.committee_member cm
+                  join pub.committee c on c.id=cm.committee_id where cm.person_id=%s""", (pid,))
+    term_start = cur_term["start_earliest"]
+    # 前の任期（今の任期の前の4年。今は 2019-05-01〜2023-04-30）に区議会議員として在職したか。DB の任期（pub.term）から。
+    # 在職していない人（2023年初当選など）は、前の任期の数を 0 ではなく None（画面は「—」）にする（運営者 12/11 21:52）
+    prev_from = term_start.replace(year=term_start.year - 4)
+    served_prev = any(t is not cur_term and (t["start_earliest"] or date.min) < term_start
+                      and (t["end_earliest"] or t["end_latest"] or date.max) > prev_from for t in terms)
+    prev_term = {"from": prev_from.isoformat(), "to": (term_start - timedelta(days=1)).isoformat(), "served": served_prev}
+
+    def cm_sort(c):
+        d = c["start_earliest"] or c["start_latest"] or c["end_earliest"]
+        return (d or date.min, c["id"])
+
+    out["committees"] = [{
+        "name": c["name"], "kind": c["ckind"], "fiscal_year": c["fiscal_year"], "role": c["role"],
+        "start": when_text(c["start_earliest"], c["start_latest"], c["start_text"]),
+        "end": None if c["is_ongoing"] else when_text(c["end_earliest"], c["end_latest"], c["end_text"]),
+        "current": bool(c["is_ongoing"]),
+        "estimated": bool(c["start_estimated"] or c["end_estimated"]),
+        "this_term": bool((c["end_earliest"] or date.max) > term_start and (c["start_earliest"] or c["end_earliest"] or date.min) >= term_start),
+        "source_ids": S(c["source_id"]),
+    } for c in sorted(cms, key=cm_sort)]
+
+    # ---------------------------------------------------------------- 質問・質疑
+    speeches = db.q("""select s.*, m.held_on, m.name meeting_name, m.body_kind, m.minutes_url meeting_minutes_url,
+                              o.name org_name,
+                              (select count(*) from pub.speech_remark r where r.speech_id=s.id) n_remarks,
+                              (select coalesce(sum(length(r.text)),0) from pub.speech_remark r where r.speech_id=s.id) n_chars
+                       from pub.speech s join pub.meeting m on m.id=s.meeting_id left join pub.org o on o.id=s.org_id
+                       where s.person_id=%s order by m.held_on, s.order_in_day nulls last, s.id""", (pid,))
+    topics = defaultdict(list)
+    for t in db.q("select t.* from pub.speech_topic t join pub.speech s on s.id=t.speech_id where s.person_id=%s order by t.speech_id, t.seq", (pid,)):
+        topics[t["speech_id"]].append(t["topic"])
+    fs_speech = defaultdict(list)
+    for f in db.q("select * from pub.fact_source where target_table='speech' and target_id = any(%s) order by id", ([s["id"] for s in speeches],)):
+        fs_speech[f["target_id"]].append(f)
+
+    def speech_row(s):
+        return {
+            "id": s["id"], "date": iso(s["held_on"]), "meeting": s["meeting_name"], "body_kind": s["body_kind"],
+            "kind": s["kind"], "order": s["order_in_day"], "org_label": s["org_name"] or s["org_label_at_time"],   # 会派は正式名（org.name）。出典の書き方は org_alias・speech に残る
+            "topics": topics.get(s["id"], []),
+            "minutes_url": s["minutes_url"], "summary_url": s["summary_url"],
+            "n_remarks": s["n_remarks"], "n_chars": s["n_chars"],
+            "remarks_file": f"remarks/{pid}/{s['id']}.json" if s["n_remarks"] else None,
+            "this_term": s["held_on"] >= term_start,
+            "source_ids": S(s["source_id"], *[f["source_id"] for f in fs_speech[s["id"]]]),
+        }
+
+    rubric_q = db.q("select * from pub.rubric_version where id='RV0003'")
+    gq = [speech_row(s) for s in speeches if s["kind"] in ("一般質問", "代表質問")]
+    out["questions"] = {
+        "items": gq,
+        "count": len(gq),
+        "count_this_term": sum(1 for q in gq if q["this_term"]),
+        "count_prev_term": sum(1 for q in gq if not q["this_term"]) if served_prev else None,
+        "prev_term": prev_term,
+        "rubric": ({"id": rubric_q[0]["id"], "version": rubric_q[0]["version"], "status": rubric_q[0]["status"],
+                    "lines": [l for l in rubric_q[0]["body"].splitlines() if l.strip()]} if rubric_q else None),
+    }
+    # 議事進行に関する定型の発言（動議・資料要求の申し出など。speech.kind＝議事進行）は数えない・出さない
+    cs = [speech_row(s) for s in speeches if s["kind"] not in ("一般質問", "代表質問", "議事進行")]
+    if not served_prev and any(not x["this_term"] for x in gq + cs):
+        print(f"  ※ {pid}: 前の任期に在職の記録が無いのに、今の任期より前の発言がある（pub.term を確かめる）", flush=True)
+    out["committee_speeches"] = {"items": cs, "count": len(cs), "by_kind": dict(Counter(s["kind"] for s in cs)),
+                                 "excluded_procedural": sum(1 for s in speeches if s["kind"] == "議事進行")}
+
+    # 質疑の原文：1つの質疑ごとに別のファイル（開いた時だけ読む）
+    rdir = remarks_dir / pid
+    if rdir.exists():
+        shutil.rmtree(rdir)
+    rdir.mkdir(parents=True)
+    rem = defaultdict(list)
+    for r in db.q("""select r.* from pub.speech_remark r join pub.speech s on s.id=r.speech_id
+                     where s.person_id=%s order by r.speech_id, r.seq""", (pid,)):
+        rem[r["speech_id"]].append({"seq": r["seq"], "role": r["role"], "speaker": r["speaker_label"],
+                                    "remark_no": r["remark_no"], "text": r["text"]})
+    for s in speeches:
+        if rem.get(s["id"]) and s["kind"] != "議事進行":
+            (rdir / f"{s['id']}.json").write_text(json.dumps({
+                "speech_id": s["id"], "date": iso(s["held_on"]), "meeting": s["meeting_name"],
+                "minutes_url": s["minutes_url"], "remarks": rem[s["id"]],
+            }, ensure_ascii=False), encoding="utf-8")
+
+    # ---------------------------------------------------------------- 賛否
+    pv = db.q("""select v.*, d.decided_earliest, d.decided_latest, d.decided_text, d.result, d.vote_text, d.ballot,
+                        d.source_id d_source_id, d.is_unanimous, b.title, b.summary, b.number, b.kind bill_kind, ss.name session_name
+                 from pub.v_person_vote v join pub.decision d on d.id=v.decision_id join pub.bill b on b.id=d.bill_id
+                 left join pub.session ss on ss.id=b.session_id
+                 where v.person_id=%s order by v.decision_id, v.basis_rank""", (pid,))
+    chosen = {}
+    for r in pv:  # 1つの議決に行が2つ以上ある時は basis_rank の小さい方（記録が導出より先）
+        if r["decision_id"] not in chosen:
+            chosen[r["decision_id"]] = r
+    rows = sorted(chosen.values(), key=lambda r: (r["decided_earliest"] or date.min, r["decision_id"]))
+
+    def basis_label(r):
+        if r["basis"] == "導出":
+            return f"導出値：{r['derived_from']}"
+        return r["basis"]
+
+    def category(r):
+        t = r["display_text"]
+        for k in ("賛成", "反対", "欠席", "退席", "棄権", "除斥", "不明"):
+            if t.startswith(k):
+                return k
+        if t.startswith("全会一致（出席未確認）"):
+            return "全会一致（出席未確認）"
+        return t
+
+    breakdown = defaultdict(Counter)
+    for r in rows:
+        breakdown[category(r)][(r["display_text"], basis_label(r))] += 1
+    order = ["賛成", "反対", "欠席", "退席", "棄権", "全会一致（出席未確認）", "除斥", "不明"]
+    bd_rows = []
+    for k in order + [k for k in breakdown if k not in order]:
+        if k not in breakdown and k not in ("賛成", "反対", "欠席", "全会一致（出席未確認）", "除斥", "不明"):
+            continue
+        subs = breakdown.get(k, Counter())
+        bd_rows.append({"label": k, "count": sum(subs.values()),
+                        "subs": [{"display_text": dt, "basis": b, "count": n} for (dt, b), n in subs.most_common()]})
+
+    # 会派として反対した議案：反対の理由は fact_source（role＝理由）。faction_vote を通して引く
+    fvs = db.q("""select fv.*, o.name org_name from pub.faction_vote fv join pub.org o on o.id=fv.org_id
+                  where fv.decision_id = any(%s)""", ([r["decision_id"] for r in rows if category(r) == "反対"],))
+    fs_fv = db.q("""select fs.*, s.publisher, s.url from pub.fact_source fs join pub.source s on s.id=fs.source_id
+                    where fs.target_table='faction_vote' and fs.target_id = any(%s)""", ([f["id"] for f in fvs],))
+    fs_dec = db.q("""select fs.* from pub.fact_source fs where fs.target_table='decision' and fs.target_id = any(%s) order by id""",
+                  ([r["decision_id"] for r in rows],))
+    fs_dec_by = defaultdict(list)
+    for f in fs_dec:
+        fs_dec_by[f["target_id"]].append(f)
+
+    def vote_item(r):
+        return {
+            "decision_id": r["decision_id"],
+            "date": when_text(r["decided_earliest"], r["decided_latest"], None),
+            "session": r["session_name"], "title": r["title"], "number": r["number"], "summary": r["summary"],
+            "result": r["result"], "vote_text": r["vote_text"], "ballot": r["ballot"],
+            "display_text": r["display_text"], "basis": r["basis"], "derived": r["basis"] == "導出",
+            "basis_label": basis_label(r), "derived_from": r["derived_from"], "certainty": r["certainty"],
+            "source_ids": S(r["d_source_id"], r["source_id"], *[f["source_id"] for f in fs_dec_by[r["decision_id"]]]),
+        }
+
+    opposed = []
+    for r in rows:
+        if category(r) != "反対":
+            continue
+        it = vote_item(r)
+        mine = [f for f in fvs if f["decision_id"] == r["decision_id"] and f["choice"] == "反対"]
+        it["faction"] = mine[0]["org_name"] if mine else None   # 会派は正式名（org.name）で出す
+        reasons = [f for f in fs_fv if f["target_id"] in {m["id"] for m in mine} and f["role"] == "理由"]
+        it["reasons"] = [{"text": None if is_x_source(f) else f["note"], "x_post": is_x_source(f),
+                          "source_ids": S(f["source_id"])} for f in reasons]
+        opposed.append(it)
+
+    special = [vote_item(r) for r in rows if r["basis"] != "導出" or category(r) in ("欠席", "除斥", "不明", "退席", "棄権")]
+
+    stances = db.q("""select fs.*, o.name org_name, ss.name session_name, p.display_name speaker
+                      from pub.faction_stance fs join pub.org o on o.id=fs.org_id left join pub.session ss on ss.id=fs.session_id
+                      left join pub.person p on p.id=fs.speaker_person_id
+                      where fs.org_id in (select org_id from pub.affiliation where person_id=%s)
+                      order by ss.start_date""", (pid,))
+    unpublished = db.q("select name, results_checked_on, source_id from pub.session where results_status <> '取得済み' order by start_date nulls last")
+
+    out["votes"] = {
+        "total": len(rows),
+        "first_date": iso(rows[0]["decided_earliest"]) if rows else None,
+        "last_date": iso(rows[-1]["decided_earliest"]) if rows else None,
+        "breakdown": bd_rows,
+        "opposed": opposed,
+        "special": special,
+        "stances": [{
+            "session": s["session_name"], "subject": s["subject"], "faction": s["org_name"], "stance": s["stance"],
+            "speaker": s["speaker"], "is_self": s["speaker_person_id"] == pid, "source_ids": S(s["source_id"]),
+        } for s in stances],
+        "unpublished_sessions": [{"name": u["name"], "checked_on": iso(u["results_checked_on"]), "source_ids": S(u["source_id"])} for u in unpublished],
+        "list": [{k: v for k, v in vote_item(r).items() if k in ("decision_id", "date", "session", "title", "result", "display_text", "basis_label", "derived", "source_ids")}
+                 for r in rows],
+    }
+
+    # ---------------------------------------------------------------- 政務活動費
+    reps = db.q("select * from pub.expense_report where person_id=%s order by fiscal_year, period_label", (pid,))
+    by_faction = False
+    if not reps:
+        # 会派でまとめて報告している会派（共産党・公明党など）は、議員ごとの報告が無い。所属した会派の報告を出す
+        reps = db.q("""select r.*, o.name org_name from pub.expense_report r join pub.org o on o.id=r.org_id
+                       where r.org_id = any(%s) order by r.fiscal_year, r.period_label""",
+                    ([a["org_id"] for a in affs if a["org_kind"] == "会派"],))
+        by_faction = bool(reps)
+    items = defaultdict(dict)
+    for i in db.q("select * from pub.expense_item where report_id = any(%s)", ([r["id"] for r in reps],)):
+        items[i["report_id"]][i["category"]] = i["amount"]
+    cats = ["広報広聴費", "研究研修費", "資料費", "事務費", "視察調査費", "人件費"]
+    used_cats = [c for c in cats if any(items[r["id"]].get(c) for r in reps)]
+    out["expenses"] = {
+        "categories": used_cats,
+        "zero_categories": [c for c in cats if c not in used_cats],
+        "by_faction": by_faction,
+        "rows": [{
+            "label": r["period_label"], "fiscal_year": r["fiscal_year"], "granted": r["granted"], "spent": r["spent_total"],
+            "faction": r.get("org_name"),
+            "remaining": r["remaining"], "returned": r["returned"],
+            "items": {c: items[r["id"]].get(c) for c in used_cats}, "source_ids": S(r["source_id"]),
+        } for r in reps],
+    }
+
+    # ---------------------------------------------------------------- 処分
+    sanc = []
+    for s in db.q("""select sa.*, d.vote_text, d.source_id d_source_id from pub.sanction sa left join pub.decision d on d.id=sa.decision_id
+                     where sa.person_id=%s order by decided_on""", (pid,)):
+        fss = db.q("""select fs.*, s.publisher, s.url, s.primary_kind from pub.fact_source fs join pub.source s on s.id=fs.source_id
+                      where fs.target_table='sanction' and fs.target_id=%s order by fs.role, fs.id""", (s["id"],))
+        sanc.append({
+            "date": iso(s["decided_on"]), "kind": s["kind"], "kind_detail": s["kind_detail"], "reason": s["reason_summary"],
+            "vote_text": s["vote_text"], "decision_source_ids": S(s["d_source_id"] or s["source_id"]),
+            "sources": [{"role": f["role"], "note": None if is_x_source(f) else f["note"], "source_ids": S(f["source_id"])} for f in fss],
+        })
+    out["sanctions"] = sanc
+
+    # ---------------------------------------------------------------- 活動（暫定の判定 RV0002）
+    RV = "RV0002"
+    rv = db.q("select rv.*, r.name rubric_name from pub.rubric_version rv join pub.rubric r on r.id=rv.rubric_id where rv.id=%s", (RV,))[0]
+    counts = db.q("select * from pub.v_activity_count where person_id=%s and rubric_version_id=%s", (pid, RV))
+    years = sorted({c["year"] for c in counts})
+    tab = defaultdict(Counter)
+    for c in counts:
+        tab[(c["verdict"], c["kind"])][c["year"]] += c["n"]
+    kinds_counted = sorted({k for (v, k) in tab if v == "数える"},
+                           key=lambda k: -sum(tab[("数える", k)].values()))
+    verdict_order = ["数える", "保留", "数えない", "参考（公務）", "参考（本業）"]
+    by_verdict = defaultdict(Counter)
+    for c in counts:
+        by_verdict[c["verdict"]][c["year"]] += c["n"]
+
+    acts = db.q("""select a.*, j.verdict, j.reason, s.publisher src_publisher, s.url src_url
+                   from pub.activity_judgment j join pub.activity a on a.id=j.activity_id join pub.source s on s.id=a.source_id
+                   where j.person_id=%s and j.rubric_version_id=%s
+                   order by coalesce(a.start_earliest, a.start_latest), a.id""", (pid, RV))
+    reps_by_act = defaultdict(list)
+    for r in db.q("""select ar.activity_id, ar.source_id, ar.media_account_id, s.publisher, s.url from pub.activity_report ar
+                     join pub.source s on s.id=ar.source_id where ar.person_id=%s order by ar.posted_on, ar.id""", (pid,)):
+        reps_by_act[r["activity_id"]].append(r)
+
+    def act_item(a):
+        reps_ = reps_by_act.get(a["id"], [])
+        srcs = S(a["source_id"], *[r["source_id"] for r in reps_])
+        from_x = is_x_source({"publisher": a["src_publisher"], "url": a["src_url"]}) or any(is_x_source(r) for r in reps_)
+        return {
+            "id": a["id"], "date": when_text(a["start_earliest"], a["start_latest"], None),
+            "date_note": a["start_text"] if (a["start_text"] and not from_x) else None,
+            "kind": a["kind"], "title": a["title"],
+            # 本業（出張寿司）の場所は、お客さんの家などが入るので出さない
+            "place": None if a["verdict"] == "参考（本業）" else a["place"],
+            "verdict": a["verdict"],
+            # 判定の理由は公開用の文に書き直してある（投稿の文は引かない）。X が出典の活動にも出す
+            "reason": a["reason"],
+            "from_x": from_x, "source_ids": srcs[:4], "more_sources": max(0, len(srcs) - 4),
+        }
+
+    colls = db.q("""select mc.*, ma.platform, ma.url acc_url from pub.media_collection mc join pub.media_account ma on ma.id=mc.media_account_id
+                    where ma.person_id=%s order by ma.id, mc.from_date""", (pid,))
+    out["activity"] = {
+        "rubric": {"id": rv["id"], "name": rv["rubric_name"], "version": rv["version"], "status": rv["status"],
+                   "lines": [l for l in rv["body"].splitlines() if l.strip()],
+                   # 画面に出す版の名前（列の値 v0.1-draft は出さない）。本文の最初の見出しの（…）から取る
+                   "label": (re.search(r"（([^）]*)）\s*$", rv["body"].splitlines()[0]) or [None, rv["version"]])[1]},
+        "provisional": True,
+        "years": years,
+        "rows": [{"kind": k, "counts": [tab[("数える", k)].get(y, 0) for y in years]} for k in kinds_counted],
+        "verdict_rows": [{"verdict": v, "counts": [by_verdict[v].get(y, 0) for y in years]} for v in verdict_order if v in by_verdict],
+        "total_counted": sum(by_verdict["数える"].values()),
+        "total_judged": len(acts),
+        "collections": [{
+            "media": PLATFORM.get(c["platform"], c["platform"]), "url": c["acc_url"],
+            "from": iso(c["from_date"]), "to": iso(c["to_date"]), "completeness": c["completeness"], "method": c["method"],
+            "source_ids": S(c["source_id"]),
+        } for c in colls],
+        "items_counted": [act_item(a) for a in acts if a["verdict"] == "数える"],
+        "items_other": [act_item(a) for a in acts if a["verdict"] != "数える"],
+    }
+
+    # ---------------------------------------------------------------- 公約（site.v_pledge_text の原文のまま）
+    lic = {(l["schema_name"], l["table_name"], l["column_name"]): l["license_note"] for l in db.q("select * from pub.column_license")}
+
+    def no_outreach(note):
+        # 12/9 運営者：候補者には連絡しない（お知らせも送らない）。column_license の「（掲載のお知らせ。…）」は今の運用と合わないので画面には出さない
+        return re.sub(r"（[^）]*お知らせ[^）]*）", "", note or "") or None
+
+    pitems = db.q("""select pi.*, c.election_id from pub.pledge_item pi join pub.candidacy c on c.id=pi.candidacy_id
+                     where c.person_id=%s order by c.election_id desc, pi.id""", (pid,))
+    ptexts = defaultdict(list)
+    for t in db.q("select * from site.v_pledge_text where person_id=%s order by pledge_item_id, source_id", (pid,)):
+        ptexts[t["pledge_item_id"]].append(t)
+    fus = defaultdict(list)
+    for f in db.q("select * from pub.pledge_followup order by coalesce(on_earliest, on_latest), id"):
+        fus[f["pledge_item_id"]].append(f)
+    assessed = db.q("select count(*) n from pub.pledge_assessment")[0]["n"]
+    notice = db.q("select * from pub.pledge_notice where person_id=%s", (pid,))
+    pdocs = {s["id"]: s for s in db.q("select * from pub.source where id in (select distinct source_id from site.v_pledge_text where person_id=%s)", (pid,))}
+
+    def text_row(t):
+        shown = t["display"] in ("原文", "原文（抜粋）")
+        return {
+            "source_id": S(t["source_id"])[0], "locator": t["locator"], "page": t["page"], "url": t["url"],
+            "display": t["display"], "excerpt": bool(t["is_excerpt"]),
+            "text": t["text"] if shown else None, "budget_basis": t["budget_basis"] if shown else None,
+        }
+
+    pledge_elections = []
+    for eid in sorted({p["election_id"] for p in pitems}, reverse=True):
+        its = [p for p in pitems if p["election_id"] == eid]
+        preface = [text_row(t) for p in its if p["kind"] != "公約" for t in ptexts[p["id"]]]
+        main_items = [p for p in its if p["kind"] == "公約"]
+        doc_count = Counter(t["source_id"] for p in main_items for t in ptexts[p["id"]])
+        docs = [{"source_id": S(sid)[0], "title": pdocs[sid]["title"], "publisher": pdocs[sid]["publisher_short"] or pdocs[sid]["publisher"],
+                 "items": n} for sid, n in sorted(doc_count.items(), key=lambda x: -x[1])]
+        groups = {}  # 文書の見出しごと（初めて出た順）。分野・テーマのタグは項目の field・theme
+        for p in main_items:
+            key = (p["category_major"] or "（見出しなし）", p["category"])
+            if key not in groups:
+                groups[key] = {"major": key[0], "minor": key[1], "items": []}
+            groups[key]["items"].append({
+                "id": p["id"], "seq": p["seq"], "field": p["field"], "theme": p["theme"],
+                "deadline": p["deadline_stated"], "budget": p["budget_stated"], "priority": p["priority_stated"],
+                "texts": [text_row(t) for t in ptexts[p["id"]]],
+                "followups": [{"when": when_text(f["on_earliest"], f["on_latest"], f["on_text"]), "kind": f["kind"], "what": f["what"],
+                               "source_ids": S(f["source_id"])} for f in fus.get(p["id"], [])],
+            })
+        groups = list(groups.values())
+        pledge_elections.append({
+            "election": eid, "vote_date": iso(elections[eid]["vote_date"]),
+            "preface": preface, "docs": docs, "groups": groups, "count": len(main_items),
+            "with_followups": sum(1 for p in main_items if fus.get(p["id"])),
+            "themes_set": sum(1 for p in main_items if p["field"] or p["theme"]),
+            "fields": sorted({f for p in main_items for f in (p["field"] or "").split(";") if f}),
+        })
+    out["pledges"] = {
+        "elections": pledge_elections,
+        "license_note": no_outreach(lic.get(("site", "pledge_text", "text"))),
+        "followup_license_note": lic.get(("pub", "pledge_followup", "what")),
+        "assessed": assessed,
+        "removal_requested": bool(notice and notice[0]["removal"] != "なし"),
+    }
+
+    # ---------------------------------------------------------------- 選挙
+    summ = {e["election_id"]: e for e in db.q("select * from pub.v_election_summary")}
+    ends = db.q("select e.*, o.name org_name from pub.endorsement e left join pub.org o on o.id=e.org_id where candidacy_id = any(%s)",
+                ([c["id"] for c in cands],))
+    out["elections"] = {
+        "rows": [{
+            "election": c["election_id"], "name": elections[c["election_id"]]["name"],
+            "vote_date": iso(elections[c["election_id"]]["vote_date"]),
+            "filed_party": c["filed_party"], "filed_occupation": c["filed_occupation"], "incumbency": c["incumbency"],
+            "age": c["age"], "votes": num(c["votes"]), "vote_share_pct": num(c["vote_share_pct"]),
+            "vote_share_derived": c["vote_share_derived"], "rank": c["rank"], "result": c["result"],
+            "endorsements": [{"kind": e["kind"], "by": e["org_name"] or e["endorser_name"], "source_ids": S(e["source_id"])}
+                             for e in ends if e["candidacy_id"] == c["id"]],
+            "source_ids": S(c["source_id"]),
+            "context": {
+                "seats": summ[c["election_id"]]["seats"], "candidates": summ[c["election_id"]]["candidates"],
+                "turnout_pct": num(elections[c["election_id"]]["turnout_pct"]),
+                "lowest_winner_votes": num(summ[c["election_id"]]["lowest_winner_votes"]),
+                "runner_up_votes": num(summ[c["election_id"]]["runner_up_votes"]),
+                "source_ids": S(elections[c["election_id"]]["source_id"]),
+            },
+        } for c in reversed(cands)],
+        "next": out["person"]["next_election"],
+    }
+
+    # ---------------------------------------------------------------- まだ分かっていないこと・訂正
+    out["open_items"] = [{"id": o["id"], "question": o["question"], "reason": o["reason"], "opened_on": iso(o["opened_on"])}
+                         for o in db.q("select * from pub.open_item where person_id=%s and status='未解決' order by id", (pid,))]
+    out["corrections"] = [{"date": iso(c["corrected_at"]), "table": c["target_table"], "reason": c["reason"]}
+                          for c in db.q("select * from pub.correction order by corrected_at")]
+    out["licenses"] = {
+        "speech_remark": lic.get(("pub", "speech_remark", "text")),
+        "speech_topic": lic.get(("pub", "speech_topic", "topic")),
+        "decision_vote_text": lic.get(("pub", "decision", "vote_text")),
+        "bill_summary": lic.get(("pub", "bill", "summary")),
+    }
+
+    # ---------------------------------------------------------------- 出典（このページで使ったものだけ）
+    srcs = db.q("select * from pub.source where id = any(%s) order by id", (sorted(used),))
+    out["sources"] = {s["id"]: {
+        "url": s["url"], "title": s["title"], "publisher": s["publisher"], "short": s["publisher_short"] or s["publisher"],
+        "kind": s["primary_kind"], "retrieved_on": iso(s["retrieved_on"]), "archive_url": s["archive_url"],
+        "x_post": is_x_source(s),
+    } for s in srcs}
+    missing = used - set(out["sources"])
+    if missing:
+        raise RuntimeError(f"出典が source に無い: {sorted(missing)}")
+    return out

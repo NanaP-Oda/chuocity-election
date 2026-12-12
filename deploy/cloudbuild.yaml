@@ -1,0 +1,22 @@
+# MCP のイメージを作って Artifact Registry に置く（build_image.sh から使う）
+# _DB_FILE: build/public_<版>.sqlite　_TAG: 版（例 r20261209）
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -f
+      - mcp/Dockerfile
+      - --build-arg
+      - DB_FILE=${_DB_FILE}
+      - -t
+      - ${_IMAGE}:${_TAG}
+      - .
+images:
+  - ${_IMAGE}:${_TAG}
+substitutions:
+  _IMAGE: asia-northeast1-docker.pkg.dev/chuocity-election/chuocity/chuocity-mcp
+  _TAG: ""
+  _DB_FILE: ""
+options:
+  logging: CLOUD_LOGGING_ONLY
+timeout: 1200s

@@ -1,0 +1,69 @@
+flowchart LR
+  subgraph A["A. 人"]
+    P(("人")):::core
+    PN["名前の表記"]
+    XID["外部のID"]
+  end
+  subgraph B["B. 選挙（中央区議選だけ）"]
+    EL["選挙"]
+    CA["立候補<br/><small>届け出たときの姿・得票・当落</small>"]:::key
+    CS["立候補の状態"]
+    EN["推薦・支持"]
+    TE["任期<br/><small>間が空いてもよい</small>"]:::key
+  end
+  subgraph C["C. 所属と経歴（時点で変わる）"]
+    OR["所属団体<br/><small>会派・政党</small>"]:::key
+    OA["所属団体の別名・変遷"]
+    AF["所属<br/><small>期間・何で分かったか</small>"]
+    RO["役職<br/><small>幹事長など・期間</small>"]
+    CR["経歴<br/><small>政治歴・町会などを含む</small>"]
+    OC["職業の名乗り"]
+  end
+  subgraph D["D. 議会での活動"]
+    SE["会期"] --> MT["会議"]
+    CO["委員会"] --> CM["委員会の所属"]
+    SP["発言"]
+    BI["議案"] --> DE["議決"]:::key
+    FV["会派の賛否<br/><small>公式</small>"]
+    PV["個人の賛否<br/><small>導出・本人申告</small>"]
+    EX["政務活動費"]
+    SA["処分"]
+  end
+  subgraph E["E. その他の活動"]
+    ME["発信媒体"] --> MS["媒体の数値の記録"]
+    AC["活動<br/><small>行事1つ＝1件</small>"]:::key --> AR["活動の報告<br/><small>投稿1本ずつ</small>"]
+  end
+  subgraph F["F. 選挙公約と評価"]
+    PI["公約の項目<br/><small>出典：公報・マニフェスト・ビラ…</small>"] --> PA["公約の評価"]
+    PP["党の公約<br/><small>別枠・評価に入れない</small>"]
+    PI --> PF["公約の追跡記録"]
+    RU["基準（版）"]:::key --> PA
+    RU --> SC["指標・スコア"]
+  end
+  subgraph H["H. 確からしさ（全部の土台）"]
+    SO["出典<br/><small>誰が書いたか・どう取ったか</small>"]:::key --> FS["出典の紐付け"]
+    CRR["訂正"]
+    IQ["照会"] --> OI["未確認事項"]
+  end
+  P --- PN & XID
+  P --- CA
+  EL --- CA
+  CA --- CS & EN
+  CA -. 当選 .- TE
+  P --- TE
+  P --- AF --- OR
+  AF --> RO
+  OR --- OA & EN
+  P --- CR & OC
+  P --- CM & SP & EX & SA & PV
+  MT --- SP & DE
+  DE --- FV & PV
+  OR --- FV
+  P --- ME
+  P --- AC
+  ME --- AR
+  CA --- PI
+  OR --- PP
+  P --- IQ
+  classDef core fill:#1d6a72,color:#fff,stroke:#14525a;
+  classDef key fill:#e6f1f2,stroke:#1d6a72;
