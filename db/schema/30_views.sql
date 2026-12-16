@@ -394,3 +394,30 @@ SELECT w.person_id, w.source_id, s.title, s.publisher, s.primary_kind, s.author_
 FROM withfs w JOIN pub.source s ON s.id = w.source_id
 GROUP BY w.person_id, w.source_id, s.title, s.publisher, s.primary_kind, s.author_type, s.url, s.archive_url, s.retrieved_on;
 COMMENT ON VIEW pub.v_person_source IS '人ごとの出典の一覧（行の原則の出典と fact_source）';
+
+-- =====================================================================
+-- 区の基本情報（12/15 KH3）：分野のページ・MCP が読む形
+-- =====================================================================
+-- 統計の値に、分野のページ・町丁の地域・出典を付けたもの（値は stat_value のまま。計算した値は入れない）
+CREATE VIEW pub.v_stat_value AS
+SELECT v.id, v.field, f.sort_order AS field_order, f.page_path, v.stat_name, v.stat_table, v.measure,
+       v.area, v.area_level, v.area_code, v.chocho_code, c.chiiki AS chocho_chiiki,
+       v.population_scope, v.age_group, v.category, v.as_of, v.period_start, v.period_end, v.time_text,
+       v.value, v.unit, v.note, v.source_id, s.url AS source_url, s.title AS source_title,
+       COALESCE(s.publisher_short, s.publisher) AS source_publisher, s.retrieved_on AS source_retrieved_on
+FROM pub.stat_value v
+JOIN pub.stat_field f ON f.field = v.field
+JOIN pub.source s ON s.id = v.source_id
+LEFT JOIN pub.chocho c ON c.code = v.chocho_code;
+COMMENT ON VIEW pub.v_stat_value IS '区の基本情報の統計の値（分野のページ・町丁の地域・出典つき）';
+
+-- 施設・場所の一覧に出典を付け、同じ場所（facility_key）が出る分野の数を添えたもの
+CREATE VIEW pub.v_facility AS
+SELECT fc.id, fc.field, f.page_path, fc.facility_key, fc.kind, fc.name, fc.address, fc.chiiki, fc.lat, fc.lon, fc.coord_source,
+       fc.as_of, fc.time_text, fc.detail, fc.note, fc.source_id, s.url AS source_url, s.title AS source_title,
+       COALESCE(s.publisher_short, s.publisher) AS source_publisher,
+       (SELECT count(DISTINCT x.field) FROM pub.facility x WHERE x.facility_key = fc.facility_key) AS n_fields_same_place
+FROM pub.facility fc
+JOIN pub.stat_field f ON f.field = fc.field
+JOIN pub.source s ON s.id = fc.source_id;
+COMMENT ON VIEW pub.v_facility IS '区の基本情報の施設・場所の一覧（出典つき。n_fields_same_place は同じ場所が出る分野の数＝数えた値）';

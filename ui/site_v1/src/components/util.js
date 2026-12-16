@@ -56,3 +56,30 @@ export const href = (p = "") => esc(ROOT + p);
 // 訂正・削除の申し出の窓口（site.config.json の corrections_contact）。文の {account} を X のアカウントへのリンクにする。文末の「。」は呼ぶ側で
 export const contactHtml = (c) =>
   c ? esc(c.text).replace("{account}", `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.account)}</a>`) : "";
+
+/**
+ * 23区の比較の表・棒グラフの区の名前（表示だけ。データ・MCP は正式の名前のまま）：末尾の「区」を外す（文京区 → 文京、中央区 → 中央）。
+ * 外すと 1 字になる港区・北区はそのまま。区部（「区部（23区計）」も）は「区部」。23区の名前でないもの（東京都・地域・町丁など）はそのまま。
+ * 区部が23区の計であることは、このサイトについて（掲載の方針）に1か所だけ書く
+ */
+const WARDS23 = new Set(["千代田区", "中央区", "港区", "新宿区", "文京区", "台東区", "墨田区", "江東区", "品川区", "目黒区", "大田区", "世田谷区",
+  "渋谷区", "中野区", "杉並区", "豊島区", "北区", "荒川区", "板橋区", "練馬区", "足立区", "葛飾区", "江戸川区"]);
+export const wardShort = (area) => {
+  const s = String(area ?? "");
+  if (s.startsWith("区部")) return "区部";
+  return WARDS23.has(s) && s.length > 2 ? s.slice(0, -1) : s;
+};
+
+/**
+ * 所在地の HTML（esc 済み）。文字は変えず、折り返す所だけを決める：町名（最初の数字の前まで）は語の途中で折り返さない（.keep）、
+ * 番地（「3-4-18」「2丁目1番」など、数から空白・読点の前まで）は折り返さない（.nw）。折り返すのは町名と番地の間（<wbr>）と、番地の後の空白。
+ * loose なら「日本橋○○町」の「日本橋」の後でも折り返す（列の幅を詰めたい、スマホで横にはみ出しそうな短い表）
+ */
+export const addrHtml = (s, loose = false) => {
+  const t = String(s ?? "");
+  const m = t.match(/^([^0-9０-９]+?)([0-9０-９].*)$/);
+  if (!m) return esc(t);
+  const rest = esc(m[2]).replace(/^[^\s、，,（）()]+/, (x) => `<span class="nw">${x}</span>`);
+  const town = loose ? esc(m[1]).replace(/^(日本橋)(?=.{2,})/, "$1<wbr>") : esc(m[1]);
+  return `<span class="keep">${town}</span><wbr>${rest}`;
+};

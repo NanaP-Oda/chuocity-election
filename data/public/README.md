@@ -32,17 +32,20 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 
 | 表 | 種類 | 件数 |
 |---|---|---|
-| `priv.report_body` | 文章 | 3011 |
+| `priv.report_body` | 文章 | 7668 |
 | `site.person_photo` | 写真 | 27 |
 | `site.pledge_text` | 文章 | 475 |
 
 個人の情報（照会の相手の私的な連絡先・訂正を頼んだ人の名前と連絡先）は、サイトにもこのデータにも出しません。
+
+出典や投稿の一覧をどう取ったかの記録（`pub/source.csv` の `via`・`pub/media_collection.csv` の `method`）は、列ごと入れていません（サイトの公開用のデータと同じ）。
 
 ## 質疑（会議録）
 
 `pub/speech.csv` は質疑（質問と答弁のセット）の一覧、`pub/speech_remark.csv` はその中の発言の一覧です。
 1行は1つの発言です。`speech_id`（会議の中の1つの質疑）と `seq`（その中の順）でつながります。
 発言の原文（`speech_remark.text`）と、質疑の最初・最後の発言の原文（`speech.range_start`・`range_end`）は、配布データでは空欄です。
+請願の紹介議員の、会議録からの引用（`pub/petition_introducer.csv` の `quote`）も空欄です（会議録のその箇所は `speech_id` → `pub/speech.csv` の `minutes_url`）。
 原文は、`pub/speech.csv` の `minutes_url`（中央区議会ホームページの会議録のその箇所）で確認してください。
 
 ## 列ごとの配り方とライセンス
@@ -60,8 +63,13 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 | `pub.activity_report.quote` | 配る（データのライセンスの対象外） |  | 本人の著作物からの引用（本人のサイト・ブログから。X の投稿の本文は引用しない）。データのライセンスの対象外 | activity_report.source_id → source.url（その投稿） |
 | `pub.bill.summary` | 配る（データのライセンスの対象外） |  | 中央区議会「本会議の結果」の記載のまま。念のためデータのライセンスの対象外とする | bill.source_id → source.url |
 | `pub.decision.vote_text` | 配る（データのライセンスの対象外） |  | 中央区議会「本会議の結果」の記載のまま。念のためデータのライセンスの対象外とする | decision.source_id → source.url |
+| `pub.media_collection.method` | 配らない（取り方） |  | 出典・投稿の一覧をどう取ったかの記録。配布データと公開用 SQLite には含めない（列ごと除く） | source.url（出典そのもの） |
+| `pub.petition_introducer.quote` | 配らない（出典から取れる） |  | 会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄） | petition_introducer.speech_id → speech.minutes_url（会議録のその箇所）・source_id → source.url |
 | `pub.pledge_followup.what` | 配る（データのライセンスの対象外） |  | 本人・区の文の短い引用を含む。引用の部分はデータのライセンスの対象外 | pledge_followup.source_id → source.url |
-| `pub.speech_remark.text` | 配る（データのライセンスの対象外） |  | 各発言者の著作物。著作権法40条1項により利用。データのライセンスの対象外 | speech.minutes_url（会議録のその箇所）と remark_no（発言番号） |
+| `pub.source.via` | 配らない（取り方） |  | 出典・投稿の一覧をどう取ったかの記録。配布データと公開用 SQLite には含めない（列ごと除く） | source.url（出典そのもの） |
+| `pub.speech.range_end` | 配らない（出典から取れる） |  | 会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄） | speech.minutes_url（会議録のその箇所）と speech_remark.remark_no（発言番号） |
+| `pub.speech.range_start` | 配らない（出典から取れる） |  | 会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄） | speech.minutes_url（会議録のその箇所）と speech_remark.remark_no（発言番号） |
+| `pub.speech_remark.text` | 配らない（出典から取れる） |  | 会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄） | speech.minutes_url（会議録のその箇所）と speech_remark.remark_no（発言番号） |
 | `pub.speech_topic.topic` | 配る（データのライセンスの対象外） |  | 各発言者の著作物（質問の項目）。著作権法40条1項により利用。データのライセンスの対象外 | speech.summary_url（区議会の質問・答弁の要旨） |
 | `priv.correction_requester.contact` | 配らない（個人の情報） |  | 訂正を頼んだ人の連絡先。出さない |  |
 | `priv.correction_requester.name` | 配らない（個人の情報） |  | 訂正を頼んだ人の名前。出さない |  |

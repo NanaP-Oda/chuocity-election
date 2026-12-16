@@ -32,9 +32,11 @@ https://creativecommons.org/licenses/by/4.0/legalcode.ja
 
 - 会議録の原文（発言の文章）：各発言者の著作物です。pub/speech_remark.csv の text と pub/speech.csv の range_start・range_end は空欄です。
   原文は pub/speech.csv の minutes_url（中央区議会ホームページの会議録）で確認してください。
+  請願の紹介議員の、会議録からの引用（pub/petition_introducer.csv の quote）も空欄です（会議録のその箇所は speech_id → pub/speech.csv の minutes_url）。
 - 公約の原文：各候補者・政党の著作物です。取得先は pub/pledge_source.csv・pub/party_pledge.csv にあります（選挙公報は中央区選挙管理委員会、ほかは本人・政党の文書）。
 - 写真：含めていません（withheld.csv に一覧）。
 - X などの投稿の本文：含めていません。投稿の URL だけを pub/source.csv に記載しています。
+- 出典や投稿の一覧をどう取ったかの記録（作業用のデータの source.via・media_collection.method）：列ごと含めていません（サイトの公開用のデータと同じ）。
 
 一覧は data/public/withheld.csv です。
 

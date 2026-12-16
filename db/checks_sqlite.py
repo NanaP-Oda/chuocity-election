@@ -33,7 +33,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import csvio  # noqa: E402
 import export  # noqa: E402
 import public_text  # noqa: E402
-from export_sqlite import FTS, META_TABLES, MCP_SITE_TABLES, SCHEMA, pledge_text_rows, stopped_rows, to_sqlite  # noqa: E402
+
+# 公開の文のデータの取り方の言葉（checks.sql 2-27 の how_words と同じ。12/16 R46・R46K）
+HOW_WORDS = (r"(?<![A-Za-z])API(?![A-Za-z])|api\.[a-z]|/api/|wp-json|rest_route|fxtwitter|alt=json|/cdx/"
+             r"|(?<![A-Za-z])RSS(?![A-Za-z])|フィード(?!バック)|sitemap|サイトマップ|lastmod|openSearch|totalResults|X-WP-"
+             r"|\.xml(?![A-Za-z])|応答の見出し|同じ応答|ログインなし|(?<![A-Za-z])id [0-9]+|(?<![A-Za-z])S-[A-Z0-9]+-[0-9]")
+# 要約の 『』 を許す形（一覧の項目・見出しの名前を本人の記載のまま示す。12/16 R46K）
+LIST_ITEM_RE = re.compile(r"[^『』「」]*『[^『』「」]+』の(?:項目|見出し)があります。")
+from export_sqlite import (FTS, META_TABLES, MCP_SITE_TABLES, PUBLIC_OMIT_COLUMNS, SCHEMA, pledge_text_rows, public_columns,  # noqa: E402
+                           stopped_rows, to_sqlite)
 
 FTS_SHADOW = ("_data", "_idx", "_docsize", "_config")
 FTS_PROBES = ["保育園", "防災訓練", "晴海地区", "子どもたち", "築地市場"]   # 全文検索と LIKE を比べる語（3 文字以上）
@@ -75,8 +83,10 @@ def run_checks(pg, path: Path) -> bool:
     site_shown = pg.execute("""SELECT count(*) FROM site.v_pledge_text WHERE display IN ('原文', '原文（抜粋）') AND text IS NOT NULL""").fetchone()[0]
     ok(f"公約の原文 pledge_text はサイトに原文を出す行と同じ（{len(got)} 行・サイト {site_shown} 行。削除の申し出の行 {removed} は入れない・空の原文なし）",
        got == want and leak == 0 and (len(got) == site_shown or stops), f"SQLite {len(got)} 期待 {len(want)} サイト {site_shown}")
-    bad_cols = [t for t in pub_tables & plain if cols_all[t] != csvio.table_columns(pg, SCHEMA, t)]
-    ok("表の列が作業用 DB と同じ（名前と順）", not bad_cols, f"{bad_cols}")
+    bad_cols = [t for t in pub_tables & plain if cols_all[t] != public_columns(pg, t)]
+    ok("表の列が作業用 DB と同じ（名前と順。取り方の列 source.via・media_collection.method は入れない）", not bad_cols, f"{bad_cols}")
+    omit_left = [f"{t}.{c}" for t, cs in PUBLIC_OMIT_COLUMNS.items() for c in cs if c in cols_all.get(t, [])]
+    ok("取り方の列（source.via・media_collection.method）が公開の SQLite に無い（12/16 R46K）", not omit_left, f"{omit_left}")
 
     # 2. withheld の値（配らない文字）が 0 件
     secrets, in_minutes = export.withheld_values(pg)
@@ -135,6 +145,28 @@ def run_checks(pg, path: Path) -> bool:
     ok(f"数え方の本文と判定の理由にメモ口調の目印が 0 件（目印 {len(public_text.MEMO_MARKERS)} 種・列 {seen_cols}）",
        not memo and seen_cols == sum(len(v) for v in public_text.MEMO_COLUMNS.values()), f"{len(memo)} 件 {memo[:5]}（列 {seen_cols}）")
 
+    # 取り方の言葉（12/16 R46。§45-5。12/16 R46K で足した：RSS・フィード・サイトマップ・lastmod・openSearch・X-WP・.xml・
+    # 応答の見出し・ログインなし・投稿の番号（id 25）・収集の仮の ID（S-F-41xxx））：公開の文にデータの取り方の言葉が無い。
+    # 例外は会議録の原文だけ（取り方の列 source.via・media_collection.method は R46K から公開の SQLite に入れない）
+    how_re = re.compile(HOW_WORDS)
+    how = []
+    for t in sorted(plain) + view_names:
+        if t in META_TABLES:
+            continue
+        for (c,) in lite.execute(f"SELECT name FROM pragma_table_info('{t}')"):
+            if (t, c) == ("speech_remark", "text"):
+                continue
+            for (v,) in lite.execute(f'SELECT DISTINCT "{c}" FROM {t} WHERE typeof("{c}") = \'text\''):
+                if how_re.search(v):
+                    how.append(f"{t}.{c} {v[:40]}")
+    ok("公開の文に取り方の言葉（API・RSS・フィード・サイトマップ・lastmod など）が 0 件（会議録の原文を除く）", not how, f"{len(how)} 件 {how[:5]}")
+    # 報告の要約（activity_report.summary）：投稿の文を写さない（12/16 R46）。「」“” は 0、『』 は一覧の項目・見出しの名前を
+    # 本人の記載のまま示す 1 か所だけ（「…に『名前』の項目があります。」「…に『名前』の見出しがあります。」。12/16 R46K）
+    qs = lite.execute("SELECT count(*) FROM activity_report WHERE instr(summary, '「') + instr(summary, '」') + instr(summary, '“') + instr(summary, '”') > 0").fetchone()[0]
+    qd = [r for (r, v) in lite.execute("SELECT id, summary FROM activity_report WHERE instr(summary, '『') + instr(summary, '』') > 0")
+          if not LIST_ITEM_RE.fullmatch(v)]
+    ok("報告の要約に「」“” が 0 件・『』 は一覧の項目・見出しの名前の 1 か所だけ（投稿の文を写さない）", qs == 0 and not qd, f"「」 {qs} 件・『』 {qd[:5]}")
+
     # 3. 「止める」表に載った行が 0 件
     left = 0
     for t, keys in stops.items():
@@ -146,7 +178,7 @@ def run_checks(pg, path: Path) -> bool:
     # 4. 件数と中身が作業用 DB の公開分と一致
     bad_n, bad_rows, total = [], [], 0
     for t in sorted(pub_tables & plain):
-        cols = csvio.table_columns(pg, SCHEMA, t)
+        cols = public_columns(pg, t)
         pk = csvio.primary_key(pg, SCHEMA, t)
         skip = stops.get(t, set())
         idx = [cols.index(c) for c in pk]

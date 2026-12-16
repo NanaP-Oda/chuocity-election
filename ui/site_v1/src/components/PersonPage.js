@@ -15,6 +15,7 @@ import { ContactTable } from "./ContactTable.js";
 import { CommitteeList, SeatHistory } from "./CommitteeList.js";
 import { QuestionList } from "./QuestionList.js";
 import { CommitteeSpeechList } from "./CommitteeSpeechList.js";
+import { PetitionList } from "./PetitionList.js";
 import { VoteSummary } from "./VoteSummary.js";
 import { ExpenseTable } from "./ExpenseTable.js";
 import { SanctionList } from "./SanctionList.js";
@@ -43,7 +44,7 @@ function BasicFacts(data) {
 }
 
 export function PersonPage(data) {
-  // 節の並び：要点 → 基本情報 → 選挙歴 → 選挙公約 → 議会での活動 → 政務活動費 → その他の活動 → 未確認事項 → 出典 → 訂正。目次（PageNav）と要点のカードも同じ順
+  // 議会での活動に「請願」（会議録で紹介議員として言及された請願。12/15）。節の並び：要点 → 基本情報 → 選挙歴 → 選挙公約 → 議会での活動 → 政務活動費 → その他の活動 → 未確認事項 → 出典 → 訂正。目次（PageNav）と要点のカードも同じ順
   const pledge = Section({ id: "pledge", title: "選挙公約", body: PledgeList(data) });
 
   const council = Section({
@@ -52,6 +53,7 @@ export function PersonPage(data) {
       SubHead("議案への賛否", "", { id: "votes" }) + VoteSummary(data) +
       SubHead("一般質問", MethodLink("method-speech"), { id: "questions", count: `${data.questions.count}回` }) + QuestionList(data) +
       SubHead("委員会での質疑", MethodLink("method-speech"), { id: "committee-speech", count: `${data.committee_speeches.count}件` }) + CommitteeSpeechList(data) +
+      SubHead("請願", MethodLink("method-petition", "掲載の基準"), { id: "petitions", count: `${data.petitions?.count ?? 0}件` }) + PetitionList(data) +
       SubHead("委員会と役職") + CommitteeList(data) +
       SubHead("議席", "", { id: "seat" }) + SeatHistory(data) +
       SubHead("議会による処分") + SanctionList(data),

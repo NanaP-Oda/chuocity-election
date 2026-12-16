@@ -7,6 +7,7 @@
     同時に動かす問い合わせの数の上限・レスポンスの大きさの上限・リクエストの大きさの上限
 - 全部の答えに、出典（sources の URL）と注記（notice）を付ける
 - SQL は必ずプレースホルダ。表・列の名前を入力から作らない
+- 利用の数：道具の呼び出しごとに JSON のログを 1 行（道具の名前・件数・エラーの有無・応答時間だけ。引数・IP・ヘッダーは書かない）
 
 環境変数
   DB_PATH                公開用 SQLite（既定 /app/data/public.sqlite）
@@ -20,11 +21,13 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import sqlite3
 import threading
 import time
+import unicodedata
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -34,6 +37,10 @@ from mcp.server.mcpserver import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.server.transport_security import TransportSecuritySettings
 from mcp_types import ToolAnnotations
+
+# SDK の「道具が断った」の INFO の行は、断った理由の文（引数の値を含むことがある）をそのまま書くので出さない。
+# 想定外の例外（ERROR）は出す。呼び出しの記録は log_tool_call の 1 行
+logging.getLogger("mcp.server.mcpserver").setLevel(logging.WARNING)
 
 DB_PATH = Path(os.environ.get("DB_PATH", "/app/data/public.sqlite"))
 SITE_URL = os.environ.get("SITE_URL", "https://chuocity-election.web.app").rstrip("/")
@@ -156,6 +163,14 @@ def check_id(kind: str, v: str) -> str:
     return v
 
 
+def no_person(c: sqlite3.Connection, pid: str, what: str = "議員") -> ToolError:
+    """該当する人が無い時の断りの文。ID をまとめた（id_redirect の統合）時は、行き先の ID を添える（12/16 二瓶文徳 P0045 → P0035）"""
+    r = c.execute("SELECT new_id FROM id_redirect WHERE old_id = ? AND kind = '統合'", [pid]).fetchone()
+    if r:
+        return ToolError(f"該当する{what}がありません: {pid}（同じ人の行を {r[0]} にまとめました。person_id={r[0]} で呼んでください）")
+    return ToolError(f"該当する{what}がありません: {pid}")
+
+
 def clean_text(v: str | None, name: str = "query") -> str:
     v = re.sub(r"\s+", " ", (v or "")).strip()
     if len(v) > MAX_QUERY_CHARS:
@@ -212,11 +227,24 @@ def collect_source_ids(x: Any, acc: set[str]) -> None:
         for k, v in x.items():
             if k == "source_id" and isinstance(v, str):
                 acc.add(v)
+            elif k.endswith("source_ids") and isinstance(v, list):
+                acc.update(x for x in v if isinstance(x, str))
             else:
                 collect_source_ids(v, acc)
     elif isinstance(x, list):
         for v in x:
             collect_source_ids(v, acc)
+
+
+LICENSE_RE = re.compile(r"CC BY(?!-(?:SA|ND|NC))(?:[ -]?(\d\.\d))?")
+
+
+def source_license(reuse: str | None, description: str | None, note: str | None) -> str | None:
+    """再利用が「自由」で、説明・注に CC BY と書いてある出典のライセンスの表示（例 CC BY 4.0。サイトの出典のバルーンと同じ決まり）"""
+    if reuse != "自由":
+        return None
+    m = LICENSE_RE.search(f"{description or ''} {note or ''}")
+    return (f"CC BY {m.group(1)}" if m.group(1) else "CC BY") if m else None
 
 
 def size(x: Any) -> int:
@@ -231,8 +259,12 @@ def respond(body: dict, notes: list[str] | None = None) -> dict:
     if ids:
         with _Query() as c:
             ordered = sorted(ids)[:MAX_SOURCES]
-            srcs = rows(c, f"SELECT id AS source_id, title, publisher, url, archive_url, retrieved_on FROM source "
+            srcs = rows(c, f"SELECT id AS source_id, title, publisher, url, archive_url, retrieved_on, reuse, description, note FROM source "
                            f"WHERE id IN ({','.join('?' * len(ordered))}) ORDER BY id", ordered)
+            for s in srcs:
+                lic = source_license(s.pop("reuse"), s.pop("description"), s.pop("note"))
+                if lic:
+                    s["license"] = lic
     m = meta()
     out = {"notice": NOTICE, "notes": notes or [], "operator": OPERATOR, "site": SITE_URL,
            "data_version": m.get("data_version"), "data_built_at": m.get("built_at"), **body,
@@ -268,19 +300,73 @@ def respond(body: dict, notes: list[str] | None = None) -> dict:
 # ---------------------------------------------------------------------------
 # サーバー
 # ---------------------------------------------------------------------------
-INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です。東京都中央区の区議会議員・選挙・議案の賛否・会議録の発言・公約と、中央区の統計を参照できます（読み取り専用）。
+INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です。東京都中央区の区議会議員・選挙・議案の賛否・請願・会議録の発言・公約・2027年の選挙の立候補予定者（政党の発表）と、中央区の統計を参照できます（読み取り専用）。
 {NOTICE}
 使い方：議員は search_members → get_member。賛否は search_bills → get_bill_votes、議員ごとは get_member_votes。
 一般質問・委員会での質疑の件数と一覧は get_member_speeches（先頭に件数の集計。種類・任期で絞り込み）。
+議会の外の活動（議員本人の発信から運営者の暫定の数え方で判定した件数と一覧）は get_member_activities（判定・年で絞り込み）。
 会議録は search_speeches（発言の一部と speech_id）→ get_speech（質問と答弁のセット）。公約は get_pledges（項目の原文と出典。原文は候補者の著作物）。
-中央区の統計は get_ward_stats（区・都・国の公式統計、出典と時点つき。引数なしで分野と統計の一覧）。比べる際は時点と定義（区分 category・外国人を含むか・出典の表）をそろえてください。
+請願と紹介議員は get_member_petitions（議員を指定するとその議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧）。
+2027年の選挙の立候補予定者は get_candidates（政党が公式に発表した公認・推薦・支持のみ。立候補の届出ではない。政党ごとの発表の状況つき）。
+中央区の統計は get_ward_stats（区・都・国の公式統計、出典と時点つき。分野は人口、暮らし、昼夜間人口（ページの見出しは「昼夜間人口・事業所」）、地価、交通、施設、安全・防災、財政、投票率。引数なしで分野の一覧、field を指定するとその分野の統計の一覧）。比べる際は時点と定義（区分 category・範囲 population_scope・単位 unit・出典の表）をそろえてください。
+施設・場所（学校・交番・避難場所・駅・駐輪場・投票所・地価の地点など）の一覧は get_ward_facilities（件数は一覧を数えた計算した値で、公式の施設数は get_ward_stats の統計）。
+統計・一覧に条件に合う値が無い時は、推測や別の統計の値で補わず、確認できていない旨を回答してください。計算した値（computed・value_is_computed）を伝える際は、計算した値であることと式・材料（computed.note）を添えてください。
 回答を人に伝える際は、出典の URL と「AI で収集したデータであり、個々の内容は検証していない」ことを添えてください。
 basis が「導出」の賛否は導出値です。特定の候補者への投票を勧める用途には使わないでください。
 議員の発言の数や中身を比べる際は、在職期間（今の任期から議員になった人がいる。get_member の任期で確認）と役職（議長・副議長・委員長などの期間は質疑が少なくなる）によって差が出ることを考慮し、その旨を回答に添えてください。"""
 
 READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotentHint=True, openWorldHint=False)
 
-mcp = MCPServer(
+
+# ---------------------------------------------------------------------------
+# 利用の数（道具の呼び出しごとに構造化ログを 1 行）
+# ---------------------------------------------------------------------------
+def _result_count(res: Any) -> int | None:
+    """返した行の数：items（無ければ statistics〈統計の一覧〉・decisions・kinds〈施設の種類の一覧〉・fields〈分野の一覧〉）の長さ。一覧の無い答え（get_member など）は 1"""
+    body = getattr(res, "structured_content", None)
+    if not isinstance(body, dict):
+        try:
+            body = json.loads(res.content[0].text)
+        except Exception:
+            return None
+    if not isinstance(body, dict):
+        return None
+    for k in ("items", "statistics", "decisions", "kinds", "fields"):
+        if isinstance(body.get(k), list):
+            return len(body[k])
+    return 1
+
+
+def log_tool_call(tool: str, count: int | None, error: str | None, ms: float) -> None:
+    """Cloud Logging がそのまま読む JSON の 1 行（標準出力）。ログベースの指標で道具ごとに数える（deploy/README.md）。
+    書くのは道具の名前・返した件数・エラーの有無と種類・応答時間・データの版だけ。
+    引数の中身・呼び出し元の IP・ヘッダーは書かない（道具の名前も、登録されている名前の時だけ）"""
+    rec = {"severity": "WARNING" if error else "INFO", "message": f"mcp_tool_call {tool}",
+           "event": "mcp_tool_call", "tool": tool, "result_count": count, "error": bool(error),
+           "error_kind": error, "duration_ms": round(ms, 1),
+           "data_version": (_meta or {}).get("data_version")}
+    print(json.dumps(rec, ensure_ascii=False), flush=True)
+
+
+class LoggedMCPServer(MCPServer):
+    """call_tool の前後で時間を測り、1 行のログを出す（引数の検証で断った時・知らない道具の時も 1 行）"""
+
+    async def call_tool(self, name, arguments, context=None):
+        t0 = time.perf_counter()
+        tool = name if self._tool_manager.get_tool(name) is not None else "(unknown)"
+        try:
+            res = await super().call_tool(name, arguments, context)
+        except Exception as exc:
+            kind = ("invalid_arguments" if isinstance(exc.__cause__, Exception) and type(exc.__cause__).__name__ == "ValidationError"
+                    else type(exc).__name__)
+            log_tool_call(tool, None, kind, (time.perf_counter() - t0) * 1000)
+            raise
+        err = "ToolResultError" if getattr(res, "is_error", False) else None
+        log_tool_call(tool, None if err else _result_count(res), err, (time.perf_counter() - t0) * 1000)
+        return res
+
+
+mcp = LoggedMCPServer(
     name="chuo-kugikai",
     title="中央区長・区議会議員選挙Wiki",
     description=f"中央区長・区議会議員選挙Wiki：東京都中央区の区議会の公開情報と区の統計を AI で収集したデータを参照する MCP（読み取り専用）。運営：{OPERATOR}",
@@ -349,7 +435,7 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
     with _Query() as c:
         ov = rows(c, "SELECT * FROM v_person_overview WHERE person_id = ?", [pid])
         if not ov:
-            raise ToolError(f"該当する議員がありません: {pid}")
+            raise no_person(c, pid)
         ov[0]["current_faction"] = c.execute(f"SELECT {CURRENT_FACTION_SQL.format(pid='?')}", [pid]).fetchone()[0]
         person = rows(c, "SELECT id AS person_id, display_name, display_kana, birth_earliest, birth_latest, birth_text, "
                          "birth_estimated, source_id, note FROM person WHERE id = ?", [pid])[0]
@@ -377,11 +463,16 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
                                  a.is_ongoing, a.basis, a.certainty, a.member_type, a.source_id
                             FROM affiliation a JOIN org o ON o.id = a.org_id
                            WHERE a.person_id = ? ORDER BY o.kind, a.start_earliest""", [pid])
-        roles = rows(c, """SELECT r.affiliation_id, r.title, r.start_earliest, r.start_latest, r.start_text, r.start_estimated,
+        roles = rows(c, """SELECT r.id AS role_id, r.affiliation_id, r.title, r.start_earliest, r.start_latest, r.start_text, r.start_estimated,
                                   r.end_earliest, r.end_latest, r.end_text, r.end_estimated, r.is_ongoing, r.source_id
                              FROM org_role r JOIN affiliation a ON a.id = r.affiliation_id WHERE a.person_id = ?""", [pid])
         for r in affs + roles:
             r["start"], r["end"] = span(r, "start"), span(r, "end")
+        # 幅の根拠（前後の版の保存記録など。サイトの議員のページと同じく fact_source の「根拠」）
+        add_date_sources(c, "affiliation", affs, "affiliation_id")
+        add_date_sources(c, "org_role", roles, "role_id")
+        for r in roles:
+            r.pop("role_id", None)
         for a in affs:
             a["roles"] = [{k: v for k, v in r.items() if k != "affiliation_id"} for r in roles if r["affiliation_id"] == a["affiliation_id"]]
         career = rows(c, """SELECT kind, organization, role, description, start_earliest, start_latest, start_text, start_estimated,
@@ -393,12 +484,15 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
                            FROM occupation_claim WHERE person_id = ? ORDER BY stated_earliest, id""", [pid])
         for r in occ:
             r["stated"] = span(r, "stated")
-        comms = rows(c, """SELECT cm.name AS committee, cm.kind, cm.fiscal_year, m.role, m.start_earliest, m.start_latest, m.start_text,
+        comms = rows(c, """SELECT m.id AS member_row_id, cm.name AS committee, cm.kind, cm.fiscal_year, m.role, m.start_earliest, m.start_latest, m.start_text,
                                   m.start_estimated, m.end_earliest, m.end_latest, m.end_text, m.end_estimated, m.is_ongoing, m.source_id
                              FROM committee_member m JOIN committee cm ON cm.id = m.committee_id
                             WHERE m.person_id = ? ORDER BY m.start_earliest DESC, cm.name""", [pid])
         for r in comms:
             r["start"], r["end"] = span(r, "start"), span(r, "end")
+        add_date_sources(c, "committee_member", comms, "member_row_id")
+        for r in comms:
+            r.pop("member_row_id", None)
         contacts = rows(c, "SELECT kind, value, published_by, as_of, source_id FROM contact WHERE person_id = ? ORDER BY kind", [pid])
         media = rows(c, """SELECT platform, url, handle, display_name, is_personal, state, source_id
                              FROM media_account WHERE person_id = ? ORDER BY platform, url""", [pid])
@@ -408,6 +502,10 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
             "pledge_items": c.execute("SELECT count(*) FROM pledge_item pi JOIN candidacy ca ON ca.id = pi.candidacy_id "
                                       "WHERE ca.person_id = ?", [pid]).fetchone()[0],
             "open_items_unresolved": c.execute("SELECT count(*) FROM open_item WHERE person_id = ? AND status = '未解決'", [pid]).fetchone()[0],
+            "petitions_as_introducer": c.execute("SELECT count(DISTINCT p.petition_key) FROM petition_introducer i JOIN petition p ON p.id = i.petition_id "
+                                                 "WHERE i.person_id = ? AND i.status = '紹介議員'", [pid]).fetchone()[0],
+            "activities_counted": c.execute("SELECT count(*) FROM activity_judgment WHERE person_id = ? AND rubric_version_id = ? AND verdict = '数える'",
+                                            [pid, ACTIVITY_RV]).fetchone()[0],
         }
         open_items = rows(c, "SELECT id, question, reason FROM open_item WHERE person_id = ? AND status = '未解決' ORDER BY id LIMIT 20", [pid])
         speech_summary = speech_counts(c, pid)
@@ -417,7 +515,38 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
     return respond(body, ["日付を幅でしか特定できないものは「最も早い日〜最も遅い日（元の表記）」で示します。終了日はその日を含みません（任期満了が 4/30 の場合は 5/1）。",
                           "open_items は、公開情報で確認できなかった事項（未確認事項）です。不明な事項は推測で補っていません。",
                           NOTE_SPEECH_COUNT, NOTE_PROCEDURAL,
-                          "賛否は get_member_votes、質問・質疑の一覧は get_member_speeches、発言の検索は search_speeches、公約は get_pledges で参照できます。"])
+                          "counts の petitions_as_introducer は、会議録で紹介議員として言及された請願の件数（平成23年5月以降）です。",
+                          NOTE_ACTIVITY_COUNT,
+                          "date_source_ids は、日付の幅の根拠とした出典（会派構成のページの前後の版の保存記録など）です。",
+                          "賛否は get_member_votes、質問・質疑の一覧は get_member_speeches、発言の検索は search_speeches、公約は get_pledges、"
+                          "紹介議員になった請願は get_member_petitions、議会の外の活動は get_member_activities、"
+                          "2027年の選挙の立候補予定者（政党の発表）は get_candidates で参照できます。"])
+
+
+def add_date_sources(c: sqlite3.Connection, table: str, items: list[dict], key: str) -> None:
+    """行の日付の幅の根拠（fact_source の role＝根拠）を date_source_ids に。サイトの議員のページと同じ"""
+    ids = [i[key] for i in items if i.get(key)]
+    if not ids:
+        return
+    got: dict[str, list[str]] = {}
+    for f in rows(c, f"SELECT target_id, source_id FROM fact_source WHERE target_table = ? AND role = '根拠' "
+                     f"AND target_id IN ({','.join('?' * len(ids))}) ORDER BY id", [table, *ids]):
+        lst = got.setdefault(f["target_id"], [])
+        if f["source_id"] not in lst:
+            lst.append(f["source_id"])
+    for i in items:
+        own = i.get("source_id")
+        extra = [x for x in got.get(i.get(key), []) if x != own]
+        if extra:
+            i["date_source_ids"] = extra
+
+
+# 議会の外の活動（サイトの議員のページの「その他の活動」と同じ版の判定・同じ数え方。ui/site_v1/tools/person_json.py）
+ACTIVITY_RV = "RV0005"   # 暫定版 第3版（12/16 R49。議長の公務を数える）。前は RV0004（第2版）
+ACTIVITY_VERDICTS = ("数える", "保留", "数えない", "参考（公務）", "参考（本業）")
+NOTE_ACTIVITY_COUNT = ("activities_counted は、議員本人が公開した発信（ブログ・X・ホームページなど）から、運営者が定めた暫定の数え方で"
+                       "「数える」と判定した議会の外の活動の件数です。収集した範囲の発信だけを数えており、発信の多い議員ほど多くなります。"
+                       "内訳と一覧は get_member_activities で参照できます。")
 
 
 # 一般質問・委員会での質疑の数え方は、サイトの議員のページ（ui/site_v1/tools/person_json.py）と同じにする
@@ -481,7 +610,7 @@ def get_member_speeches(
     d0, d1 = check_date(date_from, "date_from"), check_date(date_to, "date_to")
     with _Query() as c:
         if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
-            raise ToolError(f"該当する議員がありません: {pid}")
+            raise no_person(c, pid)
         summary = speech_counts(c, pid)
         start = summary["current_term_start"]
         where, args = ["s.person_id = ?", f"s.kind NOT IN ({EXCLUDED_SQL})"], [pid, *EXCLUDED_KINDS]
@@ -529,6 +658,102 @@ def get_member_speeches(
                    [NOTE_SPEECH_COUNT, NOTE_PROCEDURAL,
                     "topics は質問の題目（一般質問の一部のみ収集済み）、opening は会議録の最初の発言の冒頭です。全文は get_speech で確認してください。",
                     NOTE_SPEECH])
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_member_activities(
+    person_id: Annotated[str, Field(max_length=10, description="議員の ID（例 P0001）")],
+    verdict: Annotated[Literal["すべて", "数える", "保留", "数えない", "参考（公務）", "参考（本業）"],
+                       Field(description="判定で絞り込む（数える・保留・数えない・参考（公務）・参考（本業）・すべて）")] = "数える",
+    year: Annotated[int | None, Field(ge=2015, le=2030, description="活動の年（例 2025）。指定しないとすべての年")] = None,
+    limit: Limit = 20,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """議員 1 人の議会の外の活動：運営者の暫定の数え方による件数（判定ごと・種類 × 年）と、活動の一覧（新しい順。判定と理由・出典つき）"""
+    pid = check_id("person", person_id)
+    with _Query() as c:
+        if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
+            raise no_person(c, pid)
+        rv = rows(c, """SELECT rv.id, r.name, rv.version, rv.status, rv.body FROM rubric_version rv JOIN rubric r ON r.id = rv.rubric_id
+                         WHERE rv.id = ?""", [ACTIVITY_RV])[0]
+        head = rv["body"].splitlines()[0] if rv["body"] else ""
+        mm = re.search(r"（([^）]*)）\s*$", head)
+        counts = rows(c, "SELECT year, kind, verdict, n FROM v_activity_count WHERE person_id = ? AND rubric_version_id = ?", [pid, ACTIVITY_RV])
+        years = sorted({x["year"] for x in counts if x["year"] is not None})
+        by_verdict: dict[str, dict] = {}
+        by_kind: dict[str, dict] = {}
+        for x in counts:
+            v = by_verdict.setdefault(x["verdict"], {"verdict": x["verdict"], "total": 0, "by_year": {}})
+            v["total"] += x["n"]
+            v["by_year"][str(x["year"])] = v["by_year"].get(str(x["year"]), 0) + x["n"]
+            if x["verdict"] == "数える":
+                k = by_kind.setdefault(x["kind"], {"kind": x["kind"], "total": 0, "by_year": {}})
+                k["total"] += x["n"]
+                k["by_year"][str(x["year"])] = k["by_year"].get(str(x["year"]), 0) + x["n"]
+        summary = {
+            "rubric": {"id": rv["id"], "name": rv["name"], "label": mm.group(1) if mm else rv["version"], "status": rv["status"]},
+            "years": years,
+            "total_counted": by_verdict.get("数える", {}).get("total", 0),
+            "total_judged": sum(v["total"] for v in by_verdict.values()),
+            "by_verdict": [by_verdict[v] for v in ACTIVITY_VERDICTS if v in by_verdict],
+            "counted_by_kind": sorted(by_kind.values(), key=lambda k: (-k["total"], k["kind"])),
+        }
+        colls = rows(c, """SELECT ma.platform, ma.url, mc.from_date, mc.to_date, mc.completeness, mc.source_id
+                             FROM media_collection mc JOIN media_account ma ON ma.id = mc.media_account_id
+                            WHERE ma.person_id = ? ORDER BY ma.id, mc.from_date""", [pid])
+        where, args = ["j.person_id = ?", "j.rubric_version_id = ?"], [pid, ACTIVITY_RV]
+        if verdict != "すべて":
+            where.append("j.verdict = ?")
+            args.append(verdict)
+        if year is not None:
+            where.append("substr(COALESCE(a.start_earliest, a.start_latest), 1, 4) = ?")
+            args.append(str(year))
+        w = " AND ".join(where)
+        frm = "activity_judgment j JOIN activity a ON a.id = j.activity_id JOIN source s ON s.id = a.source_id"
+        total = c.execute(f"SELECT count(*) FROM {frm} WHERE {w}", args).fetchone()[0]
+        items = rows(c, f"""
+            SELECT a.id AS activity_id, a.start_earliest, a.start_latest, a.start_text, a.kind, a.title, a.place,
+                   j.verdict, j.reason, a.source_id, s.publisher AS src_publisher, s.url AS src_url
+              FROM {frm}
+             WHERE {w}
+             ORDER BY COALESCE(a.start_earliest, a.start_latest) DESC, a.id DESC
+             LIMIT ? OFFSET ?""", args + [limit, offset])
+        ids = [i["activity_id"] for i in items]
+        reps = rows(c, f"""SELECT ar.activity_id, ar.source_id, s.publisher, s.url FROM activity_report ar JOIN source s ON s.id = ar.source_id
+                            WHERE ar.activity_id IN ({','.join('?' * len(ids))}) ORDER BY ar.posted_on, ar.id""", ids) if ids else []
+    for i in items:
+        rs = [r for r in reps if r["activity_id"] == i["activity_id"]]
+        from_x = is_x(i.pop("src_publisher"), i.pop("src_url")) or any(is_x(r["publisher"], r["url"]) for r in rs)
+        i["date"] = span({"d_earliest": i.pop("start_earliest"), "d_latest": i.pop("start_latest")}, "d")
+        st = i.pop("start_text")
+        # X の投稿から取った活動は、日付の書き方の文（投稿の言い方）を出さない。本業の活動は場所を出さない（サイトと同じ）
+        i["date_note"] = st if (st and not from_x) else None
+        if i["verdict"] == "参考（本業）":
+            i["place"] = None
+        rids = []
+        for r in rs:
+            if r["source_id"] != i["source_id"] and r["source_id"] not in rids:
+                rids.append(r["source_id"])
+        i["report_source_ids"] = rids[:3]
+        if len(rids) > 3:
+            i["more_report_sources"] = len(rids) - 3
+    return respond({"person_id": pid, "summary": summary,
+                    "collections": colls,
+                    "filter": {"verdict": verdict, "year": year},
+                    "items": items, "paging": paging(limit, offset, len(items), total)},
+                   ["件数は、議員本人が公開した発信から、運営者が定めた暫定の数え方で AI が判定した値です（数え方は今後見直すことがあります）。"
+                    "数え方の本文はサイトの「このサイトについて」にあります。",
+                    "議長の在任中に議長として行った公務（特別区議会議長会など）は「数える」に含めています（議長は本会議・委員会での発言が少なくなるため。"
+                    "副議長の公務は含みません）。ほかの議会の公務（委員会の行政視察など）は参考（公務）です。"
+                    "議長の公務の kind は元の種類（その他・公務の視察・見学など）のままです。",
+                    "collections は、発信を収集した媒体と期間です。収集した範囲の発信だけを数えており、発信の多い議員ほど件数が多くなります。"
+                    "件数を比べる際はその旨を添えてください。",
+                    "reason は判定の理由を運営者が書き直した文で、発信の本文の引用ではありません。本文は出典（sources の URL）で確認してください。",
+                    "date は活動の日（幅でしか分からないものは「最も早い日〜最も遅い日」）、date_note は日付の補足です。"])
+
+
+def is_x(publisher: str | None, url: str | None) -> bool:
+    return publisher == "X" or re.match(r"https?://(x|twitter)\.com/", url or "") is not None
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -593,7 +818,16 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
                                                   v.certainty, v.source_id
                                              FROM v_person_vote v JOIN person p ON p.id = v.person_id
                                             WHERE v.decision_id = ? ORDER BY p.display_kana, v.person_id""", [d["decision_id"]])
-    return respond({"bill": bill[0], "decisions": decs}, [NOTE_VOTE])
+        pet = rows(c, """SELECT p.id AS petition_id, p.petition_no, p.received_on, p.committee, p.introducer_status, p.unconfirmed_reason,
+                                p.source_id FROM petition p WHERE p.bill_id = ?""", [bid])
+        for pp in pet:
+            pp["introducers"] = rows(c, """SELECT i.person_id, pe.display_name, i.evidence_kind, i.meeting_name, i.held_on, i.quote, i.source_id
+                                             FROM petition_introducer i JOIN person pe ON pe.id = i.person_id
+                                            WHERE i.petition_id = ? AND i.status = '紹介議員' ORDER BY pe.display_kana""", [pp["petition_id"]])
+    body = {"bill": bill[0], "decisions": decs}
+    if pet:
+        body["petition"] = pet
+    return respond(body, [NOTE_VOTE] + ([NOTE_PETITION, NOTE_PETITION_QUOTE] if pet else []))
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -610,7 +844,7 @@ def get_member_votes(
     ch = clean_text(choice, "choice")
     with _Query() as c:
         if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
-            raise ToolError(f"該当する議員がありません: {pid}")
+            raise no_person(c, pid)
         allv = rows(c, """SELECT v.decision_id, d.bill_id, b.title, b.kind AS bill_kind, d.result, d.is_unanimous,
                                  d.decided_latest AS decided_on, v.display_text, v.choice, v.basis, v.derived_from, v.certainty,
                                  COALESCE(v.source_id, d.source_id) AS source_id
@@ -670,6 +904,8 @@ def search_speeches(
     w = " AND ".join(where)
     frm = "speech_remark r JOIN speech s ON s.id = r.speech_id JOIN meeting m ON m.id = s.meeting_id"
     with _Query() as c:
+        if pid and not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
+            raise no_person(c, pid)      # 無い人・まとめた ID は空の一覧でなく断る（12/16 R46K）
         total = c.execute(f"SELECT count(*) FROM {frm} WHERE {w}", args).fetchone()[0]
         hits = rows(c, f"""
             SELECT r.speech_id, r.seq, r.role, r.speaker_label, r.speaker_person_id, r.text,
@@ -727,9 +963,10 @@ def get_pledges(
     """公約の項目（誰・どの選挙・番号・文書の見出し・運営者が付けた分野とテーマのタグ・書かれた期限や予算）と、項目ごとの原文と出典（where）。
     原文は候補者の著作物で、文書の記載のまま（抜粋は is_excerpt）。1 回 50 件まで"""
     where, args = ["1 = 1"], []
-    if person_id:
+    pid = check_id("person", person_id) if person_id else None
+    if pid:
         where.append("ca.person_id = ?")
-        args.append(check_id("person", person_id))
+        args.append(pid)
     if election_id:
         where.append("ca.election_id = ?")
         args.append(check_id("election", election_id))
@@ -739,6 +976,8 @@ def get_pledges(
     w = " AND ".join(where)
     frm = "pledge_item pi JOIN candidacy ca ON ca.id = pi.candidacy_id JOIN person p ON p.id = ca.person_id"
     with _Query() as c:
+        if pid and not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
+            raise no_person(c, pid, "人")    # 無い人・まとめた ID は空の一覧でなく断る（12/16 R46K）
         total = c.execute(f"SELECT count(*) FROM {frm} WHERE {w}", args).fetchone()[0]
         items = rows(c, f"""
             SELECT pi.id AS pledge_item_id, ca.person_id, p.display_name, ca.election_id, pi.seq, pi.kind,
@@ -776,185 +1015,725 @@ def pledge_text_notice(where: list[dict]) -> str:
 
 
 # ---------------------------------------------------------------------------
-# 中央区の統計（pub.stat_value。サイトの「中央区の基本情報」と同じ値）
+# 中央区の統計（表 stat_value。サイトの「中央区の基本情報」の分野のページと同じ値）
+#   12/12 人口・暮らし。12/15 KH3 で 7 分野（昼夜間人口・地価・交通・施設・安全・防災・財政・投票率）を足した：
+#   分野は表 stat_field（ページと 1 対 1）、地域の細かさ area_level（都・区部・区・選挙区・地域・町丁・投票区・消防署）、
+#   町丁の地域は表 chocho、施設・場所の一覧は表 facility（get_ward_facilities）、交通の年表は表 stat_event
 # ---------------------------------------------------------------------------
-NOTE_STAT = ("統計の値は、区・東京都などの公的な統計の出典の表に載っている値です（出典は sources の URL・取得日）。"
-             "computed の値（地域の割合・区分の総数に対する割合・23区の中の順位）は、出典の値から運営者が計算した値です（式と材料は computed.note）。"
-             "比べる際は、時点（time・time_text）、時点の値か期間の値か（time_kind）、区分（category。世帯人員1人・持ち家・公立など。"
-             "分けない値は「総数」）、外国人を含むか（population_scope。"
-             "住民基本台帳に外国人住民が含まれるのは2012年7月から）、出典の表（stat_table）の定義をそろえてください。")
-# 地域の並び：中央区 → 区の中の地域 → 23区（地方公共団体コードの順）→ 区部
-AREA_ORDER_SQL = """CASE WHEN v.area = '中央区' THEN 0 WHEN v.area LIKE '%地域' THEN 1
-                         WHEN v.area_code IS NOT NULL AND v.area_code <> '13100' THEN 2 ELSE 3 END, v.area_code, v.area"""
+# ---------------------------------------------------------------------------
+# 請願と紹介議員（12/15）。数え方はサイト（ui/site_v1/tools/person_json.py の petitions_of・build.py の build_petitions）と同じ
+#   紹介議員：会議録で紹介議員として言及された議員（status 紹介議員。議事の流れによるものを含む）。取消し（status 取消し）は出さない・数えない
+#   任期の区分：請願の受理日の任期（区議会の一覧の区切り）。今の任期 R05・前の任期 R01・それより前 H23・H27（平成23年5月〜）
+#   2 つの委員会に付託された請願（H23-03a・b）は 1 件と数える（petition_key）
+# ---------------------------------------------------------------------------
+PETITION_TERMS = {"今の任期": ("R05",), "前の任期": ("R01",), "それより前": ("H23", "H27")}
+NOTE_PETITION = ("区議会の請願の一覧には紹介議員が記載されていないため、会議録で紹介議員として言及された議員を紹介議員としています"
+                 "（本人の発言・他の発言者が名前を挙げたもの・委員長の報告による追加と、委員長が紹介議員に趣旨の説明を求めその議員が説明した記録〈evidence_kind が「議事の流れ」〉を含みます）。"
+                 "紹介議員を取り消した旨の委員長の報告がある議員は含めていません。"
+                 "introducer_status が「確認できていない」の請願は、会議録に紹介議員の言及を確認できなかったもので、紹介議員がいないという意味ではありません。"
+                 "会議録では「紹介議員を代表して」等として一部の議員の名前しか出ないことがあり、掲載の議員が紹介議員の全員とは限りません。議員ごとの件数は実際より少ないことがあります。"
+                 "件数は請願の受理日の任期で数え、2 つの委員会に付託された請願は 1 件と数えます。対象は平成23年5月以降に受理された請願です。")
+NOTE_PETITION_QUOTE = ("quote は会議録の発言の引用で、各発言者の著作物です（著作権法第40条第1項により利用。本サイトのデータのライセンスの対象外）。"
+                       "前後の文脈は出典の会議録で確認してください。")
+NOTE_PETITION_COUNT = ("count と counts はすべての任期の件数で、query・term の絞り込みに関係しません。絞り込んだ後の件数は matched です（items の行数ではなく請願の件数。paging.total は行数）。"
+                       "counts の値が null の任期は、その任期に区議会議員として在職していないことを示します（0 件ではありません）。"
+                       "紹介議員になった請願の数は会派の方針や請願の数によって変わるため、議員の活動量の比較には適しません。")
+
+
+PETITION_TERM_ELECTIONS = {"今の任期": ("E2023",), "前の任期": ("E2019",), "それより前": ("E2011", "E2015")}
+
+
+def petition_served(c: sqlite3.Connection, pid: str) -> dict[str, bool]:
+    """任期の区分ごとに在職していたか（サイトと同じ。DB の任期〈term〉は 2019 年の選挙からの現職の分だけ。それより前は名簿の期数が DB の任期の数より多ければ在職）。
+    term の行が無い人（現職でない人）もいるので、その区分の一般選挙（E2023・E2019・E2011／E2015）で当選していれば在職とみる（12/15 検証の直し）"""
+    ts = rows(c, "SELECT start_earliest, end_earliest, end_latest FROM term WHERE person_id = ?", [pid])
+    off = c.execute("SELECT official_term_count FROM v_term_count_check WHERE person_id = ?", [pid]).fetchone()
+    off = (off[0] if off else None) or 0
+    wins = {r[0] for r in c.execute("SELECT election_id FROM candidacy WHERE person_id = ? AND result = '当選'", [pid])}
+
+    def served(start: str, end: str | None) -> bool:
+        for t in ts:
+            te = t["end_latest"] or t["end_earliest"]
+            if t["start_earliest"] and t["start_earliest"] < (end or "9999") and (te is None or te > start):
+                return True
+        return False
+    won = {k: bool(wins & set(es)) for k, es in PETITION_TERM_ELECTIONS.items()}
+    return {"今の任期": served("2023-05-01", None) or won["今の任期"],
+            "前の任期": served("2019-05-01", "2023-05-01") or won["前の任期"],
+            "それより前": off > len(ts) or won["それより前"]}
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_member_petitions(
+    person_id: Annotated[str, Field(max_length=10, description="議員の ID（例 P0008）。空なら請願の一覧と紹介議員")] = "",
+    query: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="請願の件名で絞り込む（部分一致。空白で区切ると全部を含むもの）")] = "",
+    term: Annotated[Literal["", "今の任期", "前の任期", "それより前"], Field(description="請願の受理日の任期で絞り込む（空ならすべて）")] = "",
+    limit: Limit = 20,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """請願と紹介議員。person_id を指定すると、その議員が会議録で紹介議員として言及された請願（受理の新しい順）と、任期ごとの件数
+    （count・counts は絞り込みに関係しない全体の件数、matched は query・term で絞り込んだ後の件数）。
+    指定しないと、区議会が受理した請願の一覧（件名・付託委員会・審査の結果）と、それぞれの紹介議員（会議録での言及。確認できていない請願はその事情）"""
+    where, args = ["1 = 1"], []
+    for t in terms(clean_text(query)):
+        where.append("p.title LIKE ? ESCAPE '\\'")
+        args.append(like(t))
+    if term:
+        codes = PETITION_TERMS[term]
+        where.append(f"p.term_code IN ({','.join('?' * len(codes))})")
+        args += list(codes)
+    w = " AND ".join(where)
+    pcols = """p.id AS petition_id, p.petition_no, p.petition_key, p.term_label, p.title, p.committee, p.received_on, p.referred_on,
+               p.committee_result, p.committee_decided_on, p.plenary_result, p.plenary_decided_on, p.bill_id"""
+    ecols = """i.evidence_kind, i.name_in_minutes, i.meeting_name, i.held_on, i.quote, i.speech_id, i.source_id, i.note"""
+    term_of = {code: k for k, codes in PETITION_TERMS.items() for code in codes}
+    with _Query() as c:
+        if person_id:
+            pid = check_id("person", person_id)
+            if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
+                raise no_person(c, pid)
+            allp = rows(c, f"""SELECT {pcols}, p.term_code, {ecols}, p.source_id AS petition_source_id
+                                 FROM petition_introducer i JOIN petition p ON p.id = i.petition_id
+                                WHERE i.person_id = ? AND i.status = '紹介議員'
+                                ORDER BY p.received_on DESC, p.petition_no DESC""", [pid])
+            served = petition_served(c, pid)
+            name = c.execute("SELECT display_name FROM person WHERE id = ?", [pid]).fetchone()[0]
+            sel_ids = {r["petition_id"] for r in rows(c, f"SELECT p.id AS petition_id FROM petition p WHERE {w}", args)}
+        else:
+            total = c.execute(f"SELECT count(*) FROM petition p WHERE {w}", args).fetchone()[0]
+            items = rows(c, f"""SELECT {pcols}, p.term_code, p.introducer_status, p.unconfirmed_reason, p.unconfirmed_source_id, p.note, p.source_id
+                                  FROM petition p WHERE {w}
+                                 ORDER BY p.received_on DESC, p.petition_no DESC LIMIT ? OFFSET ?""", args + [limit, offset])
+            ids = [i["petition_id"] for i in items]
+            intro = rows(c, f"""SELECT i.petition_id, i.person_id, pe.display_name, {ecols}
+                                  FROM petition_introducer i JOIN person pe ON pe.id = i.person_id
+                                 WHERE i.status = '紹介議員' AND i.petition_id IN ({','.join('?' * len(ids))})
+                                 ORDER BY pe.display_kana, i.person_id""", ids) if ids else []
+            summary = c.execute("""SELECT count(DISTINCT petition_key), count(DISTINCT CASE WHEN introducer_status = '確認できた' THEN petition_key END)
+                                     FROM petition""").fetchone()
+    if person_id:
+        counts = {k: (len({r["petition_key"] for r in allp if r["term_code"] in codes}) if served[k] or
+                      any(r["term_code"] in codes for r in allp) else None)
+                  for k, codes in PETITION_TERMS.items()}
+        sel = [r for r in allp if r["petition_id"] in sel_ids]
+        items = []
+        for r in sel[offset:offset + limit]:
+            r["term"] = term_of[r.pop("term_code")]
+            ev = {k: r.pop(k) for k in ("evidence_kind", "name_in_minutes", "meeting_name", "held_on", "quote", "speech_id", "source_id", "note")}
+            r["source_id"] = r.pop("petition_source_id")
+            r["introducer_evidence"] = ev
+            items.append(r)
+        return respond({"person_id": pid, "display_name": name, "count": len({r["petition_key"] for r in allp}), "counts": counts,
+                        "filter": {"query": query or None, "term": term or None},
+                        "matched": len({r["petition_key"] for r in sel}),
+                        "items": items, "paging": paging(limit, offset, len(items), len(sel))},
+                       [NOTE_PETITION, NOTE_PETITION_COUNT, NOTE_PETITION_QUOTE])
+    for i in items:
+        i["term"] = term_of[i.pop("term_code")]
+        i["introducers"] = [{k: v for k, v in r.items() if k != "petition_id"} for r in intro if r["petition_id"] == i["petition_id"]]
+    return respond({"summary": {"petitions": summary[0], "introducer_confirmed": summary[1], "introducer_not_confirmed": summary[0] - summary[1]},
+                    "items": items, "paging": paging(limit, offset, len(items), total)}, [NOTE_PETITION, NOTE_PETITION_QUOTE])
+
+
+# ---------------------------------------------------------------------------
+# 立候補予定者（政党の公式の発表。12/15）。サイトの senkyo2027.html（build.py の build_candidates）と同じ中身
+#   報道・SNS・本人の発信は材料にしない。写真・生年月日・経歴は返さない。どの発表にも出てこない現職の一覧は作らない
+# ---------------------------------------------------------------------------
+NOTE_CANDIDATE = ("2027年の中央区長選挙・中央区議会議員選挙について、政党が公式に発表した公認・推薦・支持のみを掲載しています（政党の機関紙〈公明新聞など〉に掲載された公認の発表を含みます。報道・SNS は根拠にしていません）。"
+                  "立候補を届け出た人の一覧ではありません（届出は告示日）。"
+                  "parties の kugi_status・kucho_status が「発表は見つかっていない」の政党は、公式の発表を確認できなかったという意味で、公認・推薦が無いという意味ではありません。"
+                  "ここに載っていない現職の議員について、立候補するかどうかは確認できていません（立候補しないという意味ではありません）。"
+                  "年齢・職業・現新の別は発表の記載のとおりです（年齢の時点は age_basis）。"
+                  "人の並びはよみの五十音順で、政党ごとの順位ではありません。特定の候補者への投票を勧める用途には使わないでください。")
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_candidates(
+    election: Annotated[Literal["", "区議選", "区長選"], Field(description="区議選（中央区議会議員選挙）・区長選（中央区長選挙）で絞り込む（空なら両方）")] = "",
+    party: Annotated[str, Field(max_length=30, description="政党の名前で絞り込む（部分一致。例：自由民主党、立憲）")] = "",
+    person_id: Annotated[str, Field(max_length=10, description="議員・過去の候補者の ID（例 P0013）で絞り込む")] = "",
+) -> dict[str, Any]:
+    """2027年4月の中央区長選挙・中央区議会議員選挙の立候補予定者（政党が公式に発表した公認・推薦・支持）と、政党ごとの発表の状況（発表が見つかっていない政党を含む）。
+    現職の議員は person_id で get_member などに使える"""
+    pt = clean_text(party, "party")
+    where, args = ["c.status = '予定'"], []
+    if election:
+        where.append("c.election_kind = ?")
+        args.append(election)
+    with _Query() as c:
+        if person_id:
+            pid = check_id("person", person_id)
+            if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
+                raise no_person(c, pid, "人")
+            where.append("c.person_id = ?")
+            args.append(pid)
+        if pt:
+            where.append("""EXISTS (SELECT 1 FROM announced_endorsement e2 JOIN org o2 ON o2.id = e2.org_id
+                                    WHERE e2.candidate_id = c.id AND (o2.name LIKE ? ESCAPE '\\' OR COALESCE(o2.short_name, '') LIKE ? ESCAPE '\\'))""")
+            args += [like(pt), like(pt)]
+        w = " AND ".join(where)
+        items = rows(c, f"""SELECT c.id AS candidate_id, c.election_kind, c.election_id, c.announced_name, c.announced_kana,
+                                   c.person_id, o.is_incumbent, c.incumbency, c.term_count, c.age, c.age_basis, c.occupation,
+                                   c.source_id, c.note
+                              FROM announced_candidate c LEFT JOIN v_person_overview o ON o.person_id = c.person_id
+                             WHERE {w} ORDER BY c.announced_kana, c.id""", args)
+        ids = [i["candidate_id"] for i in items]
+        ends = rows(c, f"""SELECT e.id AS endorsement_id, e.candidate_id, o.name AS party, e.org_id, e.kind, e.announced_on, e.as_of,
+                                  e.retrieved_on, e.source_id, e.note
+                             FROM announced_endorsement e JOIN org o ON o.id = e.org_id
+                            WHERE e.candidate_id IN ({','.join('?' * len(ids))}) ORDER BY e.candidate_id, o.name""", ids) if ids else []
+        extra = rows(c, """SELECT target_table, target_id, source_id, role FROM fact_source
+                            WHERE target_table IN ('announced_endorsement', 'party_announcement') ORDER BY role, source_id""")
+        pwhere, pargs = "1 = 1", []
+        if pt:
+            pwhere = "(pa.party_name LIKE ? ESCAPE '\\' OR COALESCE(og.short_name, '') LIKE ? ESCAPE '\\')"
+            pargs = [like(pt), like(pt)]
+        parties = rows(c, f"""SELECT pa.id AS party_row_id, pa.party_name, pa.org_id, pa.publisher, pa.kugi_status, pa.kucho_status, pa.latest_announcement_on,
+                                     pa.searched, pa.source_id, pa.note,
+                                     (SELECT count(*) FROM announced_endorsement e JOIN announced_candidate c ON c.id = e.candidate_id
+                                       WHERE e.org_id = pa.org_id AND c.status = '予定' AND c.election_kind = '区議選') AS kugi_count,
+                                     (SELECT count(*) FROM announced_endorsement e JOIN announced_candidate c ON c.id = e.candidate_id
+                                       WHERE e.org_id = pa.org_id AND c.status = '予定' AND c.election_kind = '区長選') AS kucho_count
+                                FROM party_announcement pa LEFT JOIN org og ON og.id = pa.org_id
+                               WHERE {pwhere} ORDER BY pa.party_kana""", pargs)
+        e = rows(c, "SELECT id AS election_id, name, notice_date, vote_date, seats, source_id FROM election WHERE id = 'E2027'")
+    more = {}
+    for x in extra:
+        more.setdefault((x["target_table"], x["target_id"]), []).append({"source_id": x["source_id"], "role": x["role"]})
+    for en in ends:
+        en["other_sources"] = more.get(("announced_endorsement", en.pop("endorsement_id")), [])
+    for i in items:
+        i["endorsements"] = [{k: v for k, v in en.items() if k != "candidate_id"} for en in ends if en["candidate_id"] == i["candidate_id"]]
+    for p in parties:
+        p["other_sources"] = more.get(("party_announcement", p.pop("party_row_id")), [])
+    notes = [NOTE_CANDIDATE]
+    # 「確認できていない」政党（発表の一部を確認できていない）。絞り込んだ選挙の状況で見る（12/15 検証の直し）
+    st_cols = {"区議選": ("kugi_status",), "区長選": ("kucho_status",)}.get(election, ("kugi_status", "kucho_status"))
+    unknown = [p["party_name"] for p in parties if any(p[s] == "確認できていない" for s in st_cols)]
+    if not items:
+        if pt and parties and len(unknown) == len(parties):
+            notes.append(f"{'・'.join(unknown)}は発表の一部を確認できていないため、中央区の立候補予定者の有無は確認できていません"
+                         "（発表が無いという意味ではありません）。推測で補わず、その旨を回答してください。")
+        else:
+            notes.append("条件に合う立候補予定者の政党の発表は見つかっていません。推測で補わず、その旨を回答してください。"
+                         + (f"なお、{'・'.join(unknown)}は発表の一部を確認できていないため、中央区の立候補予定者の有無は確認できていません。"
+                            if unknown else ""))
+    if election == "区長選":
+        # election の行は区議選（E2027）だけ。区長選の指定では区議選の情報を返さない（12/15 検証の直し）
+        e = []
+        notes.append("中央区長選挙の選挙の情報（告示日・投票日など）は収録していないため、election は null です。")
+    return respond({"election": e[0] if e else None,
+                    "filter": {"election": election or None, "party": pt or None, "person_id": person_id or None},
+                    "counts": {"candidates": len(items), "区議選": sum(1 for i in items if i["election_kind"] == "区議選"),
+                               "区長選": sum(1 for i in items if i["election_kind"] == "区長選")},
+                    "items": items, "parties": parties}, notes)
+
+
+NOTE_STAT = ("統計の値は、区・東京都・国などの公的な統計の出典の表に載っている値です（出典は sources の URL・取得日）。"
+             "computed の値（地域の割合・区分の総数に対する割合・23区の中の順位）と、value_is_computed が true の行"
+             "（町丁の値を地域〈京橋・日本橋・月島〉ごとに足した値）は、出典の値から運営者が計算した値です（式と材料は computed.note）。"
+             "比べる際は、時点（time・time_text）、時点の値か期間の値か（time_kind）、区分（category。分けない値と合計は「総数」）、"
+             "範囲（population_scope。外国人を含むか・民営か など。住民基本台帳に外国人住民が含まれるのは2012年7月から）、"
+             "単位（unit）、地域の細かさ（area_level）、出典の表（stat_table）の定義をそろえてください。")
+NOTE_STAT_EMPTY = "条件に合う統計の値は確認できていません。推測や別の統計の値で補わず、確認できていない旨を回答してください。"
+AREA_LEVELS = ("都", "区部", "区", "選挙区", "地域", "町丁", "投票区", "消防署")
+AREA_LEVEL_RANK = {"地域": 1, "町丁": 2, "投票区": 3, "消防署": 4, "選挙区": 5, "区": 6, "区部": 7, "都": 8}
+CHIIKI = ("京橋地域", "日本橋地域", "月島地域")
 SERIES_KEYS = ("field", "stat_name", "stat_table", "measure", "category", "population_scope", "age_group")
 # 区分の「総数」にあたる値（割合の分母）。学校基本統計は「国公私立計」
 TOTAL_CATEGORIES = ("総数", "国公私立計")
+# 足し合わせられる単位（区分の総数に対する割合・町丁の地域ごとの合計・地域の割合を計算するのはこの単位の値だけ。
+#   率・比・価格・ランク・順位・係数・密度・1日あたりの便など、足しても意味の無い単位は計算しない）
+ADDITIVE_UNITS = ("人", "千人", "世帯", "戸", "件", "事業所", "か所", "施設", "校", "学級", "園", "館", "床", "室", "台", "棟",
+                  "団体", "冊", "面", "点", "㎡", "ha", "千円", "百万円", "億円")
+# 区分の総数に対する割合を計算しない指標・区分（人口あたりの値・密度・差し引きの値〈流入超過・増減・収支〉と、
+#   総数の内訳でない区分〈不詳補完値＝不詳を按分した別の推計〉）。割合が 100 を超える時も、内訳ではないので出さない
+NO_SHARE_MEASURE_RE = re.compile(r"あたり|当たり|密度|超過|増減|収支")
+NO_SHARE_CATEGORIES = ("不詳補完値",)
 STAT_SYNONYMS = {"割合": "構成比", "比率": "構成比", "年少": "0〜14歳", "子ども": "0〜14歳", "生産年齢": "15〜64歳",
                  "老年": "65歳以上", "高齢者": "65歳以上", "単身": "単独世帯", "一人暮らし": "単独世帯",
-                 "ひとり暮らし": "単独世帯", "保育園": "保育所", "外国籍": "外国人"}
-_stat_cols: dict[str, str] | None = None
+                 "ひとり暮らし": "単独世帯", "保育園": "保育所", "外国籍": "外国人", "犯罪": "刑法犯", "治安": "刑法犯",
+                 "乗降客": "乗降人員", "夜間人口": "常住人口"}
+# 分野の別の呼び方（stat_field の field・page_title にそろえる。「・」と空白を除いて同じものも同じ分野とみなす）
+FIELD_ALIASES = {"選挙": "投票率", "投票": "投票率", "防災": "安全・防災", "安全": "安全・防災", "治安": "安全・防災",
+                 "事業所": "昼夜間人口", "昼間人口": "昼夜間人口", "公共施設": "施設", "予算": "財政", "決算": "財政"}
+# 分野ごとの使い方（一覧のときに返す。出典・材料の事実だけを書く）
+FIELD_HINTS = {
+    "昼夜間人口": ("このデータの国勢調査（従業地・通学地による集計）は令和2年（2020年10月1日）が最新です。町丁別は令和2年だけです（area_level=町丁）。"
+                  "令和2年の23区の常住人口は field=暮らし・統計「国勢調査」・指標「人口」にあります。"
+                  "経済センサスの事業所数・従業者数は、範囲（population_scope：民営・国、地方公共団体 など）をそろえてください。"),
+    "地価": ("区ごとの値は指標「平均価格」「対前年平均変動率」（category：住宅地・商業地・総数）、地点ごとの値は指標「地価公示価格」"
+            "「基準地価格」「対前年変動率」（category：『標準地 中央-1（住宅地）』の形）です。地点の所在地・位置は get_ward_facilities(field='地価')。"
+            "平均価格は年ごとに地点の入れ替えがあるため、同じ地点の価格の変化とは異なります。"),
+    "交通": ("年間乗車人員の単位は、江戸バスが人、駅と都営バスが千人です。事業者ごとの合計の区分は『東京地下鉄・総数』の形です。"
+            "駅・停留所・駐輪場・バスの系統の一覧は get_ward_facilities(field='交通')。計画・開業の年表は events です。"
+            "統計「鉄道駅の乗降人員」は中央区ポケット案内の値（区内等の駅の1日平均乗降人員。JR は乗車人員）です。"
+            "統計「都営地下鉄の各駅乗降人員」は東京都交通局の各駅乗降人員一覧の値（区内の都営地下鉄10駅の2025年度の1日平均乗車人員・降車人員。"
+            "区分は『都営地下鉄・浅草線・東銀座駅』の形。乗車と降車の計は出典の表に無い）で、中央区ポケット案内とは出典が異なります。"),
+    "施設": ("施設の数の公式な値は、この分野の統計（東京都の医療施設・公園調書・中央区政年鑑など）です。"
+            "区内の小学校・中学校などの学校の数（学校基本統計）は分野「暮らし」にあります。"
+            "施設の一覧（get_ward_facilities）を数えた件数は計算した値で、公式の数と一致しないことがあります。"),
+    "安全・防災": ("刑法犯の認知件数の令和8年は1〜11月の累計（年の途中の値）です。町丁別は area_level=町丁（町丁不詳を含む）で、"
+                "地域（京橋・日本橋・月島）を area に指定すると町丁の値を足した計算した値も返します。"
+                "地震の地域危険度のランク・順位・危険量・係数は町丁ごとの値で、足し合わせません。避難場所などの一覧は get_ward_facilities(field='安全・防災')。"),
+    "財政": ("地方債現在高・性質別歳出決算額・決算収支は、出典の版ごとに千円と百万円が混在しています（換算していません。unit を確認してください）。"
+            "財政力指数・実質公債費比率の区部（特別区平均）はこのデータにありません。"),
+    "投票率": ("指標は当日有権者数・投票者数・投票率、category は男・女・総数、age_group は年代です。"
+              "投票区（area_level=投票区）の番号の振り方は2022年までとそれ以降で異なります。2023年の中央区長選挙は無投票のため値がありません。"
+              "中央区議会議員選挙の当日有権者数・投票者数・投票率（全体・男女別・年代別）は、選挙の結果の表（pub.election・election_age_turnout）の値を"
+              "同じ形で返します（stat_value_id は選挙の ID）。"
+              "23区の比較では、中央区の値は区の年代別投票状況の表、ほかの22区は東京都選挙管理委員会の表から取っているため、23区の中の順位（rank_in_23ku）は付きません。"
+              "候補者ごとの得票はこの道具では返しません。投票所の一覧は get_ward_facilities(field='投票率')。"),
+}
+_stat_cols: dict[str, Any] | None = None
 
 
-def stat_cols(c: sqlite3.Connection) -> dict[str, str]:
-    """分野（field）・区分（category）の列が無い版の SQLite でも動くように、無ければ定数で埋める"""
+def _sql_list(vals: tuple[str, ...]) -> str:
+    """コードの中の定数の一覧を SQL の IN (...) の中身にする（入力から作らない）"""
+    assert all("'" not in v for v in vals)
+    return ",".join(f"'{v}'" for v in vals)
+
+
+def stat_cols(c: sqlite3.Connection) -> dict[str, Any]:
+    """古い版の SQLite（分野・区分・地域の細かさの列、表 stat_field・chocho が無い）でも動くように、無いものは式で埋める"""
     global _stat_cols
     if _stat_cols is None:
         have = {r[1] for r in c.execute("PRAGMA table_info(stat_value)")}
         if not have:
             raise ToolError("このデータの版には統計の値が入っていません。")
-        _stat_cols = {"field": "v.field" if "field" in have else "'人口'",
-                      "category": "v.category" if "category" in have else "'総数'"}
+        tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+        _stat_cols = {
+            "field": "v.field" if "field" in have else "'人口'",
+            "category": "v.category" if "category" in have else "'総数'",
+            "area_level": "v.area_level" if "area_level" in have else
+                          ("CASE WHEN v.area_code = '13000' THEN '都' WHEN v.area_code = '13100' THEN '区部' "
+                           "WHEN v.area_code IS NOT NULL THEN '区' WHEN v.area LIKE '%地域' THEN '地域' ELSE '町丁' END"),
+            "chocho": "v.chocho_code" if "chocho_code" in have else "NULL",
+            "t_field": "stat_field" in tables, "t_chocho": "chocho" in tables and "chocho_code" in have,
+            "t_facility": "facility" in tables, "t_event": "stat_event" in tables,
+            "t_election": {"election", "election_age_turnout"} <= tables and "field" in have,
+        }
     return _stat_cols
+
+
+def stat_src(sc: dict, chiiki_sums: bool = False) -> str:
+    """統計の値の行（列の名前をそろえた形）。chiiki_sums の時は、町丁の値を地域ごとに足した行（計算した値）も加える。
+    出典の表に地域の値がある統計・時点は足さない（出典の値を使う）"""
+    fo = "f.sort_order" if sc["t_field"] else "0"
+    jf = " LEFT JOIN stat_field f ON f.field = v.field" if sc["t_field"] else ""
+    chi, jc = ("cc.chiiki", " LEFT JOIN chocho cc ON cc.code = v.chocho_code") if sc["t_chocho"] else ("NULL", "")
+    sql = f"""SELECT v.id, {sc['field']} AS field, {fo} AS field_order, v.stat_name, v.stat_table, v.measure,
+                     {sc['category']} AS category, v.area, {sc['area_level']} AS area_level, v.area_code,
+                     {sc['chocho']} AS chocho_code, {chi} AS chiiki, v.population_scope, v.age_group,
+                     v.as_of, v.period_start, v.period_end, v.time_text, v.value, v.unit, v.note, v.source_id,
+                     0 AS is_computed, NULL AS n_parts
+                FROM stat_value v{jf}{jc}"""
+    if sc.get("t_election"):
+        sql += kugi_src(sc)
+    if chiiki_sums and sc["t_chocho"]:
+        sql += f"""
+              UNION ALL
+              SELECT NULL, v.field, {fo}, v.stat_name, v.stat_table, v.measure, v.category, ch.chiiki, '地域', NULL, NULL,
+                     ch.chiiki, v.population_scope, v.age_group, v.as_of, v.period_start, v.period_end, v.time_text,
+                     sum(v.value), v.unit, NULL, v.source_id, 1, count(*)
+                FROM stat_value v JOIN chocho ch ON ch.code = v.chocho_code{jf}
+               WHERE v.area_level = '町丁' AND ch.chiiki IS NOT NULL AND v.unit IN ({_sql_list(ADDITIVE_UNITS)})
+                 AND NOT EXISTS (SELECT 1 FROM stat_value s2
+                                  WHERE s2.stat_name = v.stat_name AND s2.measure = v.measure AND s2.area = ch.chiiki
+                                    AND s2.population_scope = v.population_scope AND s2.age_group = v.age_group
+                                    AND s2.category = v.category AND s2.time_text = v.time_text)
+               GROUP BY v.field, v.stat_name, v.stat_table, v.measure, v.category, ch.chiiki, v.population_scope, v.age_group,
+                        v.as_of, v.period_start, v.period_end, v.time_text, v.unit, v.source_id"""
+    return sql
+
+
+def kugi_src(sc: dict) -> str:
+    """中央区議会議員選挙の当日有権者数・投票者数・投票率（表 election の全体、election_age_turnout の年代〈N歳代計・70歳以上〉と
+    男女〈合計の行〉）を、統計の値の行と同じ列の形にする（サイトの投票率のページと同じ値。stat_value には入っていない）"""
+    fo = "(SELECT sort_order FROM stat_field WHERE field = '投票率')" if sc["t_field"] else "0"
+    wareki = ("CASE WHEN e.vote_date < '2019-05-01' THEN '平成' || (CAST(substr(e.vote_date, 1, 4) AS INTEGER) - 1988) "
+              "ELSE '令和' || (CAST(substr(e.vote_date, 1, 4) AS INTEGER) - 2018) END || '年' || "
+              "CAST(substr(e.vote_date, 6, 2) AS INTEGER) || '月' || CAST(substr(e.vote_date, 9, 2) AS INTEGER) || '日執行'")
+    head = (f"SELECT e.id, '投票率', {fo}, '中央区議会議員選挙', NULL, ")
+    tail = (", '中央区', '区', '13102', NULL, NULL, '総数', ")
+    kugi = "e.name LIKE '中央区議会議員選挙%' AND e.status = '終了'"
+    out = []
+    for m, col, unit in (("当日有権者数", "electorate_total", "人"), ("投票者数", "voters_total", "人"), ("投票率", "turnout_pct", "%")):
+        out.append(f"""{head}'{m}', '総数'{tail}'全年齢', e.vote_date, NULL, NULL, {wareki}, e.{col}, '{unit}', NULL, e.source_id, 0, NULL
+                FROM election e WHERE {kugi} AND e.{col} IS NOT NULL""")
+        out.append(f"""{head}'{m}', '総数'{tail}
+                     CASE WHEN a.age_band = '70歳以上' THEN a.age_band ELSE replace(a.age_band, '計', '') END,
+                     e.vote_date, NULL, NULL, {wareki}, a.{col}, '{unit}', NULL, a.source_id, 0, NULL
+                FROM election_age_turnout a JOIN election e ON e.id = a.election_id
+               WHERE {kugi} AND (a.age_band LIKE '%歳代計' OR a.age_band = '70歳以上') AND a.{col} IS NOT NULL""")
+    for cat, col in (("男", "turnout_male_pct"), ("女", "turnout_female_pct")):
+        out.append(f"""{head}'投票率', '{cat}'{tail}'全年齢', e.vote_date, NULL, NULL, {wareki}, a.{col}, '%', NULL, a.source_id, 0, NULL
+                FROM election_age_turnout a JOIN election e ON e.id = a.election_id
+               WHERE {kugi} AND a.age_band = '合計' AND a.{col} IS NOT NULL""")
+    return "".join(f"\n              UNION ALL\n              {x}" for x in out)
+
+
+TIME_SQL = "COALESCE(v.as_of, v.period_start || '〜' || v.period_end)"
+# 地域の並び：中央区 → 区の中の地域 → 町丁（区の町丁コードの順）→ 投票区（番号の順）→ 消防署 → 選挙区 → 23区（地方公共団体コードの順）→ 区部 → 都
+AREA_ORDER_SQL = ("CASE WHEN v.area = '中央区' THEN 0 " +
+                  " ".join(f"WHEN v.area_level = '{k}' THEN {n}" for k, n in AREA_LEVEL_RANK.items()) +
+                  " ELSE 9 END, v.area_code, v.chocho_code, "
+                  "CASE WHEN v.area_level = '投票区' AND instr(v.area, '投票区') > 2 "
+                  "THEN CAST(substr(v.area, 2, instr(v.area, '投票区') - 2) AS INTEGER) END, v.area")
+
+
+def area_sort_key(area: str, level: str, code: str | None, chocho: str | None) -> tuple:
+    if area == "中央区":
+        return (0, "", "", 0, area)
+    m = re.match(r"第([0-9]+)投票区", area)
+    return (AREA_LEVEL_RANK.get(level, 9), code or "", chocho or "", int(m.group(1)) if m else 0, area)
 
 
 def norm_stat(v: str) -> str:
     return v.replace("～", "〜").replace("~", "〜").replace("－", "-")
 
 
-def stat_catalog(c: sqlite3.Connection, fexpr: str, field: str) -> dict:
-    """統計（分野・統計名・指標）ごとに 1 行。年ごとに出典の表が分かれる統計（統計年鑑の各年版など）は stat_tables にまとめる"""
-    sc = stat_cols(c)
-    where, args = ("WHERE " + fexpr + " = ?", [field]) if field else ("", [])
+def norm_area(v: str) -> str:
+    """地域の名前：全角の数字・英字を半角に（銀座１丁目 → 銀座1丁目、第１投票区 → 第1投票区）"""
+    return unicodedata.normalize("NFKC", v).replace("~", "〜")
+
+
+def field_rows(c: sqlite3.Connection, sc: dict) -> list[dict]:
+    if sc["t_field"]:
+        return rows(c, "SELECT field, sort_order, page_path, page_title, note FROM stat_field ORDER BY sort_order")
+    return [{"field": r[0], "sort_order": 0, "page_path": None, "page_title": r[0], "note": None}
+            for r in c.execute(f"SELECT DISTINCT {sc['field']} FROM stat_value v ORDER BY 1")]
+
+
+def resolve_field(c: sqlite3.Connection, sc: dict, fld: str) -> str:
+    """分野の名前を表 stat_field の field にそろえる（ページの見出し・「・」の有無・別の呼び方も受け付ける）"""
+    if not fld:
+        return ""
+    fs = field_rows(c, sc)
+    flat = lambda s: re.sub(r"[・\s]", "", s or "")  # noqa: E731
+    want = FIELD_ALIASES.get(fld, fld)
+    for f in fs:
+        if want in (f["field"], f["page_title"]) or flat(want) in (flat(f["field"]), flat(f["page_title"])):
+            return f["field"]
+    raise ToolError(f"分野「{fld[:20]}」の統計はありません。今ある分野：{'、'.join(f['field'] for f in fs)}")
+
+
+def hay_sql() -> str:
+    return "(v.stat_name || ' ' || COALESCE(v.stat_table, '') || ' ' || v.measure || ' ' || v.category || ' ' || v.age_group || ' ' || v.population_scope)"
+
+
+def query_conds(q: str, hay: str | None = None) -> tuple[list[str], list]:
+    hay = hay or hay_sql()
+    where, args = [], []
+    for t in terms(q):
+        alt = STAT_SYNONYMS.get(t)
+        where.append(f"({hay} LIKE ? ESCAPE '\\'" + (f" OR {hay} LIKE ? ESCAPE '\\'" if alt else "") + ")")
+        args += [like(t)] + ([like(alt)] if alt else [])
+    return where, args
+
+
+def cap_list(xs: list, n: int, what: str) -> list:
+    return xs if len(xs) <= n else xs[:n - 2] + [f"ほか {len(xs) - n + 2} {what}"]
+
+
+def stat_catalog(c: sqlite3.Connection, sc: dict, field: str, q: str) -> dict:
+    """引数なし：分野の一覧。field か query がある時：統計（分野・統計名・指標・単位）ごとに 1 行。
+    年ごとに出典の表が分かれる統計（統計年鑑の各年版など）は stat_tables にまとめる"""
+    src = stat_src(sc)
+    fs = field_rows(c, sc)
+    if not field and not q:
+        cnt = {r["field"]: r for r in rows(c, f"""SELECT v.field, count(*) AS n_values,
+                    count(DISTINCT v.stat_name || '|' || v.measure) AS n_statistics,
+                    min(COALESCE(v.as_of, v.period_start)) AS time_from, max(COALESCE(v.as_of, v.period_end)) AS time_to,
+                    group_concat(DISTINCT v.area_level) AS area_levels
+                  FROM ({src}) v GROUP BY v.field""")}
+        nfac = ({r[0]: r[1] for r in c.execute("SELECT field, count(*) FROM facility GROUP BY field")}
+                if sc["t_facility"] else {})
+        out = []
+        for f in fs:
+            r = cnt.get(f["field"])
+            if not r:
+                continue
+            out.append({"field": f["field"], "page_title": f["page_title"],
+                        "page_url": f"{SITE_URL}/{f['page_path']}" if f["page_path"] else None,
+                        "description": f["note"], "n_values": r["n_values"], "n_statistics": r["n_statistics"],
+                        "time_from": r["time_from"], "time_to": r["time_to"],
+                        "area_levels": sorted((r["area_levels"] or "").split(","), key=lambda x: AREA_LEVEL_RANK.get(x, 0)),
+                        "n_facility_rows": nfac.get(f["field"], 0)})
+        return {"mode": "分野の一覧", "fields": out,
+                "hint": ("field を指定して呼ぶと、その分野の統計の一覧（統計名・指標・単位・区分・地域・時点の範囲）を返します。"
+                         "値は field・query（統計名・指標・区分・年齢の語）・category・area・area_level・year_from/year_to・latest_only で絞り込みます。"
+                         "施設・場所の一覧は get_ward_facilities です。")}
+    where, args = ["1 = 1"], []
+    if field:
+        where.append("v.field = ?")
+        args.append(field)
+    qw, qa = query_conds(q)
+    where += qw
+    args += qa
+    w = " AND ".join(where)
     groups = rows(c, f"""
-        SELECT {sc['field']} AS field, v.stat_name, v.measure, v.unit,
-               count(*) AS n_values,
-               group_concat(DISTINCT {sc['category']}) AS categories,
+        SELECT v.field, v.stat_name, v.measure, v.unit, count(*) AS n_values,
+               group_concat(DISTINCT v.category) AS categories,
                group_concat(DISTINCT v.population_scope) AS population_scopes,
                group_concat(DISTINCT v.age_group) AS age_groups,
-               count(DISTINCT v.area) AS n_areas,
                min(COALESCE(v.as_of, v.period_start)) AS time_from, max(COALESCE(v.as_of, v.period_end)) AS time_to,
                CASE WHEN max(v.as_of) IS NOT NULL THEN '時点' ELSE '期間' END AS time_kind,
-               count(DISTINCT v.stat_table) AS n_tables,
                group_concat(DISTINCT s.publisher) AS publishers
-          FROM stat_value v JOIN source s ON s.id = v.source_id {where}
-         GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3""", args)
+          FROM ({src}) v JOIN source s ON s.id = v.source_id
+         WHERE {w}
+         GROUP BY v.field, v.stat_name, v.measure, v.unit ORDER BY min(v.field_order), v.stat_name, v.measure, v.unit""", args)
     areas: dict[tuple, list] = {}
-    for r in c.execute(f"""SELECT {fexpr}, v.stat_name, v.measure, v.area FROM stat_value v {where}
-                            GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, {AREA_ORDER_SQL.replace('v.area_code', 'min(v.area_code)')}""", args):
-        areas.setdefault(tuple(r[:3]), []).append(r[3])
+    for r in c.execute(f"SELECT DISTINCT v.field, v.stat_name, v.measure, v.area, v.area_level, v.area_code, v.chocho_code "
+                       f"FROM ({src}) v WHERE {w}", args):
+        areas.setdefault(tuple(r[:3]), []).append(r[3:])
     tables: dict[tuple, list] = {}
-    for r in c.execute(f"""SELECT {fexpr}, v.stat_name, v.measure, v.stat_table FROM stat_value v {where}
+    for r in c.execute(f"""SELECT v.field, v.stat_name, v.measure, v.stat_table FROM ({src}) v WHERE {w}
                             GROUP BY 1, 2, 3, 4 ORDER BY 1, 2, 3, max(COALESCE(v.as_of, v.period_end)) DESC, 4""", args):
         tables.setdefault(tuple(r[:3]), []).append(r[3])
+    years: dict[tuple, set] = {}
+    for r in c.execute(f"SELECT DISTINCT v.field, v.stat_name, v.measure, substr(COALESCE(v.as_of, v.period_start), 1, 4) "
+                       f"FROM ({src}) v WHERE {w}", args):
+        years.setdefault(tuple(r[:3]), set()).add(r[3])
+    units: dict[tuple, set] = {}
     for g in groups:
         k = (g["field"], g["stat_name"], g["measure"])
-        a = areas.get(k, [])
-        g["areas"] = a if len(a) <= 5 else a[:2] + [f"ほか {len(a) - 2} 地域"]
-        t = [x for x in tables.get(k, []) if x]
-        g["stat_tables"] = t if len(t) <= 2 else t[:2] + [f"ほか {len(t) - 2} 表（年ごとの版など）"]
-        for kk in ("categories", "population_scopes", "age_groups", "publishers"):
-            g[kk] = (g[kk] or "").split(",")
-    fields = rows(c, f"SELECT {fexpr} AS field, count(*) AS n_values FROM stat_value v GROUP BY 1 ORDER BY 1")
-    all_areas = [r[0] for r in c.execute(f"SELECT v.area FROM stat_value v GROUP BY v.area ORDER BY {AREA_ORDER_SQL.replace('v.area_code', 'min(v.area_code)')}")]
-    return {"mode": "一覧", "fields": fields, "areas": all_areas, "statistics": groups,
-            "hint": ("値は field・query（統計名・指標・区分・年齢の語）・category（区分の名前そのもの。categories の値）・"
-                     "area・year_from/year_to で絞り込んで呼んでください。区分が複数ある統計は、category を指定しないと区分ごとの値が並びます。")}
+        units.setdefault(k, set()).add(g["unit"])
+        a = sorted(areas.get(k, []), key=lambda x: area_sort_key(*x))
+        lv: dict[str, int] = {}
+        for x in a:
+            lv[x[1]] = lv.get(x[1], 0) + 1
+        g["area_levels"] = {k2: lv[k2] for k2 in sorted(lv, key=lambda x: AREA_LEVEL_RANK.get(x, 0))}
+        g["areas"] = cap_list([x[0] for x in a], 5, "地域")
+        g["years"] = sorted(years.get(k, set()))
+        g["stat_tables"] = cap_list([x for x in tables.get(k, []) if x], 3, "表（年ごとの版など）")
+        for kk, n, what in (("categories", 12, "区分（category・query で絞り込めます）"), ("population_scopes", 8, "範囲"),
+                            ("age_groups", 12, "年齢区分"), ("publishers", 5, "発行者")):
+            g[kk] = cap_list((g[kk] or "").split(","), n, what)
+    out = {"mode": "統計の一覧", "field": field or None, "statistics": groups,
+           "hint": ("値は field・query（統計名・指標・区分・年齢の語）・category（区分の名前そのもの。categories の値）・"
+                    "area・area_level・year_from/year_to で絞り込んで呼んでください。区分が複数ある統計は、category を指定しないと区分ごとの値が並びます。")}
+    if field and FIELD_HINTS.get(field):
+        out["field_hint"] = FIELD_HINTS[field]
+    page = next((f for f in fs if f["field"] == field), None)
+    if page and page["page_path"]:
+        out["page_url"] = f"{SITE_URL}/{page['page_path']}"
+    mixed = sorted(f"{k[1]}・{k[2]}：{'・'.join(sorted(u))}" for k, u in units.items() if len(u) > 1)
+    if mixed:
+        out["unit_mixed"] = mixed
+    if field and sc["t_event"]:
+        ev = rows(c, """SELECT id AS event_id, project, date_text, date_earliest, date_latest, event, note, source_id
+                          FROM stat_event WHERE field = ? ORDER BY project, date_earliest, id""", [field])
+        if ev:
+            for e in ev:
+                if e["note"] is None:
+                    e.pop("note")
+            out["events"] = ev
+    return out
+
+
+def match_areas(c: sqlite3.Connection, sc: dict, ar: str) -> tuple[list[str], bool]:
+    """area の語を地域の名前にする。返り値は（地域の名前の一覧〈23区は "23区"〉, 区の中の地域を含むか）"""
+    known = [(r[0], r[1]) for r in c.execute(f"SELECT DISTINCT v.area, {sc['area_level']} FROM stat_value v")]
+    want: list[str] = []
+    for t0 in terms(ar):
+        t = norm_area(t0)
+        if t == "23区":
+            want.append("23区")
+            continue
+        hit = [a for a, _ in known if a in (t, t + "地域", t + "区")]
+        if not hit:     # 投票区：「第1投票区」で、その番号の投票区（投票所の名前つき）すべて
+            hit = [a for a, lv in known if lv == "投票区" and a.split("（")[0] == t]
+        if not hit:     # 町丁：「銀座」で銀座1〜8丁目
+            hit = [a for a, lv in known if lv == "町丁" and re.fullmatch(re.escape(t) + r"[0-9]+丁目", a)]
+        if not hit:
+            hit = [a for a, lv in known if lv == "消防署" and a == t + "消防署"]
+        if not hit:
+            raise ToolError(f"地域「{t0[:20]}」の統計はありません。指定できる地域：中央区・京橋・日本橋・月島・23区の区名・区部・23区・東京都・"
+                            "東京第2区・町丁（銀座1丁目、銀座 など）・投票区（第1投票区 など）・消防署（京橋消防署 など）")
+        want += hit
+    return list(dict.fromkeys(want)), any(w in CHIIKI for w in want)
+
+
+def explain_empty(c: sqlite3.Connection, src: str, where_wo_year: str, args_wo_year: list, q: str,
+                  base_where: str, base_args: list, year_from: int | None, year_to: int | None,
+                  field_where: str = "1 = 1", field_args: list | None = None) -> str:
+    """条件に合う値が無い時の説明（何がある・何が無いかを、推測を交えず並べる）"""
+    msg = [NOTE_STAT_EMPTY]
+    if year_from or year_to:
+        yr = c.execute(f"""SELECT v.stat_name, v.measure, group_concat(DISTINCT substr(COALESCE(v.as_of, v.period_start), 1, 4))
+                             FROM ({src}) v WHERE {where_wo_year} GROUP BY 1, 2 ORDER BY 1, 2 LIMIT 6""", args_wo_year).fetchall()
+        if yr:
+            span_ = f"{year_from or ''}〜{year_to or ''}年"
+            msg.append(f"{span_}の値はありません。この条件の統計がある年：" + "／".join(
+                f"{s}・{m}：{'・'.join(sorted(set(y.split(','))))}" for s, m, y in yr) + "。")
+            return " ".join(msg)
+    for t in terms(q):
+        tw, ta = query_conds(t)
+        g = c.execute(f"""SELECT v.stat_name, group_concat(DISTINCT v.measure) FROM ({src}) v
+                           WHERE {base_where} AND {tw[0]} GROUP BY 1 ORDER BY 1 LIMIT 4""", base_args + ta).fetchall()
+        if g:
+            msg.append(f"「{t}」を含む統計：" + "／".join(f"{s}（{'・'.join(cap_list(m.split(','), 8, '指標'))}）" for s, m in g) + "。")
+            continue
+        # 地域・区分・範囲の条件を外すとある時は、統計はあるが、その地域・区分の値が無いと伝える
+        g2 = c.execute(f"""SELECT v.stat_name, group_concat(DISTINCT v.area_level), group_concat(DISTINCT v.category)
+                             FROM ({src}) v WHERE {field_where} AND {tw[0]} GROUP BY 1 ORDER BY 1 LIMIT 4""",
+                       (field_args or []) + ta).fetchall()
+        if g2:
+            msg.append(f"「{t}」の統計はありますが、指定した地域・区分・範囲の値はありません（"
+                       + "／".join(f"{s}：地域の細かさ {'、'.join(sorted(set(lv.split(','))))}、区分 {'、'.join(cap_list(sorted(set(ct.split(','))), 6, '区分'))}"
+                                   for s, lv, ct in g2) + "）。")
+        else:
+            msg.append(f"「{t}」を含む統計はありません。")
+    msg.append("統計の一覧は field を指定して（引数なしなら分野の一覧を）呼んでください。")
+    return " ".join(msg)
 
 
 @mcp.tool(annotations=READ_ONLY)
 def get_ward_stats(
-    field: Annotated[str, Field(max_length=10, description="分野（人口・暮らし など。今ある分野は引数なしで呼ぶと一覧で返す）")] = "",
-    query: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="統計名・出典の表・指標・区分・年齢の語で絞り込む（部分一致。空白で区切ると全部を含むもの。例：0〜14歳 構成比、単独世帯、待機児童、出生）")] = "",
-    category: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="区分の名前（完全一致。例：単独世帯・持ち家・公立・中国・総数。空白で区切ると複数。今ある区分は一覧の categories）")] = "",
-    area: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="地域（中央区・京橋・日本橋・月島・港区などの区名・区部。空白で区切ると複数。「23区」で23区すべて）")] = "",
-    population_scope: Annotated[Literal["", "総数", "日本人", "外国人"], Field(description="人口の範囲（総数＝外国人を含む・日本人・外国人〈外国人人口の統計〉。空ならすべて）")] = "",
-    year_from: Annotated[int | None, Field(ge=1900, le=2100, description="この年から（時点・期間のはじめの年）")] = None,
+    field: Annotated[str, Field(max_length=12, description="分野（人口、暮らし、昼夜間人口（ページの見出しは「昼夜間人口・事業所」）、地価、交通、施設、安全・防災、財政、投票率。引数なしで呼ぶと分野の一覧）")] = "",
+    query: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="統計名・出典の表・指標・区分・年齢の語で絞り込む（部分一致。空白で区切ると全部を含むもの。例：0〜14歳 構成比、単独世帯、昼間人口、平均価格 商業地、刑法犯、投票率 20歳代）")] = "",
+    category: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="区分の名前（完全一致。例：単独世帯、持ち家、公立、住宅地、男、総数、標準地 中央5-18（商業地）。空白で区切ると複数。空白を含む区分の名前は、全体をそのまま渡すと 1 つの区分として扱う。今ある区分は一覧の categories）")] = "",
+    area: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="地域（中央区・京橋・日本橋・月島・港区などの区名・区部・東京都・23区・町丁〈銀座1丁目、銀座〉・投票区〈第1投票区〉・消防署〈京橋消防署〉。空白で区切ると複数）")] = "",
+    area_level: Annotated[Literal["", "都", "区部", "区", "選挙区", "地域", "町丁", "投票区", "消防署"],
+                          Field(description="地域の細かさで絞り込む（区＝23区の各区、地域＝京橋・日本橋・月島、町丁、投票区 など。空ならすべて）")] = "",
+    population_scope: Annotated[str, Field(max_length=30, description="範囲（総数＝外国人を含む・日本人・外国人・民営 など。空ならすべて。今ある範囲は一覧の population_scopes）")] = "",
+    year_from: Annotated[int | None, Field(ge=1900, le=2100, description="この年から（時点・期間のはじめの年。年度は年度のはじめの年）")] = None,
     year_to: Annotated[int | None, Field(ge=1900, le=2100, description="この年まで")] = None,
-    latest_only: Annotated[bool, Field(description="統計ごと・区分ごと・地域ごとに最新の時点の値だけ")] = False,
-    catalog: Annotated[bool, Field(description="統計の一覧（分野・統計名・指標・区分・地域・時点の範囲）を返す。引数がすべて空の時も一覧")] = False,
+    latest_only: Annotated[bool, Field(description="統計ごと・区分ごと・地域ごとに最新の時点の値だけ（年の途中までの値より、通年・年度の値を優先）")] = False,
+    catalog: Annotated[bool, Field(description="統計の一覧（分野・統計名・指標・単位・区分・地域・時点の範囲）を返す。field・query で絞り込める")] = False,
     limit: Limit = 20,
     offset: Offset = 0,
 ) -> dict[str, Any]:
-    """中央区の統計（区・都・国の公式統計の値。出典と時点つき）。サイトの「中央区の基本情報」（人口・暮らし）と同じ値。
-    値・単位・時点・地域・区分（category）と出典（sources の URL・取得日）を返す（新しい時点から）。引数なしで分野と統計の一覧。
-    比べる時は時点（time）と定義（区分 category・外国人を含むか population_scope・出典の表 stat_table）をそろえる。区分が複数ある統計は category で絞る。
-    computed は運営者が計算した値（区分の総数に対する割合・23区の中の順位など。式と材料〈分子・分母の統計・出典の表・時点〉は computed.note）"""
-    fld = clean_text(field, "field")
+    """中央区の統計（区・都・国の公式統計の値。出典と時点つき）。サイトの「中央区の基本情報」の分野のページ
+    （人口、暮らし、昼夜間人口（ページの見出しは「昼夜間人口・事業所」）、地価、交通、施設、安全・防災、財政、投票率）と同じ値。
+    値・単位・時点・地域（area・area_level）・区分（category）と出典（sources の URL・取得日）を返す（新しい時点から）。
+    引数なしで分野の一覧、field だけで分野の統計の一覧（交通は計画・開業の年表 events も）。
+    比べる時は時点（time）と定義（区分 category・範囲 population_scope・単位 unit・出典の表 stat_table）をそろえる。区分が複数ある統計は category で絞る。
+    computed は運営者が計算した値（区分の総数に対する割合・23区の中の順位・地域の割合など。式と材料は computed.note）。
+    area に京橋・日本橋・月島を指定すると、町丁の値を地域ごとに足した値（value_is_computed が true。計算した値）も返す。
+    条件に合う値が無い時はエラーで知らせる（推測で補わない）"""
     q = norm_stat(clean_text(query))
-    cats = terms(norm_stat(clean_text(category, "category")))
+    cat_raw = norm_stat(clean_text(category, "category")).strip()
+    cats = terms(cat_raw)
     ar = clean_text(area, "area")
+    scope = clean_text(population_scope, "population_scope")
     if year_from and year_to and year_from > year_to:
         raise ToolError("year_from は year_to 以前の年にしてください")
     with _Query() as c:
         sc = stat_cols(c)
-        fexpr, cexpr = sc["field"], sc["category"]
-        if fld:
-            have = [r[0] for r in c.execute(f"SELECT DISTINCT {fexpr} FROM stat_value v ORDER BY 1")]
-            if fld not in have:
-                raise ToolError(f"分野「{fld}」の統計はありません。今ある分野：{'・'.join(have)}")
+        fld = resolve_field(c, sc, clean_text(field, "field"))
         if cats:
-            known_c = {r[0] for r in c.execute(f"SELECT DISTINCT {cexpr} FROM stat_value v")}
+            known_c = {r[0] for r in c.execute(f"SELECT DISTINCT {sc['category']} FROM stat_value v")}
+            # 区分の名前に空白があるもの（「標準地 中央5-18（商業地）」「G 情報通信業」など）は、全体が一致すればそのまま 1 つの区分
+            if len(cats) > 1 and cat_raw in known_c:
+                cats = [cat_raw]
             for t in cats:
                 if t not in known_c:
                     near = sorted(k for k in known_c if t in k or k in t)[:10]
                     raise ToolError(f"区分「{t[:20]}」の統計はありません。"
-                                    + (f"近い区分：{'・'.join(near)}。" if near else "")
-                                    + "区分は引数なしの一覧（categories）で確かめてください。部分一致で探す時は query に入れてください。")
-        if catalog or not (q or cats or ar or population_scope or year_from or year_to or latest_only):
-            return respond(stat_catalog(c, fexpr, fld), [NOTE_STAT])
-        where, args = ["1 = 1"], []
+                                    + (f"近い区分：{'、'.join(near)}。" if near else "")
+                                    + "区分は field を指定した一覧（categories）で確かめてください。部分一致で探す時は query に入れてください。")
+        if scope:
+            known_s = [r[0] for r in c.execute("SELECT DISTINCT population_scope FROM stat_value ORDER BY 1")]
+            if scope not in known_s:
+                raise ToolError(f"範囲「{scope[:20]}」の統計はありません。範囲：{'、'.join(known_s)}")
+        if catalog or not (q or cats or ar or area_level or scope or year_from or year_to or latest_only):
+            return respond(stat_catalog(c, sc, fld, q), [NOTE_STAT])
+        want, has_chiiki = match_areas(c, sc, ar) if ar else ([], False)
+        sums = sc["t_chocho"] and (has_chiiki or area_level == "地域")
+        src = stat_src(sc, chiiki_sums=sums)
+        base_where, base_args = ["1 = 1"], []
         if fld:
-            where.append(f"{fexpr} = ?")
-            args.append(fld)
+            base_where.append("v.field = ?")
+            base_args.append(fld)
         if cats:
-            where.append(f"{cexpr} IN ({','.join('?' * len(cats))})")
-            args += cats
-        hay = f"(v.stat_name || ' ' || COALESCE(v.stat_table, '') || ' ' || v.measure || ' ' || {cexpr} || ' ' || v.age_group || ' ' || v.population_scope)"
-        for t in terms(q):
-            alt = STAT_SYNONYMS.get(t)
-            where.append(f"({hay} LIKE ? ESCAPE '\\'" + (f" OR {hay} LIKE ? ESCAPE '\\'" if alt else "") + ")")
-            args += [like(t)] + ([like(alt)] if alt else [])
-        if ar:
-            known = [r[0] for r in c.execute(f"SELECT v.area FROM stat_value v GROUP BY v.area ORDER BY {AREA_ORDER_SQL.replace('v.area_code', 'min(v.area_code)')}")]
-            want: list[str] = []
-            for t in terms(ar):
-                if t == "23区":
-                    want.append("23区")
-                    continue
-                hit = [k for k in known if k in (t, t + "地域", t + "区")]
-                if not hit:
-                    raise ToolError(f"地域「{t[:20]}」の統計はありません。地域：{'・'.join(known)}・23区")
-                want += hit
+            base_where.append(f"v.category IN ({','.join('?' * len(cats))})")
+            base_args += cats
+        if want:
             cond = []
             if "23区" in want:
-                cond.append("(v.area_code IS NOT NULL AND v.area_code <> '13100')")
-            names = [w for w in want if w != "23区"]
+                cond.append("v.area_level = '区'")
+            names = [x for x in want if x != "23区"]
             if names:
                 cond.append(f"v.area IN ({','.join('?' * len(names))})")
-                args += names
-            where.append("(" + " OR ".join(cond) + ")")
-        if population_scope:
-            where.append("v.population_scope = ?")
-            args.append(population_scope)
+                base_args += names
+            base_where.append("(" + " OR ".join(cond) + ")")
+        if area_level:
+            base_where.append("v.area_level = ?")
+            base_args.append(area_level)
+        if scope:
+            base_where.append("v.population_scope = ?")
+            base_args.append(scope)
+        qw, qa = query_conds(q)
+        where, args = base_where + qw, base_args + qa
         yexpr = "CAST(substr(COALESCE(v.as_of, v.period_start), 1, 4) AS INTEGER)"
+        ywhere, yargs = [], []
         if year_from:
-            where.append(f"{yexpr} >= ?")
-            args.append(year_from)
+            ywhere.append(f"{yexpr} >= ?")
+            yargs.append(year_from)
         if year_to:
-            where.append(f"{yexpr} <= ?")
-            args.append(year_to)
-        w = " AND ".join(where)
-        # 最新・並びは出典の表をまたいで数える（統計年鑑のように年ごとに表の版が分かれる統計を 1 本の推移として扱う。
-        #   同じ統計・指標・区分・地域・時点の値が 2 つの表にある行は無い〈§30 で 1 つにした〉）
-        part = f"{fexpr}, v.stat_name, v.measure, {cexpr}, v.area, v.population_scope, v.age_group"
-        base = f"""SELECT v.*, {fexpr} AS field_, {cexpr} AS category_,
-                          max(COALESCE(v.as_of, v.period_end)) OVER (PARTITION BY {part}) AS latest_
-                     FROM stat_value v WHERE {w}"""
-        latest = " WHERE COALESCE(as_of, period_end) = latest_" if latest_only else ""
-        sel = f"SELECT * FROM ({base}) v{latest}"
-        total = c.execute(f"SELECT count(*) FROM ({sel})", args).fetchone()[0]
+            ywhere.append(f"{yexpr} <= ?")
+            yargs.append(year_to)
+        w = " AND ".join(where + ywhere)
+        all_args = args + yargs
+        # 最新・並びは出典の表をまたいで数える（統計年鑑のように年ごとに表の版が分かれる統計を 1 本の推移として扱う）。
+        #   最新は、通年・年度の値（期間が 360 日以上）と時点の値を優先し、年の途中までの値（刑法犯の令和8年1〜11月など）は
+        #   同じ系列に通年の値が無い時だけ使う
+        part = "v.field, v.stat_name, v.measure, v.category, v.area, v.population_scope, v.age_group"
+        full = "(v.as_of IS NOT NULL OR julianday(v.period_end) - julianday(v.period_start) >= 360)"
+        if latest_only:
+            base = f"""SELECT v.*, max(CASE WHEN {full} THEN COALESCE(v.as_of, v.period_end) END) OVER win AS latest_full_,
+                              max(COALESCE(v.as_of, v.period_end)) OVER win AS latest_any_
+                         FROM ({src}) v WHERE {w} WINDOW win AS (PARTITION BY {part})"""
+            sel = f"SELECT * FROM ({base}) v WHERE COALESCE(as_of, period_end) = COALESCE(latest_full_, latest_any_)"
+        else:
+            sel = f"SELECT * FROM ({src}) v WHERE {w}"
+        # 並び：query の語が指標・区分・年齢に全部入っている行を先に（統計名・出典の表の名前だけで当たった行は後に）
+        hw, ha = query_conds(q, "(v.measure || ' ' || v.category || ' ' || v.age_group)")
+        hit_order = f"CASE WHEN {' AND '.join(hw)} THEN 0 ELSE 1 END, " if hw else ""
         items = rows(c, f"""
-            SELECT v.id AS stat_value_id, v.field_ AS field, v.stat_name, v.stat_table, v.measure, v.category_ AS category,
-                   v.area, v.population_scope, v.age_group,
+            SELECT v.id AS stat_value_id, v.field, v.stat_name, v.stat_table, v.measure, v.category,
+                   v.area, v.area_level, v.chiiki AS chiiki_, v.population_scope, v.age_group,
                    CASE WHEN v.as_of IS NOT NULL THEN '時点' ELSE '期間' END AS time_kind,
-                   COALESCE(v.as_of, v.period_start || '〜' || v.period_end) AS time, v.time_text,
-                   v.value, v.unit, v.note, v.source_id, v.area_code AS area_code_
+                   {TIME_SQL} AS time, v.time_text, v.value, v.unit, v.note, v.source_id,
+                   v.area_code AS area_code_, v.is_computed AS is_computed_, v.n_parts AS n_parts_, count(*) OVER () AS total_
               FROM ({sel}) v
-             ORDER BY v.field_, v.stat_name, v.measure, v.category_, v.population_scope, v.age_group,
+             ORDER BY {hit_order}v.field_order, v.field, v.stat_name, v.measure,
+                      CASE WHEN v.category IN ({_sql_list(TOTAL_CATEGORIES)}) THEN 0 ELSE 1 END, v.category,
+                      CASE WHEN v.population_scope = '総数' THEN 0 ELSE 1 END, v.population_scope,
+                      CASE WHEN v.age_group = '全年齢' THEN 0 ELSE 1 END, v.age_group,
                       COALESCE(v.as_of, v.period_start) DESC, {AREA_ORDER_SQL}
-             LIMIT ? OFFSET ?""", args + [limit, offset])
-        add_computed(c, items, sc)
+             LIMIT ? OFFSET ?""", all_args + ha + [limit, offset])
+        total = items[0]["total_"] if items else c.execute(f"SELECT count(*) FROM ({sel})", all_args).fetchone()[0]
+        if total == 0:
+            raise ToolError(explain_empty(c, src, " AND ".join(where), args, q, " AND ".join(base_where), base_args,
+                                          year_from, year_to, "v.field = ?" if fld else "1 = 1", [fld] if fld else []))
+        skipped = []
+        if latest_only:   # 年の途中までの値で、同じ系列（地域は問わない）に通年・年度の値があるもの＝最新に選ばなかったもの
+            skipped = [r[0] for r in c.execute(f"""
+                SELECT DISTINCT v.stat_name || '：' || v.time_text FROM ({src}) v
+                 WHERE {w} AND NOT {full}
+                   AND EXISTS (SELECT 1 FROM stat_value x WHERE x.stat_name = v.stat_name AND x.measure = v.measure
+                                  AND x.category = v.category AND x.population_scope = v.population_scope AND x.age_group = v.age_group
+                                  AND (x.as_of IS NOT NULL OR julianday(x.period_end) - julianday(x.period_start) >= 360)
+                                  AND COALESCE(x.as_of, x.period_end) < v.period_end)
+                 LIMIT 5""", all_args)]
+        for i in items:
+            if i["is_computed_"]:
+                i["stat_value_id"] = None
+                i["value_is_computed"] = True
+                put_computed(i, "value", None,
+                             f"{i['area']}に属する町丁（区の町丁別の地域区分）の{stat_label(i)}の合計（{i['n_parts_']} 町丁。"
+                             f"{stat_table_name(i['stat_name'], i['stat_table'])}、{i['time_text']}。町丁不詳の値は含めていない）")
+                i["computed"].pop("value", None)
+        add_computed(c, sc, items)
     for i in items:
+        for k in ("is_computed_", "n_parts_", "total_"):
+            i.pop(k, None)
+        chiiki = i.pop("chiiki_", None)
+        if i["area_level"] == "町丁" and chiiki:
+            i["chiiki"] = chiiki
         i.pop("area_code_", None)
         i.get("computed", {}).pop("_whats", None)
         if i["note"] is None:
@@ -964,101 +1743,268 @@ def get_ward_stats(
     if not cats and len(mixed) > 1:
         notes.append(f"区分（category）の違う値が混ざっています（{'・'.join(mixed[:8])}{' ほか' if len(mixed) > 8 else ''}）。"
                      "値を比べる・足す際は category をそろえてください（category の引数で絞り込めます）。")
+    by_measure: dict[str, set] = {}
+    for i in items:
+        by_measure.setdefault(i["measure"], set()).add(i["unit"])
+    um = [f"{m}：{'・'.join(sorted(u))}" for m, u in sorted(by_measure.items()) if len(u) > 1]
+    if um:
+        notes.append(f"同じ指標で単位の違う値が混ざっています（{'／'.join(um)}）。出典の表の単位のままで、換算していません。"
+                     "比べる・足す際は unit を確認し、単位をそろえてください。")
+    if any(i.get("value_is_computed") for i in items):
+        notes.append("value_is_computed が true の行は、町丁の値を地域（京橋・日本橋・月島）ごとに足した計算した値です"
+                     "（町丁と地域の対応は区の町丁別の地域区分。町丁不詳の値はどの地域にも入れていません）。")
+    if any(i["area_level"] == "投票区" for i in items):
+        notes.append("投票区の番号の振り方は2022年までとそれ以降で異なります（同じ番号でも範囲・投票所が違うことがあります）。"
+                     "比べる際は time と area（投票所の名前を含む）を確認してください。")
+    if skipped:
+        notes.append(f"latest_only では、同じ系列に通年・年度の値がある時は年の途中までの値を最新として選んでいません（{'、'.join(skipped)}）。"
+                     "年の途中までの値は year_from で年を指定すると返します。")
     return respond({"mode": "値", "items": items, "paging": paging(limit, offset, len(items), total)}, notes)
 
 
-def add_computed(c: sqlite3.Connection, items: list[dict], sc: dict[str, str]) -> None:
-    """計算した値を computed に入れる：区の中の地域の割合（同じ統計・時点の中央区の値に対する %）、
-    区分の総数に対する割合（同じ統計・指標・地域・時点の「総数」に対する %。同じ出典の表の総数を先に使う）、
+def stat_label(i: dict, category: str | None = None) -> str:
+    """値の名前：指標（区分・年齢・範囲）。例「一般世帯数（単独世帯）」「人口の構成比（総数・0〜14歳）」"""
+    parts = [category or i["category"]]
+    if i["age_group"] and i["age_group"] != "全年齢":
+        parts.append(i["age_group"])
+    if i["population_scope"] and i["population_scope"] != "総数":
+        parts.append(i["population_scope"])
+    return f"{i['measure']}（{'・'.join(parts)}）"
+
+
+def stat_table_name(stat_name: str, stat_table: str | None) -> str:
+    return f"{stat_name}「{stat_table}」" if stat_table else stat_name
+
+
+def put_computed(i: dict, k: str, v: Any, formula: str) -> None:
+    comp = i.setdefault("computed", {})
+    comp[k] = v
+    whats = comp.pop("_whats", []) + [f"{k}＝{formula}"]
+    comp["_whats"] = whats
+    comp["note"] = "運営者が計算した値。" + "／".join(whats)
+
+
+def add_computed(c: sqlite3.Connection, sc: dict, items: list[dict]) -> None:
+    """計算した値を computed に入れる：区の中の地域の割合（同じ統計・時点・単位の中央区の値に対する %）、
+    区分の総数に対する割合（同じ統計・指標・地域・時点・単位の「総数」に対する %。同じ出典の表の総数を先に使う）、
     23区の中の順位（値の大きい順。区分の割合がある時は割合の大きい順も）。
+    割合は足し合わせられる単位（ADDITIVE_UNITS）の値だけ。順位は 23区がそろい、単位が同じ時だけ。
     note には値ごとに式と材料（分子・分母の統計名・出典の表・時点）を書く（「計算した値」だけでは何から計算したか分からないため）"""
     def key(i: dict) -> tuple:
         return tuple(i[k] for k in SERIES_KEYS) + (i["time"],)
 
-    def label(i: dict, category: str | None = None) -> str:
-        """値の名前：指標（区分・年齢・人口の範囲）。例「一般世帯数（単独世帯）」「人口の構成比（総数・0〜14歳）」"""
-        parts = [category or i["category"]]
-        if i["age_group"] and i["age_group"] != "全年齢":
-            parts.append(i["age_group"])
-        if i["population_scope"] in ("日本人", "外国人"):
-            parts.append(i["population_scope"])
-        return f"{i['measure']}（{'・'.join(parts)}）"
-
-    def table(stat_name: str, stat_table: str | None) -> str:
-        return f"{stat_name}「{stat_table}」" if stat_table else stat_name
-
-    def put(i: dict, k: str, v: Any, formula: str) -> None:
-        comp = i.setdefault("computed", {})
-        comp[k] = v
-        whats = comp.pop("_whats", []) + [f"{k}＝{formula}"]
-        comp["_whats"] = whats
-        comp["note"] = "運営者が計算した値。" + "／".join(whats)
-
-    cols = f"""{sc['field']} AS field, v.stat_name, v.stat_table, v.measure, {sc['category']} AS category, v.population_scope, v.age_group,
-               COALESCE(v.as_of, v.period_start || '〜' || v.period_end) AS time"""
+    src = stat_src(sc)
+    cols = f"""v.field, v.stat_name, v.stat_table, v.measure, v.category, v.population_scope, v.age_group, {TIME_SQL} AS time"""
     need = {key(i) for i in items}
     if not need:
         return
-    if any(i["area"].endswith("地域") for i in items):
-        tot = {tuple(r[:-1]): r[-1] for r in c.execute(f"SELECT {cols}, v.value FROM stat_value v WHERE v.area = '中央区'")}
+    names = sorted({i["stat_name"] for i in items})
+    in_names = f"v.stat_name IN ({','.join('?' * len(names))})"
+    if any(i["area_level"] == "地域" for i in items):
+        tot = {tuple(r[:-2]): (r[-2], r[-1]) for r in c.execute(
+            f"SELECT {cols}, v.unit, v.value FROM ({src}) v WHERE v.area = '中央区' AND {in_names}", names)}
         for i in items:
             t = tot.get(key(i))
-            if i["area"].endswith("地域") and t and i["unit"] != "%":
-                put(i, "share_of_chuo_pct", round(i["value"] / t * 100, 2),
-                    f"{i['area']}の{label(i)} ÷ 中央区の{label(i)} × 100"
-                    f"（いずれも{table(i['stat_name'], i['stat_table'])}、{i['time_text']}。小数第3位を四捨五入）")
+            if (i["area_level"] == "地域" and t and t[1] and t[0] == i["unit"] and i["unit"] in ADDITIVE_UNITS
+                    and not NO_SHARE_MEASURE_RE.search(i["measure"]) and 0 <= i["value"] <= t[1]):
+                put_computed(i, "share_of_chuo_pct", round(i["value"] / t[1] * 100, 2),
+                             f"{i['area']}の{stat_label(i)} ÷ 中央区の{stat_label(i)} × 100"
+                             f"（いずれも{stat_table_name(i['stat_name'], i['stat_table'])}、{i['time_text']}。小数第3位を四捨五入）")
 
-    # 区分の総数（分母）：same[（分野, 統計, 表, 指標, 地域, 範囲, 年齢, 時点）]、無ければ表をまたいで 1 つに決まる時だけ。
+    # 区分の総数（分母）：same[（分野, 統計, 表, 指標, 地域, 範囲, 年齢, 時点, 単位）]、無ければ表をまたいで 1 つに決まる時だけ。
     #   値は（分母の値, 分母の出典の表, 分母の区分）
-    parts = [i for i in items if i["category"] not in TOTAL_CATEGORIES and i["unit"] != "%"]
+    parts = [i for i in items if i["category"] not in TOTAL_CATEGORIES + NO_SHARE_CATEGORIES and i["unit"] in ADDITIVE_UNITS
+             and not NO_SHARE_MEASURE_RE.search(i["measure"])]
     same: dict[tuple, tuple] = {}
     cross: dict[tuple, dict] = {}
     if parts:
-        q = f"""SELECT {sc['field']}, v.stat_name, v.stat_table, v.measure, v.area, v.population_scope, v.age_group,
-                       COALESCE(v.as_of, v.period_start || '〜' || v.period_end), v.value, {sc['category']}
-                  FROM stat_value v WHERE {sc['category']} IN ({','.join('?' * len(TOTAL_CATEGORIES))}) AND v.measure IN ({','.join('?' * len({i['measure'] for i in parts}))})"""
-        for r in c.execute(q, list(TOTAL_CATEGORIES) + sorted({i["measure"] for i in parts})):
-            same[tuple(r[:8])] = (r[8], r[2], r[9])
-            cross.setdefault(tuple(r[:2]) + tuple(r[3:8]), {}).setdefault(r[8], (r[8], r[2], r[9]))
+        ms = sorted({i["measure"] for i in parts})
+        pn = sorted({i["stat_name"] for i in parts})
+        q = f"""SELECT v.field, v.stat_name, v.stat_table, v.measure, v.area, v.population_scope, v.age_group,
+                       {TIME_SQL}, v.unit, v.value, v.category
+                  FROM ({src}) v WHERE v.category IN ({','.join('?' * len(TOTAL_CATEGORIES))})
+                   AND v.measure IN ({','.join('?' * len(ms))}) AND v.stat_name IN ({','.join('?' * len(pn))})"""
+        for r in c.execute(q, list(TOTAL_CATEGORIES) + ms + pn):
+            same[tuple(r[:9])] = (r[9], r[2], r[10])
+            cross.setdefault(tuple(r[:2]) + tuple(r[3:9]), {}).setdefault(r[9], (r[9], r[2], r[10]))
 
     def denom(i: dict, area: str) -> tuple | None:
-        d = same.get((i["field"], i["stat_name"], i["stat_table"], i["measure"], area, i["population_scope"], i["age_group"], i["time"]))
+        d = same.get((i["field"], i["stat_name"], i["stat_table"], i["measure"], area, i["population_scope"], i["age_group"],
+                      i["time"], i["unit"]))
         if d is None:
-            s = cross.get((i["field"], i["stat_name"], i["measure"], area, i["population_scope"], i["age_group"], i["time"]), {})
+            s = cross.get((i["field"], i["stat_name"], i["measure"], area, i["population_scope"], i["age_group"], i["time"], i["unit"]), {})
             d = next(iter(s.values())) if len(s) == 1 else None
         return d if d and d[0] else None
 
     def share_formula(i: dict, d: tuple) -> str:
         _, d_table, d_cat = d
-        src = (f"いずれも{table(i['stat_name'], i['stat_table'])}" if d_table == i["stat_table"]
-               else f"分子は{table(i['stat_name'], i['stat_table'])}、分母は{table(i['stat_name'], d_table)}")
-        return f"{label(i)} ÷ {label(i, d_cat)} × 100（{i['area']}、{i['time_text']}。{src}。小数第3位を四捨五入）"
+        src_ = (f"いずれも{stat_table_name(i['stat_name'], i['stat_table'])}" if d_table == i["stat_table"]
+                else f"分子は{stat_table_name(i['stat_name'], i['stat_table'])}、分母は{stat_table_name(i['stat_name'], d_table)}")
+        return f"{stat_label(i)} ÷ {stat_label(i, d_cat)} × 100（{i['area']}、{i['time_text']}。{src_}。小数第3位を四捨五入）"
 
     for i in parts:
         d = denom(i, i["area"])
-        if d:
-            put(i, "share_of_total_pct", round(i["value"] / d[0] * 100, 2), share_formula(i, d))
+        if d and 0 <= i["value"] <= d[0]:
+            put_computed(i, "share_of_total_pct", round(i["value"] / d[0] * 100, 2), share_formula(i, d))
 
-    wards = [i for i in items if i["area_code_"] and i["area_code_"] != "13100"]
+    wards = [i for i in items if i["area_level"] == "区"]
     if wards:
+        wn = sorted({i["stat_name"] for i in wards})
         allw: dict[tuple, dict] = {}
-        for r in c.execute(f"SELECT {cols}, v.area, v.value FROM stat_value v WHERE v.area_code IS NOT NULL AND v.area_code <> '13100'"):
-            if tuple(r[:-2]) in need:
-                allw.setdefault(tuple(r[:-2]), {})[r[-2]] = r[-1]
+        for r in c.execute(f"SELECT {cols}, v.area, v.unit, v.value FROM ({src}) v "
+                           f"WHERE v.area_level = '区' AND v.stat_name IN ({','.join('?' * len(wn))})", wn):
+            if tuple(r[:-3]) in need:
+                allw.setdefault(tuple(r[:-3]), {})[r[-3]] = (r[-1], r[-2])
         for i in wards:
-            vals = allw.get(key(i), {})
-            if len(vals) != 23:
+            got = allw.get(key(i), {})
+            if len(got) != 23 or any(u != i["unit"] for _, u in got.values()):
                 continue
-            put(i, "rank_in_23ku", 1 + sum(1 for x in vals.values() if x > i["value"]),
-                f"23区それぞれの{label(i)}（{table(i['stat_name'], i['stat_table'])}、{i['time_text']}）を大きい順に並べた順位（同じ値は同じ順位）")
+            vals = {a: v for a, (v, _) in got.items()}
+            if len(set(vals.values())) == 1:   # 23区の値が全部同じ（全部 0 など）なら順位を付けない
+                continue
+            put_computed(i, "rank_in_23ku", 1 + sum(1 for x in vals.values() if x > i["value"]),
+                         f"23区それぞれの{stat_label(i)}（{stat_table_name(i['stat_name'], i['stat_table'])}、{i['time_text']}）"
+                         "を大きい順に並べた順位（同じ値は同じ順位）")
             if "share_of_total_pct" in i.get("computed", {}):
                 shares = {a: denom(i, a) for a in vals}
-                if all(shares.values()):
+                if all(d and 0 <= vals[a] <= d[0] for a, d in shares.items()):
                     sh = [round(vals[a] / d[0] * 100, 2) for a, d in shares.items()]
                     d_cat = shares[i["area"]][2]
-                    put(i, "rank_in_23ku_by_share", 1 + sum(1 for x in sh if x > i["computed"]["share_of_total_pct"]),
-                        f"23区それぞれの {label(i)} ÷ {label(i, d_cat)} × 100（材料は share_of_total_pct と同じ表・時点）"
-                        "を大きい順に並べた順位（同じ値は同じ順位）")
+                    put_computed(i, "rank_in_23ku_by_share", 1 + sum(1 for x in sh if x > i["computed"]["share_of_total_pct"]),
+                                 f"23区それぞれの {stat_label(i)} ÷ {stat_label(i, d_cat)} × 100（材料は share_of_total_pct と同じ表・時点）"
+                                 "を大きい順に並べた順位（同じ値は同じ順位）")
+
+
+# ---------------------------------------------------------------------------
+# 施設・場所の一覧（表 facility。サイトの「中央区の基本情報」の地図と一覧と同じ）
+# ---------------------------------------------------------------------------
+NOTE_FACILITY = ("施設・場所の一覧は、区・東京都・国などの出典の一覧に載っているものです（出典は sources の URL）。"
+                 "counts の件数は、この一覧の行を条件で絞り込んで数えた値で、運営者が数えた計算した値です（公式の施設数ではありません）。"
+                 "施設の数の公式な値は get_ward_stats の統計（例：学校の数は学校基本統計）で確認してください。"
+                 "同じ場所が種類・分野をまたいで複数行あることがあります（facility_key が同じ行は同じ場所。"
+                 "distinct_places はそれを 1 つと数えた数。same_place は同じ場所のほかの行）。"
+                 "地域（chiiki）は所在地の町丁から当てたものです。緯度・経度の出どころは coord_source です。")
+FACILITY_KIND_NOTES = (
+    ("江戸バス停留所", "江戸バスの停留所は緯度・経度を入れていません（一覧と系統だけ。理由は各行の note）。"),
+    ("バスの系統", "バスの系統は、停留所を区の境界で選び、系統ごとにまとめた計算した一覧です。都営バスは東京都交通局の都営バス GTFS-JP（2026年12月15日版）、"
+                 "ほかの事業者は国土数値情報 バス停留所データ（2022年）から計算しています（time_text・source_id で区別できます）。"
+                 "ほかの事業者の一覧は2022年時点で、現在の系統と異なる場合があります。"),
+    ("路線バス停留所", "路線バス停留所は、都営バスが都営バス GTFS-JP（2026年12月15日版。のりばをまとめた停留所の単位）、"
+                    "ほかの事業者が国土数値情報 バス停留所データ（2022年。標柱の位置ごと）の行です。数え方が異なるため、件数を事業者の間で比べないでください。"),
+    ("地価", "地価の地点（name は標準地・基準地の番号）の価格・変動率は get_ward_stats(field='地価', category=<detail.category>) で返します。"
+            "detail.station_proximity が「近接」の地点は、出典で駅に近接する地点と区分されたもので、駅からの距離の値はありません。"),
+    ("計画中の駅", "計画中の駅は位置が文字で示されていないため、緯度・経度と地域がありません（detail.in_ward が「不明」）。"),
+    ("BRT", "東京BRTの新設の停留所は、区内かどうかを確認できていません（detail.in_ward が「不明」）。"),
+)
+CHIIKI_ARG = {"京橋": "京橋地域", "日本橋": "日本橋地域", "月島": "月島地域", "区外": "区外"}
+
+
+def facility_where(field: str, kinds: list[str], chiiki: str, q: str) -> tuple[str, list]:
+    where, args = ["1 = 1"], []
+    if field:
+        where.append("fc.field = ?")
+        args.append(field)
+    if kinds:
+        where.append("(" + " OR ".join("fc.kind LIKE ? ESCAPE '\\'" for _ in kinds) + ")")
+        args += [like(k) for k in kinds]
+    if chiiki:
+        where.append("fc.chiiki = ?")
+        args.append(CHIIKI_ARG[chiiki])
+    for t in terms(q):
+        where.append("(fc.name || ' ' || COALESCE(fc.address, '') || ' ' || fc.facility_key || ' ' || COALESCE(fc.detail, '')) LIKE ? ESCAPE '\\'")
+        args.append(like(t))
+    return " AND ".join(where), args
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_ward_facilities(
+    field: Annotated[str, Field(max_length=12, description="分野（施設・安全・防災・交通・地価・投票率。空ならすべて）")] = "",
+    kind: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="種類（部分一致。例：小学校・交番・指定緊急避難場所・駐輪場・投票所・鉄道駅。空白で区切ると、どれかに当たるもの。今ある種類は引数なしの一覧）")] = "",
+    chiiki: Annotated[Literal["", "京橋", "日本橋", "月島", "区外"], Field(description="地域（所在地の町丁から当てた地域。空ならすべて。所在地の無い種類〈鉄道駅・路線バス停留所・広域避難場所など〉は地域が入っていないため、地域では絞り込めない）")] = "",
+    query: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="名前・所在地・項目（detail）の語で絞り込む（部分一致。空白で区切ると全部を含むもの。例：晴海、銀座、都03）")] = "",
+    limit: Limit = 20,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """中央区の施設・場所の一覧（学校・図書館・交番・消防署・薬局・公園・区民館・避難場所・備蓄倉庫・駅・バス停・駐輪場・投票所・地価の地点 など）。
+    サイトの「中央区の基本情報」の地図と一覧と同じ。名前・種類・所在地・地域・緯度経度・種類ごとの項目（detail）と出典を返す。
+    引数なしで分野ごとの種類と件数の一覧。counts（件数）は一覧の行を数えた計算した値で、公式の施設数ではない（公式の数は get_ward_stats の統計）"""
+    k_terms = terms(clean_text(kind, "kind"))
+    q = clean_text(query)
+    with _Query() as c:
+        sc = stat_cols(c)
+        if not sc["t_facility"]:
+            raise ToolError("このデータの版には施設・場所の一覧が入っていません。")
+        fld = resolve_field(c, sc, clean_text(field, "field")) if field.strip() else ""
+        fo = "(SELECT f.sort_order FROM stat_field f WHERE f.field = fc.field)"
+        if not (fld or k_terms or chiiki or q):
+            kinds = rows(c, f"""SELECT fc.field, fc.kind, count(*) AS n_rows, count(fc.lat) AS n_with_coords,
+                                       count(DISTINCT fc.facility_key) AS n_places
+                                  FROM facility fc GROUP BY fc.field, fc.kind ORDER BY min({fo}), fc.kind""")
+            return respond({"mode": "種類の一覧", "kinds": kinds,
+                            "counts_note": ("n_rows・n_with_coords（緯度・経度のある行）・n_places（同じ場所を 1 つと数えた数）は、"
+                                            "一覧の行を数えた計算した値です（公式の施設数ではありません）。"),
+                            "hint": "field・kind（種類の部分一致）・chiiki・query（名前・所在地）で絞り込んで呼んでください。"},
+                           [NOTE_FACILITY])
+        if fld:
+            have_f = {r[0] for r in c.execute("SELECT DISTINCT field FROM facility")}
+            if fld not in have_f:
+                raise ToolError(f"分野「{fld}」には施設・場所の一覧がありません。一覧がある分野：{'、'.join(sorted(have_f))}")
+        for t in k_terms:
+            w1, a1 = facility_where(fld, [t], "", "")
+            if not c.execute(f"SELECT 1 FROM facility fc WHERE {w1} LIMIT 1", a1).fetchone():
+                w0, a0 = facility_where(fld, [], "", "")
+                ks = [r[0] for r in c.execute(f"SELECT DISTINCT fc.kind FROM facility fc WHERE {w0} ORDER BY 1", a0)]
+                raise ToolError(f"種類「{t[:20]}」の施設・場所は一覧にありません。種類：{'、'.join(ks)}")
+        w, args = facility_where(fld, k_terms, chiiki, q)
+        cnt = rows(c, f"""SELECT count(*) AS total_rows, count(DISTINCT fc.facility_key) AS distinct_places
+                            FROM facility fc WHERE {w}""", args)[0]
+        # 地域で絞った時、地域の入っていない行（所在地の無い種類）は外れる。その件数を知らせる
+        no_chiiki = {}
+        if chiiki:
+            w_nc, a_nc = facility_where(fld, k_terms, "", q)
+            no_chiiki = {r[0]: r[1] for r in c.execute(
+                f"SELECT fc.kind, count(*) FROM facility fc WHERE {w_nc} AND fc.chiiki IS NULL GROUP BY fc.kind ORDER BY fc.kind", a_nc)}
+        nc_text = ("地域（chiiki）が入っていない行は地域では絞り込めません（この条件では "
+                   + "、".join(f"{k} {v} 件" for k, v in no_chiiki.items())
+                   + "。所在地が出典に無い種類）。chiiki を外し、query（駅名・停留所名・所在地の語）で探してください。") if no_chiiki else ""
+        if cnt["total_rows"] == 0:
+            raise ToolError("条件に合う施設・場所は一覧にありません。" + nc_text + "推測で補わず、確認できていない旨を回答してください。"
+                            "種類は引数なしの一覧（kinds）で確かめてください。")
+        by_kind = {r[0]: r[1] for r in c.execute(
+            f"SELECT fc.kind, count(*) FROM facility fc WHERE {w} GROUP BY fc.kind ORDER BY min({fo}), fc.kind", args)}
+        by_chiiki = {(r[0] or "地域なし"): r[1] for r in c.execute(
+            f"SELECT fc.chiiki, count(*) FROM facility fc WHERE {w} GROUP BY fc.chiiki ORDER BY fc.chiiki", args)}
+        items = rows(c, f"""
+            SELECT fc.id AS facility_id, fc.field, fc.kind, fc.name, fc.address, fc.chiiki, fc.lat, fc.lon, fc.coord_source,
+                   fc.as_of, fc.time_text, fc.detail, fc.note, fc.source_id, fc.facility_key
+              FROM facility fc WHERE {w}
+             ORDER BY {fo}, fc.kind, fc.id
+             LIMIT ? OFFSET ?""", args + [limit, offset])
+        keys = sorted({i["facility_key"] for i in items})
+        others = rows(c, f"""SELECT id, facility_key, field, kind FROM facility
+                              WHERE facility_key IN ({','.join('?' * len(keys))}) ORDER BY id""", keys) if keys else []
+    for i in items:
+        if i["detail"]:
+            try:
+                i["detail"] = json.loads(i["detail"])
+            except ValueError:
+                pass
+        same = [f"{o['field']}：{o['kind']}" for o in others if o["facility_key"] == i["facility_key"] and o["id"] != i["facility_id"]]
+        if same:
+            i["same_place"] = same
+        for k in ("address", "chiiki", "lat", "lon", "coord_source", "as_of", "time_text", "detail", "note"):
+            if i[k] is None:
+                i.pop(k)
+    notes = [NOTE_FACILITY]
+    kinds_seen = set(by_kind)
+    for key_, text in FACILITY_KIND_NOTES:
+        if any(key_ in k for k in kinds_seen):
+            notes.append(text)
+    counts = {"total_rows": cnt["total_rows"], "distinct_places": cnt["distinct_places"], "by_kind": by_kind, "by_chiiki": by_chiiki,
+              "note": ("計算した値：この一覧の行を条件（field・kind・chiiki・query）で絞り込んで数えた件数（distinct_places は facility_key で"
+                       "同じ場所を 1 つと数えた数）。出典の一覧に載っている分だけで、公式の施設数ではありません。")}
+    return respond({"mode": "一覧", "filter": {"field": fld or None, "kind": k_terms or None, "chiiki": chiiki or None, "query": q or None},
+                    "counts": counts, "items": items, "paging": paging(limit, offset, len(items), cnt["total_rows"])}, notes)
 
 
 def app():
@@ -1085,8 +2031,15 @@ def self_check() -> None:
             writable = True
         except sqlite3.Error:
             writable = False
-    print(f"self-check: 版 {m.get('data_version')}、SQLite {sqlite3.sqlite_version}、全文検索「保育園」{n} 件、書き込み {'できる（NG）' if writable else 'できない（OK）'}")
-    sys.exit(1 if writable or n == 0 else 0)
+        # 請願の任期ごとの在職（12/15 検証の直し）：一般選挙で当選した任期が「在職していない（null）」にならない（紹介議員の全員）
+        bad_served = []
+        for (pid,) in c.execute("SELECT DISTINCT person_id FROM petition_introducer ORDER BY person_id").fetchall():
+            served = petition_served(c, pid)
+            wins = {r[0] for r in c.execute("SELECT election_id FROM candidacy WHERE person_id = ? AND result = '当選'", [pid])}
+            bad_served += [f"{pid} {k}" for k, es in PETITION_TERM_ELECTIONS.items() if wins & set(es) and not served[k]]
+    print(f"self-check: 版 {m.get('data_version')}、SQLite {sqlite3.sqlite_version}、全文検索「保育園」{n} 件、書き込み {'できる（NG）' if writable else 'できない（OK）'}"
+          f"、請願の在職の判定 {'NG ' + ', '.join(bad_served) if bad_served else 'OK'}")
+    sys.exit(1 if writable or n == 0 or bad_served else 0)
 
 
 if __name__ == "__main__":
@@ -1096,5 +2049,7 @@ if __name__ == "__main__":
         self_check()
     import uvicorn
 
+    # uvicorn のアクセスログ（呼び出し元の IP を含む）は出さない。リクエストの記録は Cloud Run が別に持つ。
+    # このアプリが書くのは log_tool_call の 1 行だけ
     uvicorn.run(app(), host=os.environ.get("HOST", "0.0.0.0"), port=int(os.environ.get("PORT", "8080")), log_level="info",
-                proxy_headers=True, forwarded_allow_ips="*", timeout_keep_alive=30)
+                proxy_headers=True, forwarded_allow_ips="*", timeout_keep_alive=30, access_log=False)

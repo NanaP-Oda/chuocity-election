@@ -100,6 +100,67 @@ def media_label(m):
 FOLLOWER_LABEL = {"x": "フォロワー", "youtube": "登録者", "instagram": "フォロワー"}
 
 
+PETITION_TERMS = [  # (鍵, 画面の名前, 請願の一覧の区切り, 期間の始め, 期間の終わり〈含まない〉)
+    ("this", "今の任期", ("R05",), date(2023, 5, 1), None),
+    ("prev", "前の任期", ("R01",), date(2019, 5, 1), date(2023, 5, 1)),
+    ("earlier", "それより前", ("H23", "H27"), date(2011, 5, 1), date(2019, 5, 1)),
+]
+
+
+def petitions_of(db: DB, pid: str, terms: list, S) -> dict:
+    """議員 1 人の請願（紹介議員）。build.py の請願の一覧・MCP の get_member_petitions と同じ数え方
+    （status 紹介議員だけ。2 つの委員会に付託された請願〈H23-03a・b〉は 1 件と数える）"""
+    rows = db.q("""select i.*, p.petition_no, p.petition_key, p.term_code, p.title, p.committee, p.received_on,
+                          p.committee_result, p.committee_decided_on, p.plenary_result, p.plenary_decided_on, p.bill_id,
+                          p.source_id p_source_id
+                   from pub.petition_introducer i join pub.petition p on p.id = i.petition_id
+                   where i.person_id = %s and i.status = '紹介議員'
+                   order by p.received_on desc, p.petition_no desc""", (pid,))
+    key_of = {code: k for k, _, codes, _, _ in PETITION_TERMS for code in codes}
+
+    # DB の任期は 2019 年の選挙から。それより前は、区議会の名簿の期数が DB の任期の数より多ければ在職していたとみる
+    # （平成23年より前だけの在職の人は無い前提。いれば 0 件が「—」でなく「0件」になる）
+    official = db.q("select official_term_count from pub.v_term_count_check where person_id = %s", (pid,))
+    official = (official[0]["official_term_count"] if official else None) or 0
+    # その区分の一般選挙で当選していれば在職とみる（term の行が無い人のため。MCP の petition_served と同じ。12/15 検証の直し）
+    wins = {r["election_id"] for r in db.q("select election_id from pub.candidacy where person_id = %s and result = '当選'", (pid,))}
+    won_in = {date(2023, 5, 1): {"E2023"}, date(2019, 5, 1): {"E2019"}, date(2011, 5, 1): {"E2011", "E2015"}}
+
+    def served(start, end):
+        """その期間に在職していたか（在職していなければ件数は「—」）"""
+        if wins & won_in.get(start, set()):
+            return True
+        if end is not None and end <= date(2019, 5, 1):
+            return official > len(terms)
+        for t in terms:
+            ts, te = t["start_earliest"], (t["end_latest"] or t["end_earliest"])
+            if ts and ts < (end or date.max) and (te is None or te > start):
+                return True
+        return False
+
+    counts = {}
+    for k, label, codes, start, end in PETITION_TERMS:
+        n = len({r["petition_key"] for r in rows if r["term_code"] in codes})
+        counts[k] = {"label": label, "count": n if (n or served(start, end)) else None}
+    unconfirmed = db.q("select count(distinct petition_key) n from pub.petition where introducer_status = '確認できていない'")[0]["n"]
+    return {
+        "items": [{
+            "no": r["petition_no"], "key": r["petition_key"], "term": key_of[r["term_code"]], "title": r["title"],
+            "committee": r["committee"], "received_on": iso(r["received_on"]),
+            "result": r["plenary_result"] or r["committee_result"],
+            "decided_on": iso(r["plenary_decided_on"] or r["committee_decided_on"]),
+            "bill_id": r["bill_id"],
+            "evidence": {"kind": r["evidence_kind"], "meeting": r["meeting_name"], "held_on": iso(r["held_on"]),
+                         "name_in_minutes": r["name_in_minutes"], "quote": r["quote"], "note": r["note"],
+                         "source_ids": S(r["source_id"])},
+            "source_ids": S(r["p_source_id"]),
+        } for r in rows],
+        "count": len({r["petition_key"] for r in rows}),
+        "counts": counts,
+        "unconfirmed_petitions": unconfirmed,
+    }
+
+
 def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
     used = set()  # このページで使った出典
 
@@ -175,6 +236,12 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
     fs_aff = db.q("""select fs.*, s.publisher, s.url from pub.fact_source fs join pub.source s on s.id=fs.source_id
                      where fs.target_table='affiliation' and fs.target_id = any(%s) order by fs.id""",
                   ([a["id"] for a in affs],))
+    # 役職の幅の根拠（前後の版など。12/16：役職の行の出典だけでは終わりの幅の根拠が見えなかった）
+    fs_role = defaultdict(list)
+    for f in db.q("""select fs.target_id, fs.source_id from pub.fact_source fs
+                     where fs.target_table='org_role' and fs.role='根拠' and fs.target_id = any(%s) order by fs.id""",
+                  ([r["id"] for r in roles],)):
+        fs_role[f["target_id"]].append(f["source_id"])
 
     cur_role = None
     if cur_faction:
@@ -289,7 +356,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "roles": [{"title": r["title"],
                        "start": when_text(r["start_earliest"], r["start_latest"], r["start_text"]),
                        "end": None if r["is_ongoing"] else when_text(r["end_earliest"], r["end_latest"], r["end_text"]),
-                       "source_ids": S(r["source_id"])} for r in roles_by_aff[a["id"]]],
+                       "source_ids": S(r["source_id"], *fs_role[r["id"]])} for r in roles_by_aff[a["id"]]],
             "source_ids": S(a["source_id"], *[f["source_id"] for f in fs_for(a["id"]) if f["role"] == "根拠"]),
         })
     out["factions"] = factions
@@ -311,7 +378,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "roles": [{"title": r["title"],
                        "start": when_text(r["start_earliest"], r["start_latest"], r["start_text"]),
                        "end": None if r["is_ongoing"] else when_text(r["end_earliest"], r["end_latest"], r["end_text"]),
-                       "source_ids": S(r["source_id"])} for r in roles_by_aff[a["id"]]],
+                       "source_ids": S(r["source_id"], *fs_role[r["id"]])} for r in roles_by_aff[a["id"]]],
             "facts": facts, "source_ids": S(a["source_id"]),
         })
     out["parties"] = parties
@@ -325,6 +392,11 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
     # ---------------------------------------------------------------- 委員会
     cms = db.q("""select cm.*, c.name, c.kind ckind, c.fiscal_year from pub.committee_member cm
                   join pub.committee c on c.id=cm.committee_id where cm.person_id=%s""", (pid,))
+    fs_cm = defaultdict(list)   # 幅の根拠（前後の版など）
+    for f in db.q("""select fs.target_id, fs.source_id from pub.fact_source fs
+                     where fs.target_table='committee_member' and fs.role='根拠' and fs.target_id = any(%s) order by fs.id""",
+                  ([c["id"] for c in cms],)):
+        fs_cm[f["target_id"]].append(f["source_id"])
     term_start = cur_term["start_earliest"]
     # 前の任期（今の任期の前の4年。今は 2019-05-01〜2023-04-30）に区議会議員として在職したか。DB の任期（pub.term）から。
     # 在職していない人（2023年初当選など）は、前の任期の数を 0 ではなく None（画面は「—」）にする（運営者 12/11 21:52）
@@ -344,7 +416,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         "current": bool(c["is_ongoing"]),
         "estimated": bool(c["start_estimated"] or c["end_estimated"]),
         "this_term": bool((c["end_earliest"] or date.max) > term_start and (c["start_earliest"] or c["end_earliest"] or date.min) >= term_start),
-        "source_ids": S(c["source_id"]),
+        "source_ids": S(c["source_id"], *fs_cm[c["id"]]),
     } for c in sorted(cms, key=cm_sort)]
 
     # ---------------------------------------------------------------- 質問・質疑
@@ -447,10 +519,12 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                         "subs": [{"display_text": dt, "basis": b, "count": n} for (dt, b), n in subs.most_common()]})
 
     # 会派として反対した議案：反対の理由は fact_source（role＝理由）。faction_vote を通して引く
+    # 並びは faction_vote の id の順（＝区議会「本会議の結果」の議決の記録の記載順。議案の一覧 bills.json の opposed_by と同じ）
     fvs = db.q("""select fv.*, o.name org_name from pub.faction_vote fv join pub.org o on o.id=fv.org_id
-                  where fv.decision_id = any(%s)""", ([r["decision_id"] for r in rows if category(r) == "反対"],))
+                  where fv.decision_id = any(%s) order by fv.decision_id, fv.id""",
+               ([r["decision_id"] for r in rows if category(r) == "反対"],))
     fs_fv = db.q("""select fs.*, s.publisher, s.url from pub.fact_source fs join pub.source s on s.id=fs.source_id
-                    where fs.target_table='faction_vote' and fs.target_id = any(%s)""", ([f["id"] for f in fvs],))
+                    where fs.target_table='faction_vote' and fs.target_id = any(%s) order by fs.id""", ([f["id"] for f in fvs],))
     fs_dec = db.q("""select fs.* from pub.fact_source fs where fs.target_table='decision' and fs.target_id = any(%s) order by id""",
                   ([r["decision_id"] for r in rows],))
     fs_dec_by = defaultdict(list)
@@ -473,10 +547,14 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         if category(r) != "反対":
             continue
         it = vote_item(r)
-        mine = [f for f in fvs if f["decision_id"] == r["decision_id"] and f["choice"] == "反対"]
-        it["faction"] = mine[0]["org_name"] if mine else None   # 会派は正式名（org.name）で出す
-        reasons = [f for f in fs_fv if f["target_id"] in {m["id"] for m in mine} and f["role"] == "理由"]
+        # この議決に反対した会派すべて（本人の会派だけでなく）。会派は正式名（org.name）で出す
+        # （12/15 運営者「反対した会派全部表示して」。前は先頭の1つだけで、本人の会派でない会派が出ることもあった）
+        against = [f for f in fvs if f["decision_id"] == r["decision_id"] and f["choice"] == "反対"]
+        it["opposed_by"] = list(dict.fromkeys(f["org_name"] for f in against))
+        org_of = {f["id"]: f["org_name"] for f in against}
+        reasons = [f for a in against for f in fs_fv if f["target_id"] == a["id"] and f["role"] == "理由"]
         it["reasons"] = [{"text": None if is_x_source(f) else f["note"], "x_post": is_x_source(f),
+                          "faction": org_of[f["target_id"]],   # どの会派の理由か（反対が2会派以上の時に部品が添える）
                           "source_ids": S(f["source_id"])} for f in reasons]
         opposed.append(it)
 
@@ -544,16 +622,17 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         })
     out["sanctions"] = sanc
 
-    # ---------------------------------------------------------------- 活動（暫定の判定 RV0002）
-    RV = "RV0002"
+    # ---------------------------------------------------------------- 活動（今の版の判定 RV0005〈暫定版 第3版。12/16 R49 議長の公務〉。前は RV0004〈第2版〉・RV0002）
+    RV = "RV0005"
     rv = db.q("select rv.*, r.name rubric_name from pub.rubric_version rv join pub.rubric r on r.id=rv.rubric_id where rv.id=%s", (RV,))[0]
     counts = db.q("select * from pub.v_activity_count where person_id=%s and rubric_version_id=%s", (pid, RV))
     years = sorted({c["year"] for c in counts})
     tab = defaultdict(Counter)
     for c in counts:
         tab[(c["verdict"], c["kind"])][c["year"]] += c["n"]
+    # 計の多い順。計が同じ種類は種類の名前の順（12/15 MERGE_REPORT §36-4：同点の並びが作るたびに変わっていた）
     kinds_counted = sorted({k for (v, k) in tab if v == "数える"},
-                           key=lambda k: -sum(tab[("数える", k)].values()))
+                           key=lambda k: (-sum(tab[("数える", k)].values()), k))
     verdict_order = ["数える", "保留", "数えない", "参考（公務）", "参考（本業）"]
     by_verdict = defaultdict(Counter)
     for c in counts:
@@ -599,7 +678,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         "total_judged": len(acts),
         "collections": [{
             "media": PLATFORM.get(c["platform"], c["platform"]), "url": c["acc_url"],
-            "from": iso(c["from_date"]), "to": iso(c["to_date"]), "completeness": c["completeness"], "method": c["method"],
+            "from": iso(c["from_date"]), "to": iso(c["to_date"]), "completeness": c["completeness"],
             "source_ids": S(c["source_id"]),
         } for c in colls],
         "items_counted": [act_item(a) for a in acts if a["verdict"] == "数える"],
@@ -693,6 +772,11 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         } for c in reversed(cands)],
         "next": out["person"]["next_election"],
     }
+
+    # ---------------------------------------------------------------- 請願（紹介議員。12/15）
+    # 会議録で紹介議員として言及された請願（議事の流れによるものを含む）。紹介議員を取り消した記録（status 取消し）は出さない・数えない。
+    # 任期の区分は請願の受理日の任期（区議会の一覧の区切り）：今の任期 R05・前の任期 R01・それより前 H23・H27
+    out["petitions"] = petitions_of(db, pid, terms, S)
 
     # ---------------------------------------------------------------- まだ分かっていないこと・訂正
     out["open_items"] = [{"id": o["id"], "question": o["question"], "reason": o["reason"], "opened_on": iso(o["opened_on"])}

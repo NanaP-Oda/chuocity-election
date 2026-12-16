@@ -58,3 +58,14 @@ CREATE INDEX ON pub.election_precinct (election_id);
 -- 出典の紐付け（どの行に付いた出典かで引く）
 CREATE INDEX ON pub.fact_source (source_id);
 CREATE INDEX ON pub.correction (target_table, target_id);
+
+-- 区の基本情報（12/15 KH3）：分野ごとのページ・MCP が分野と統計で引く
+CREATE INDEX ON pub.stat_value (field, stat_name, measure);
+CREATE INDEX ON pub.stat_value (chocho_code);
+CREATE INDEX ON pub.facility (field, kind);
+CREATE INDEX ON pub.facility (facility_key);
+
+-- 請願と紹介議員・立候補予定者（12/15）
+CREATE INDEX ON pub.petition_introducer (person_id);
+CREATE INDEX ON pub.announced_endorsement (candidate_id);
+CREATE INDEX ON pub.announced_candidate (person_id);

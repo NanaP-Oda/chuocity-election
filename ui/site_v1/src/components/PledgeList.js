@@ -51,7 +51,7 @@ export function PledgeList(data) {
       const nfu = g.items.filter((i) => i.followups.length).length;
       const title = `${esc(g.major)}${g.minor ? `／${esc(g.minor)}` : ""}<span class="muted">　${g.items.length}項目${nfu ? `・関連する公開情報 ${nfu}項目` : ""}</span>`;
       const cols = [{ label: "番号", cls: "nw" }, { label: "原文" }];
-      if (hasDeadline) cols.push({ label: "期限", cls: "nw" }, { label: "必要予算（本人の記載）" }, { label: "優先度", cls: "nw" });
+      if (hasDeadline) cols.push({ label: "期限", cls: "nw" }, { label: "必要予算（本人の記載）", cls: "r nw" }, { label: "優先度", cls: "nw" });
       return Disclosure(title, DataTable({
         cls: "t-pledge",
         columns: cols,

@@ -34,6 +34,33 @@ CALLS = [
     ("get_ward_stats", {"field": "暮らし"}),
     ("get_ward_stats", {"field": "暮らし", "query": "一般世帯数", "category": "単独世帯", "area": "23区", "latest_only": True, "limit": 23}),
     ("get_ward_stats", {"query": "待機児童", "area": "中央区"}),
+    # 12/15 KH3：昼夜間人口・地価・交通・施設・安全・防災・財政・投票率
+    ("get_ward_stats", {"field": "昼夜間人口"}),
+    ("get_ward_stats", {"field": "昼夜間人口", "query": "昼夜間人口比率", "category": "総数", "area": "23区", "latest_only": True, "limit": 23}),
+    ("get_ward_stats", {"field": "昼夜間人口", "query": "昼間人口", "area": "銀座", "limit": 8}),
+    ("get_ward_stats", {"field": "地価", "query": "平均価格", "category": "商業地", "area": "中央区 区部", "latest_only": True}),
+    ("get_ward_stats", {"field": "交通", "catalog": True, "query": "BRT"}),
+    ("get_ward_stats", {"field": "交通", "query": "乗降人員", "area": "中央区", "latest_only": True, "limit": 5}),
+    ("get_ward_stats", {"field": "施設", "query": "病院数", "area": "中央区", "latest_only": True, "limit": 5}),
+    ("get_ward_stats", {"field": "安全防災", "query": "刑法犯", "category": "総数", "area": "京橋 日本橋 月島", "latest_only": True}),
+    ("get_ward_stats", {"field": "安全・防災", "query": "刑法犯", "category": "総数", "area": "中央区", "year_from": 2025}),
+    ("get_ward_stats", {"field": "財政", "query": "地方債現在高", "area": "中央区", "limit": 6}),
+    ("get_ward_stats", {"field": "財政", "query": "性質別歳出決算額", "category": "扶助費", "area": "23区", "latest_only": True, "limit": 23}),
+    ("get_ward_stats", {"field": "投票率", "query": "投票率", "category": "総数", "area": "第1投票区", "limit": 6}),
+    ("get_ward_stats", {"field": "投票率", "query": "中央区長選挙 投票率", "category": "総数", "area": "中央区", "limit": 10}),
+    ("get_ward_facilities", {}),
+    ("get_ward_facilities", {"field": "施設", "kind": "小学校 中学校", "chiiki": "月島", "limit": 5}),
+    ("get_ward_facilities", {"field": "安全・防災", "kind": "指定緊急避難場所", "query": "晴海", "limit": 3}),
+    ("get_ward_facilities", {"field": "地価", "query": "銀座", "limit": 2}),
+    ("get_ward_facilities", {"field": "投票率", "limit": 3}),
+    ("get_ward_facilities", {"query": "聖路加", "limit": 3}),
+    # 12/15 KH3 の検証の直し：空白を含む区分・区議選の値・23区が全部同じ値の順位・地域の無い種類
+    ("get_ward_stats", {"field": "地価", "category": "標準地 中央5-18（商業地）", "limit": 4}),
+    ("get_ward_stats", {"field": "昼夜間人口", "category": "G 情報通信業", "area": "中央区", "latest_only": True, "limit": 4}),
+    ("get_ward_stats", {"field": "投票率", "query": "中央区議会議員選挙 投票率", "area": "中央区", "category": "総数", "limit": 6}),
+    ("get_ward_stats", {"field": "投票率", "query": "中央区議会議員選挙 投票率", "category": "女", "limit": 4}),
+    ("get_ward_stats", {"field": "安全・防災", "query": "火災 林野", "area": "中央区", "latest_only": True, "limit": 3}),
+    ("get_ward_facilities", {"kind": "鉄道駅", "query": "月島", "limit": 3}),
     # 守りの確かめ（エラーになるのが正しい）
     ("get_member", {"person_id": "P0001'; DROP TABLE person;--"}),
     ("search_speeches", {"query": "あ" * 51}),
@@ -41,9 +68,102 @@ CALLS = [
     ("search_speeches", {"query": "a b c d e f"}),
     ("get_member_speeches", {"person_id": "P0001", "period": "来期"}),
     ("get_ward_stats", {"area": "横浜市"}),
-    ("get_ward_stats", {"field": "財政"}),
+    ("get_ward_stats", {"field": "福祉"}),
     ("get_ward_stats", {"category": "単独"}),
+    ("get_ward_stats", {"field": "昼夜間人口", "query": "昼間人口", "area": "中央区", "year_from": 2025, "year_to": 2025}),
+    ("get_ward_stats", {"query": "BRT 利用者数"}),
+    ("get_ward_stats", {"population_scope": "法人"}),
+    ("get_ward_facilities", {"kind": "コンビニ"}),
+    ("get_ward_facilities", {"field": "財政"}),
+    ("get_ward_facilities", {"kind": "小学校", "query": "横浜"}),
+    ("get_ward_stats", {"field": "財政", "query": "財政力指数", "area": "区部"}),
+    ("get_ward_facilities", {"kind": "鉄道駅", "chiiki": "月島"}),
+    # 請願と紹介議員・立候補予定者（12/15）
+    ("get_member_petitions", {"person_id": "P0008", "limit": 3}),
+    ("get_member_petitions", {"person_id": "P0005", "term": "それより前", "limit": 2}),
+    ("get_member_petitions", {"person_id": "P0006"}),
+    ("get_member_petitions", {"person_id": "P0002"}),
+    ("get_member_petitions", {"query": "図書館", "limit": 3}),
+    ("get_member_petitions", {"term": "今の任期", "limit": 2}),
+    ("get_bill_votes", {"bill_id": "B000796"}),
+    ("get_candidates", {}),
+    ("get_candidates", {"election": "区長選"}),
+    ("get_candidates", {"party": "公明"}),
+    ("get_candidates", {"party": "立憲"}),
+    ("get_candidates", {"person_id": "P0013"}),
+    ("get_candidates", {"person_id": "P0001"}),
+    ("get_candidates", {"party": "存在しない党"}),
+    # 12/15 検証の直し（SCK）：現職でない人の在職（P0033 は前の任期 0）・絞り込んだ件数 matched・公明の注記・区長選の election
+    ("get_member_petitions", {"person_id": "P0033"}),
+    ("get_member_petitions", {"person_id": "P0035"}),
+    ("get_member_petitions", {"person_id": "P0008", "term": "今の任期", "limit": 2}),
+    ("get_candidates", {"party": "公明党", "election": "区議選"}),
+    ("get_candidates", {"person_id": "P0026"}),
+    # 12/15 夜（WEB2 の統合）：公明党の第4次公認・都営地下鉄の各駅乗降人員（2025年度）・都営バス GTFS-JP（系統・停留所）
+    ("get_candidates", {"person_id": "P0016"}),
+    ("get_candidates", {"party": "公明党", "election": "区長選"}),
+    ("get_ward_stats", {"field": "交通", "query": "都営地下鉄の各駅乗降人員", "category": "都営地下鉄・浅草線・東銀座駅"}),
+    ("get_ward_stats", {"field": "交通", "query": "都営地下鉄の各駅乗降人員 乗車人員", "limit": 3}),
+    ("get_ward_facilities", {"field": "交通", "kind": "バスの系統", "query": "都営バス", "limit": 3}),
+    ("get_ward_facilities", {"field": "交通", "kind": "路線バス停留所", "query": "はるみらい"}),
+    ("get_ward_facilities", {"field": "交通", "kind": "バスの系統", "query": "深夜13"}),
+    # 12/15 夜 §39 への検証の直し（RTV）：名前が違う同じ停留所・数寄屋橋の位置・出典の license（CC BY 4.0）・公明党の主な出典
+    ("get_ward_facilities", {"field": "交通", "kind": "路線バス停留所", "query": "山九本社前"}),
+    ("get_ward_facilities", {"field": "交通", "kind": "路線バス停留所", "query": "数寄屋橋"}),
+    ("get_candidates", {"party": "公明党"}),
+    ("get_member_petitions", {"person_id": "X1"}),
+    ("get_member_petitions", {"person_id": "P9999"}),
+    ("get_member_petitions", {"term": "来期"}),
+    ("get_candidates", {"election": "都議選"}),
+    ("get_candidates", {"person_id": "P9999"}),
+    # 12/16 RBK（§43 RB への検証の直し）：議会の外の活動（サイトの「その他の活動」と同じ数）・前任期の役職と委員会の幅の根拠
+    ("get_member_activities", {"person_id": "P0016", "limit": 3}),
+    ("get_member_activities", {"person_id": "P0020", "verdict": "すべて", "limit": 5}),
+    ("get_member_activities", {"person_id": "P0027", "verdict": "保留", "year": 2022, "limit": 5}),
+    ("get_member_activities", {"person_id": "P0001", "verdict": "参考（本業）", "limit": 3}),
+    ("get_member", {"person_id": "P0016"}),
+    ("get_member_activities", {"person_id": "P9999"}),
+    ("get_member_activities", {"person_id": "P0016", "verdict": "全部"}),
+    # 12/16 §45 の残り（R46）：二瓶文徳の 2 行を P0035 にまとめた（P0045 は id_redirect。呼ぶと行き先を添えて断る）・取得の範囲に method を出さない
+    ("get_member", {"person_id": "P0035"}),
+    ("get_member_petitions", {"person_id": "P0045"}),
+    ("get_member_activities", {"person_id": "P0012", "limit": 1}),
+    # 12/16 R46K（§46 への検証の直し）：まとめた ID は公約・発言の検索でも断る・二瓶（会議録の表記）で P0035 が引ける
+    ("get_pledges", {"person_id": "P0045"}),
+    ("search_speeches", {"query": "防災", "person_id": "P0045"}),
+    ("search_members", {"query": "二瓶"}),
+    # 12/16 R49（運営者の判断）：議長の在任中に議長として行った公務を数える（P0027 の 4 件を参考（公務）から数えるに。50 → 54）
+    ("get_member_activities", {"person_id": "P0027", "verdict": "参考（公務）"}),
+    ("get_member_activities", {"person_id": "P0027", "verdict": "数える", "year": 2026, "limit": 50}),
+    ("get_member", {"person_id": "P0027"}),
 ]
+
+# 断るべき呼び出しのうち、断りの文に行き先の ID を添えるもの（12/16 R46K）。断らない・行き先が無いと NG
+MUST_REDIRECT = {("get_member_petitions", "P0045"): "P0035", ("get_pledges", "P0045"): "P0035", ("search_speeches", "P0045"): "P0035"}
+
+# 数の確かめ（12/16 RBK）。合わなければ最後に NG を出して終わりのコードを 1 に
+EXPECT = {
+    ("get_member_activities", "P0016"): lambda b: b["summary"]["total_counted"] == 208,
+    ("get_member_activities", "P0020"): lambda b: (b["summary"]["total_counted"] == 4 and b["summary"]["total_judged"] == 10
+                                                   and b["paging"]["total"] == 10),
+    # P0027 は 3 回呼ぶ（保留 2022・参考（公務）・数える 2026）。どれも数えた計は 54（12/16 R49 で 50 から）、一覧は絞った判定だけ。
+    # 参考（公務）は 0 件、数える 2026 には議長の公務 4 件（理由に「議長として」）。数え方は第3版（RV0005。12/16 R49K で版を改めた）
+    ("get_member_activities", "P0027"): lambda b: (
+        b["summary"]["total_counted"] == 54 and all(i["verdict"] == b["filter"]["verdict"] for i in b["items"])
+        and b["summary"]["rubric"]["id"] == "RV0005" and b["summary"]["rubric"]["label"] == "暫定版 第3版・2026年12月"
+        and (b["filter"]["verdict"] != "参考（公務）" or b["paging"]["total"] == 0)
+        and (b["filter"]["verdict"] != "数える" or {i["activity_id"] for i in b["items"] if "議長として" in (i["reason"] or "")}
+             == {"AC006391", "AC006394", "AC006406", "AC006422"})),
+    ("get_member", "P0027"): lambda b: b["member"]["counts"]["activities_counted"] == 54,
+    ("get_member_activities", "P0001"): lambda b: b["paging"]["total"] == 132 and all(i["place"] is None for i in b["items"]),
+    ("get_member_petitions", "P0035"): lambda b: b["counts"]["前の任期"] == 1,
+    ("get_member", "P0035"): lambda b: len(b["member"]["candidacies"]) == 2,
+    ("search_members", "二瓶"): lambda b: [i["person_id"] for i in b["items"]] == ["P0035"],
+    ("get_member_activities", "P0012"): lambda b: bool(b["collections"]) and all("method" not in c for c in b["collections"]),
+    ("get_member", "P0016"): lambda b: (b["member"]["counts"]["activities_counted"] == 208
+                                        and any(r.get("date_source_ids") for a in b["member"]["affiliations"] for r in a["roles"])
+                                        and any(m.get("date_source_ids") for m in b["member"]["committees"])),
+}
 
 
 def short(x, n=1500):
@@ -53,6 +173,7 @@ def short(x, n=1500):
 
 async def main(url: str, md: str | None):
     out = []
+    bad = []
     async with Client(url) as client:
         info = client.server_info
         tools = (await client.list_tools()).tools
@@ -74,18 +195,37 @@ async def main(url: str, md: str | None):
                 pg = body.get("paging") if isinstance(body, dict) else None
                 head = (f"OK {ms:.0f} ms、{size:,} バイト、出典 {len(body.get('sources', []))} 件、"
                         f"注記 {'あり' if body.get('notice') else 'なし'}" + (f"、paging {pg}" if pg else ""))
+            key = (name, args.get("person_id") or args.get("query"))
+            if key in MUST_REDIRECT:
+                msg = " ".join(c.text for c in r.content if hasattr(c, "text"))
+                okr = r.is_error and MUST_REDIRECT[key] in msg
+                head += "、行き先の確かめ OK" if okr else "、行き先の確かめ NG（断っていない・行き先が無い）"
+                if not okr:
+                    bad.append((name, key[1], args))
+            chk = EXPECT.get(key) if not r.is_error and len(args) <= 4 else None
+            if chk and key not in [b[:2] for b in bad]:
+                try:
+                    ok = bool(chk(body))
+                except (KeyError, TypeError, IndexError):
+                    ok = False
+                head += "、数の確かめ OK" if ok else "、数の確かめ NG"
+                if not ok:
+                    bad.append((name, key[1], args))
             print(f"\n## {name} {json.dumps(args, ensure_ascii=False)[:120]}\n{head}")
             out.append(f"\n### `{name}` `{json.dumps(args, ensure_ascii=False)[:120]}`\n\n{head}\n")
             if not r.is_error:
                 ex = dict(body)
                 ex.pop("notice", None)
-                for k in ("items", "sources", "decisions"):
+                for k in ("items", "sources", "decisions", "statistics", "kinds", "events"):
                     if isinstance(ex.get(k), list) and len(ex[k]) > 2:
                         ex[k] = ex[k][:2] + [f"…ほか {len(ex[k]) - 2} 件"]
                 out.append("```json\n" + short(ex) + "\n```")
     if md:
         with open(md, "a", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(out) + "\n")
+    print(f"\n数の確かめ: {'NG ' + str(bad) if bad else 'OK'}")
+    if bad:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

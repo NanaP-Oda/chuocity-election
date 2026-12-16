@@ -9,7 +9,10 @@ pub,activity_participant,self_framing,配る（データのライセンスの対
 pub,activity_report,quote,配る（データのライセンスの対象外）,,本人の著作物からの引用（本人のサイト・ブログから。X の投稿の本文は引用しない）。データのライセンスの対象外,著作権法32条1項（引用）,activity_report.source_id → source.url（その投稿）
 pub,bill,summary,配る（データのライセンスの対象外）,,中央区議会「本会議の結果」の記載のまま。念のためデータのライセンスの対象外とする,事実の記録（出典リンクつき）,bill.source_id → source.url
 pub,decision,vote_text,配る（データのライセンスの対象外）,,中央区議会「本会議の結果」の記載のまま。念のためデータのライセンスの対象外とする,事実の記録（出典リンクつき）,decision.source_id → source.url
+pub,media_collection,method,配らない（取り方）,,出典・投稿の一覧をどう取ったかの記録。配布データと公開用 SQLite には含めない（列ごと除く）,データの取り方は公開の物に書かない,source.url（出典そのもの）
+pub,petition_introducer,quote,配らない（出典から取れる）,,会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄）,著作権法40条1項（議会での公開の発言）,petition_introducer.speech_id → speech.minutes_url（会議録のその箇所）・source_id → source.url
 pub,pledge_followup,what,配る（データのライセンスの対象外）,,本人・区の文の短い引用を含む。引用の部分はデータのライセンスの対象外,著作権法32条1項（引用）,pledge_followup.source_id → source.url
+pub,source,via,配らない（取り方）,,出典・投稿の一覧をどう取ったかの記録。配布データと公開用 SQLite には含めない（列ごと除く）,データの取り方は公開の物に書かない,source.url（出典そのもの）
 pub,speech,range_end,配らない（出典から取れる）,,会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄）,著作権法40条1項（議会での公開の発言）,speech.minutes_url（会議録のその箇所）と speech_remark.remark_no（発言番号）
 pub,speech,range_start,配らない（出典から取れる）,,会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄）,著作権法40条1項（議会での公開の発言）,speech.minutes_url（会議録のその箇所）と speech_remark.remark_no（発言番号）
 pub,speech_remark,text,配らない（出典から取れる）,,会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄）,著作権法40条1項（議会での公開の発言）,speech.minutes_url（会議録のその箇所）と speech_remark.remark_no（発言番号）

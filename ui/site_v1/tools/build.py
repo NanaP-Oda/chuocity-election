@@ -12,7 +12,12 @@
        members.json            議員の一覧（トップ）
        bills.json              議案ごとの賛否（会派の賛否・現職議員ごとの賛否）
        search.json             ブラウザの中の検索に使う索引（議員名・会派・議案名）
-       kihon.json              中央区の基本情報（pub.stat_value の値と出典。割合・順位は部品が計算する）
+       kihon.json              中央区の基本情報 › 人口・暮らし（pub.stat_value の分野「人口」「暮らし」の値と出典。割合・順位は部品が計算する）
+       petitions.json          請願の一覧と、会議録で紹介議員として言及された議員（取消しは出さない。12/15）
+       candidates.json         立候補予定者（政党の公式の発表だけ）と政党ごとの発表の状況（12/15）
+       kihon/<分野>.json       中央区の基本情報のほかの分野（分野ごとの書き出しの道具 tools/kihon_<分野>.py。1分野1ページ）
+                                 chuyakan 昼夜間人口・事業所／chika 地価／kotsu 交通／shisetsu 施設／bosai 安全・防災／
+                                 zaisei 財政／senkyo 投票率。値は pub.v_stat_value、施設・場所は pub.v_facility、年表は pub.stat_event
        site.json               サイト全体（基準日・次の選挙・設定）
   2. 写真：site.v_person_photo に出る人だけ。手元に保存した同じ画像（収集の写真の候補の一覧で URL が一致するもの）を
      dist/photo/ に置く（外の画像は読まない）。手元に無い人は写真を出さず、本人のページへのリンクだけ
@@ -20,6 +25,8 @@
 
 読むもの : DB の pub と site のビュー（v_pledge_text・v_person_photo）。priv は読まない（person_json.DB が止める）
            写真の手元の場所：data/staging/{C,F}/site/person_photo_candidates.csv（読むだけ）
+           区の境界（地価・交通・施設・安全・防災の位置図の下地）：research/_raw/KH3/kotsu_rail/mlit/N03-20260101_13_GML.zip
+           （国土数値情報 行政区域データ。手元の保存物を読むだけ）
 書くもの : ui/site_v1/dist/（毎回消して作り直す。git に入れない）
 """
 import argparse
@@ -39,6 +46,18 @@ ROOT = SITE.parents[1]                  # プロジェクトのフォルダ
 DIST = SITE / "dist"
 sys.path.insert(0, str(HERE))
 import person_json as pj  # noqa: E402
+import kihon_bosai  # noqa: E402
+import kihon_chika  # noqa: E402
+import kihon_chuyakan  # noqa: E402
+import kihon_kotsu  # noqa: E402
+import kihon_senkyo  # noqa: E402
+import kihon_shisetsu  # noqa: E402
+import kihon_zaisei  # noqa: E402
+
+# 中央区の基本情報の分野ごとの書き出し（dist/data/kihon/<鍵>.json）。並びは pub.stat_field の sort_order。
+# 人口・暮らしは kihon.json（build_kihon）。ほかの分野のページは kihon.json を読まない
+KIHON_PARTS = [("chuyakan", kihon_chuyakan), ("chika", kihon_chika), ("kotsu", kihon_kotsu), ("shisetsu", kihon_shisetsu),
+               ("bosai", kihon_bosai), ("zaisei", kihon_zaisei), ("senkyo", kihon_senkyo)]
 
 PHOTO_LISTS = [  # (候補の一覧, 手元のファイルの基準のフォルダ, 人の ID が列に無い時の ID)
     (ROOT / "data/staging/C/site/person_photo_candidates.csv", ROOT / "research/_raw/C_takahashi", "P0001"),
@@ -185,8 +204,8 @@ COVER_COLS = [("web", "公式サイト"), ("blog", "ブログ"), ("x", "X"), ("o
 
 
 def build_methods(db, members):
-    """議会の外の活動の数え方（RV0002 の本文）と、議員ごと・媒体ごとの出典を確認できた範囲（pub.media_collection）"""
-    rv = db.q("select rv.id, rv.version, rv.body from pub.rubric_version rv where rv.id='RV0002'")
+    """議会の外の活動の数え方（今の版 RV0005〈暫定版 第3版。12/16 R49〉の本文。前は RV0004・RV0002）と、議員ごと・媒体ごとの出典を確認できた範囲（pub.media_collection）"""
+    rv = db.q("select rv.id, rv.version, rv.body from pub.rubric_version rv where rv.id='RV0005'")
     rubric = None
     if rv:
         lines = [l for l in rv[0]["body"].splitlines() if l.strip()]
@@ -220,9 +239,10 @@ def build_methods(db, members):
 
 # ------------------------------------------------------------------ 中央区の基本情報
 def build_kihon(db):
-    """pub.stat_value（公的な統計の値。出典の表に載っている値だけ）と、その出典。
-    形を変えずに渡し、表とグラフの組み立て・割合や順位の計算は部品（KihonPage.js）がする（計算した値と示すため）"""
-    rows = db.q("select * from pub.stat_value order by id")
+    """pub.stat_value（公的な統計の値。出典の表に載っている値だけ）のうち分野「人口」「暮らし」と、その出典。
+    形を変えずに渡し、表とグラフの組み立て・割合や順位の計算は部品（KihonPage.js・KurashiPage.js）がする（計算した値と示すため）。
+    ほかの分野は分野ごとの JSON（KIHON_PARTS）に分ける（12/15 KH3 で値が約 4.4 万に増えたため）"""
+    rows = db.q("select * from pub.stat_value where field in ('人口', '暮らし') order by id")
     values = [{"stat": r["stat_name"], "m": r["measure"], "area": r["area"], "code": r["area_code"], "scope": r["population_scope"],
                "age": r["age_group"], "cat": r["category"], "field": r["field"], "as_of": iso(r["as_of"]),
                "year": (r["as_of"] or r["period_start"]).year, "time": r["time_text"],
@@ -235,6 +255,133 @@ def build_kihon(db):
                          "short": s["publisher_short"] or s["publisher"], "kind": s["primary_kind"],
                          "retrieved_on": iso(s["retrieved_on"]), "archive_url": s["archive_url"]} for s in srcs}
     return {"values": values, "sources": sources}
+
+
+# ------------------------------------------------------------------ 出典のライセンスの表示（12/15 検証の直し RTV）
+LICENSE_RE = re.compile(r"CC BY(?!-(?:SA|ND|NC))(?:[ -]?(\d\.\d))?")
+
+
+def source_license(s) -> str | None:
+    """再利用が「自由」で、説明・注に CC BY と書いてある出典のライセンスの表示（例 CC BY 4.0）。それ以外は None"""
+    if s["reuse"] != "自由":
+        return None
+    m = LICENSE_RE.search(f"{s['description'] or ''} {s['note'] or ''}")
+    return (f"CC BY {m.group(1)}" if m.group(1) else "CC BY") if m else None
+
+
+def add_licenses(db, d):
+    """基本情報の JSON の sources に license を足す（出典のバルーンに出す。CC BY の表示）"""
+    ids = sorted(d["sources"])
+    for s in db.q("select * from pub.source where id = any(%s)", (ids,)):
+        lic = source_license(s)
+        if lic:
+            d["sources"][s["id"]]["license"] = lic
+    return d
+
+
+# ------------------------------------------------------------------ 出典の共通の形
+def source_dict(db, used):
+    srcs = db.q("select * from pub.source where id = any(%s) order by id", (sorted(used),))
+    return {s["id"]: {"url": s["url"], "title": s["title"], "publisher": s["publisher"],
+                      "short": s["publisher_short"] or s["publisher"], "kind": s["primary_kind"],
+                      "retrieved_on": iso(s["retrieved_on"]), "archive_url": s["archive_url"],
+                      "published": iso(s["published_earliest"]), "published_text": s["published_text"], "note": s["note"],
+                      "x_post": pj.is_x_source(s)} for s in srcs}
+
+
+# ------------------------------------------------------------------ 請願（12/15）
+def build_petitions(db, members):
+    """請願の一覧（区議会の「請願の件名と審査結果」の全件）と、会議録で紹介議員として言及された議員（status 紹介議員だけ。
+    紹介議員を取り消した記録は出さない）。議員の並びはよみの五十音。数え方は person_json.petitions_of・MCP と同じ"""
+    cur = {m["id"] for m in members}
+    used = set()
+
+    def S(*ids):
+        out = [i for i in dict.fromkeys(ids) if i]
+        used.update(out)
+        return out
+
+    term_of = {code: (k, label) for k, label, codes, _, _ in pj.PETITION_TERMS for code in codes}
+    dec = {r["bill_id"]: r["id"] for r in db.q("select bill_id, min(id) id from pub.decision group by bill_id")}
+    intro = defaultdict(list)
+    for r in db.q("""select i.*, pe.display_name, pe.display_kana from pub.petition_introducer i join pub.person pe on pe.id = i.person_id
+                     where i.status = '紹介議員' order by i.petition_id, pe.display_kana, i.person_id"""):
+        intro[r["petition_id"]].append({
+            "person_id": r["person_id"], "name": r["display_name"], "kana": r["display_kana"], "current": r["person_id"] in cur,
+            "evidence": {"kind": r["evidence_kind"], "meeting": r["meeting_name"], "held_on": iso(r["held_on"]),
+                         "name_in_minutes": r["name_in_minutes"], "quote": r["quote"], "note": r["note"],
+                         "source_ids": S(r["source_id"])},
+        })
+    pets = []
+    for p in db.q("select * from pub.petition order by received_on desc, petition_no desc"):
+        k, label = term_of[p["term_code"]]
+        pets.append({
+            "no": p["petition_no"], "key": p["petition_key"], "term": k, "term_label": label, "term_span": p["term_label"],
+            "number": p["number"], "title": p["title"], "committee": p["committee"], "received_on": iso(p["received_on"]),
+            "referred_on": iso(p["referred_on"]),
+            "committee_result": p["committee_result"], "committee_decided_on": iso(p["committee_decided_on"]),
+            "plenary_result": p["plenary_result"], "plenary_decided_on": iso(p["plenary_decided_on"]),
+            "decision_id": dec.get(p["bill_id"]) if p["bill_id"] else None,
+            "status": p["introducer_status"], "unconfirmed_reason": p["unconfirmed_reason"],
+            "unconfirmed_source_ids": S(p["unconfirmed_source_id"]), "note": p["note"],
+            "source_ids": S(p["source_id"]), "introducers": intro[p["id"]],
+        })
+    keys = {p["key"] for p in pets}
+    ok = {p["key"] for p in pets if p["status"] == "確認できた"}
+    return {"petitions": pets, "count": len(keys), "confirmed": len(ok), "unconfirmed": len(keys - ok),
+            "terms": [{"key": k, "label": label} for k, label, _, _, _ in pj.PETITION_TERMS],
+            "sources": source_dict(db, used)}
+
+
+# ------------------------------------------------------------------ 立候補予定者（政党の発表。12/15）
+def build_candidates(db, members):
+    """次の選挙（2027年）の立候補予定者：政党が公式に発表した公認・推薦・支持だけ（pub.announced_*）。
+    並びはよみの五十音（政党でまとめない）。政党ごとの発表の状況は正式名のよみの五十音（「その他」は最後）。
+    写真・生年月日・経歴・報道は出さない。どの発表にも出てこない現職の一覧は作らない（運営者 12/15）"""
+    cur = {m["id"] for m in members}
+    used = set()
+
+    def S(*ids):
+        out = [i for i in dict.fromkeys(ids) if i]
+        used.update(out)
+        return out
+
+    extra = defaultdict(list)
+    for f in db.q("""select * from pub.fact_source where target_table in ('announced_endorsement', 'party_announcement')
+                     order by role, source_id"""):
+        extra[(f["target_table"], f["target_id"])].append(f["source_id"])
+    ends = defaultdict(list)
+    for e in db.q("""select e.*, o.name org_name from pub.announced_endorsement e join pub.org o on o.id = e.org_id
+                     order by e.candidate_id, o.name, e.kind"""):
+        ends[e["candidate_id"]].append({
+            "party": e["org_name"], "org_id": e["org_id"], "kind": e["kind"], "announced_on": iso(e["announced_on"]),
+            "as_of": iso(e["as_of"]), "retrieved_on": iso(e["retrieved_on"]), "note": e["note"],
+            "source_ids": S(e["source_id"], *extra[("announced_endorsement", e["id"])]),
+        })
+    cands = [{
+        "id": c["id"], "election": c["election_kind"], "name": c["announced_name"], "kana": c["announced_kana"],
+        "person_id": c["person_id"], "member_page": c["person_id"] in cur, "incumbency": c["incumbency"],
+        "term_count": c["term_count"], "age": c["age"], "age_basis": c["age_basis"], "occupation": c["occupation"],
+        "note": c["note"], "endorsements": ends[c["id"]],
+    } for c in db.q("select * from pub.announced_candidate where status = '予定' order by announced_kana, id")]
+    count = defaultdict(lambda: {"区議選": 0, "区長選": 0})
+    for c in cands:
+        for e in c["endorsements"]:
+            count[e["org_id"]][c["election"]] += 1
+    parties = [{
+        "name": p["party_name"], "org_id": p["org_id"], "publisher": p["publisher"],
+        "kugi": {"status": p["kugi_status"], "count": count[p["org_id"]]["区議選"] if p["org_id"] else 0},
+        "kucho": {"status": p["kucho_status"], "count": count[p["org_id"]]["区長選"] if p["org_id"] else 0},
+        "latest": iso(p["latest_announcement_on"]), "searched": p["searched"], "note": p["note"],
+        "source_ids": S(p["source_id"], *extra[("party_announcement", p["id"])]),
+    } for p in db.q("select * from pub.party_announcement order by party_kana")]
+    e = db.q("select * from pub.election where id = 'E2027'")
+    election = None
+    if e:
+        e = e[0]
+        election = {"id": e["id"], "name": e["name"], "notice_date": iso(e["notice_date"]), "vote_date": iso(e["vote_date"]),
+                    "seats": e["seats"], "concurrent": e["concurrent_elections"], "source_ids": S(e["source_id"])}
+    return {"election": election, "candidates": cands, "parties": parties, "sources": source_dict(db, used)}
 
 
 # ------------------------------------------------------------------ main
@@ -310,8 +457,14 @@ def main():
 
     bills = build_bills(db, members)
     dump(DIST / "data" / "bills.json", bills)
-    kihon = build_kihon(db)
+    kihon = add_licenses(db, build_kihon(db))
     dump(DIST / "data" / "kihon.json", kihon)
+    for key, mod in KIHON_PARTS:
+        dump(DIST / "data" / "kihon" / f"{key}.json", add_licenses(db, mod.build(db)))
+    petitions = build_petitions(db, members)
+    dump(DIST / "data" / "petitions.json", petitions)
+    candidates = build_candidates(db, members)
+    dump(DIST / "data" / "candidates.json", candidates)
 
     # 検索の索引（ブラウザの中だけで引く）。会議録の発言の全文は重い（約1,800万字）ので入れない
     factions = defaultdict(list)
@@ -329,7 +482,8 @@ def main():
 
     for line in log:
         print("  注意:", line)
-    print(f"JSON: 議員 {len(members)}人・議案 {len(bills['bills'])}件・統計の値 {len(kihon['values'])}件")
+    print(f"JSON: 議員 {len(members)}人・議案 {len(bills['bills'])}件・統計の値 {len(kihon['values'])}件・"
+          f"請願 {petitions['count']}件・立候補予定者 {len(candidates['candidates'])}人")
 
     if not a.no_render:
         subprocess.run(["node", str(HERE / "render.mjs"), str(DIST)], check=True)

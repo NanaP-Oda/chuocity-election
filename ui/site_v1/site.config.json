@@ -1,10 +1,11 @@
 {
-  "as_of": "2026-12-11",
+  "as_of": "2026-12-16",
   "base_url": "https://chuocity-election.web.app",
   "site_name": "中央区長・区議会議員選挙Wiki",
   "site_name_suffix": "",
   "noindex": false,
   "mockbar": false,
+  "ga4_measurement_id": "G-37R04PD0T4",
   "operator": {
     "name": "NanaP Oda",
     "links": [

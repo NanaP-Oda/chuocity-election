@@ -1,4 +1,4 @@
-import { esc, join, n } from "./util.js";
+import { esc, join, n, wardShort } from "./util.js";
 import { Section } from "./Section.js";
 import { DataTable } from "./DataTable.js";
 import { Breadcrumb } from "./SiteHeader.js";
@@ -25,7 +25,7 @@ function rankWards(rows, rawKey) {
   const list = [...wards, ...(kubu ? [kubu] : [])];
   return { list, rank, rowClass: (i) => (list[i].code === CHUO ? "is-mark" : list[i].code === KUBU ? "is-ref" : "") };
 }
-const wardName = (r) => (r.code === KUBU ? "区部（23区計）" : r.area);
+const wardName = (r) => wardShort(r.code === KUBU ? "区部" : r.area);
 
 export function KurashiPage({ kihon }) {
   const V = kihon.values.filter((v) => v.field === "暮らし");
@@ -86,7 +86,7 @@ export function KurashiPage({ kihon }) {
   const memTable = DataTable({
     mode: "plain", cls: "t-num",
     columns: [{ label: "世帯" }, CalcHead("中央区", `下段の割合＝その世帯の数 ÷ 一般世帯の総数 × 100（区部も同じ。2020年10月1日現在。`
-      + `世帯の数は${tbl(HH, "母子世帯", "中央区", census(2020))}・第4表、総数は${tbl(HH, "総数", "中央区", census(2020))}）`), { label: "区部（23区計）" }],
+      + `世帯の数は${tbl(HH, "母子世帯", "中央区", census(2020))}・第4表、総数は${tbl(HH, "総数", "中央区", census(2020))}）`), { label: "区部" }],
     rows: [
       ...members.map(([cat, label]) => [label, cell(get(HH, cat, "中央区", census(2020)), tot(2020)), cell(get(HH, cat, "区部", census(2020)), tot(2020, "区部"))]),
       ["一般世帯の総数", n(tot(2020)), n(tot(2020, "区部"))],
@@ -198,7 +198,7 @@ export function KurashiPage({ kihon }) {
     CalcHead("移動状況の不詳", `移動状況の不詳＝人口 − 上の7行の合計（5年前の常住地が分かる人と区市町村が不詳の人。いずれも${mvName}、2020年10月1日現在）`).labelHtml];
   const mvTable = DataTable({
     mode: "plain", cls: "t-num",
-    columns: [{ label: "5年前の常住地" }, CalcHead("中央区", `下段の割合＝その行の人数 ÷ 人口 × 100（区部も同じ。いずれも${mvName}、2020年10月1日現在。${RND}）`), { label: "区部（23区計）" }],
+    columns: [{ label: "5年前の常住地" }, CalcHead("中央区", `下段の割合＝その行の人数 ÷ 人口 × 100（区部も同じ。いずれも${mvName}、2020年10月1日現在。${RND}）`), { label: "区部" }],
     rows: [
       ...mvLabels.map((label, i) => [label, cell(mvC.parts[i][1], mvC.total), cell(mvK.parts[i][1], mvK.total)]),
       ["人口", n(mvC.total), n(mvK.total)],
@@ -265,7 +265,7 @@ export function KurashiPage({ kihon }) {
   const gkG = (m, area) => gk.find((v) => v.m === m && v.area === area)?.v;
   const gkTable = DataTable({
     mode: "plain", cls: "t-num",
-    columns: [{ label: "" }, { label: "中央区" }, { label: "区部（23区計）" }],
+    columns: [{ label: "" }, { label: "中央区" }, { label: "区部" }],
     rows: [["児童館", "児童館数"], ["学童クラブ", "学童クラブ数"], ["学童クラブの定員", "学童クラブの定員"], ["学童クラブの登録児童数", "学童クラブの登録児童数"]]
       .map(([label, m]) => [label, `${n(gkG(m, "中央区"))}${m.endsWith("数") && !m.endsWith("児童数") ? "か所" : "人"}`,
         `${n(gkG(m, "区部"))}${m.endsWith("数") && !m.endsWith("児童数") ? "か所" : "人"}`]),

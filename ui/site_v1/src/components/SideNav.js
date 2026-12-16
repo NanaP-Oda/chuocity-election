@@ -6,8 +6,10 @@ import { KIHON_FIELDS } from "./KihonPage.js";
  * 開閉は <details>（JS が無くても動く）。今いるページは太字・色（aria-current="page"）、その親は開いておく。
  *   トップ
  *   選挙の日程
+ *   立候補予定者（政党の発表。senkyo2027.html。12/15）
  *   中央区議会情報 ─ 議員情報 ─ 議員の一覧 ／ 会派 ─ 議員（議席の順）
- *                 └ 議案の賛否 ─ すべて（絞り込み）／ 年ごと
+ *                 ├ 議案の賛否 ─ すべて（絞り込み）／ 年ごと
+ *                 └ 請願（seigan/index.html。12/15）
  *   中央区の基本情報 ─ 分野（人口 …。KIHON_FIELDS。分野ごとに1ページ kihon/<分野>.html）
  *   AI からの接続（MCP のページ）
  *   このサイトについて
@@ -42,10 +44,11 @@ export function SideNav({ members, years, path, billYear = null }) {
   });
 
   const membersOpen = inMembers || path === "index.html";
-  const gikai = group(membersOpen || inBills, "中央区議会情報",
+  const gikai = group(membersOpen || inBills || path.startsWith("seigan/"), "中央区議会情報",
     group(membersOpen, "議員情報",
       `<li><a href="${href("index.html#members")}">議員の一覧（議席番号順）</a></li>\n      ${memberTree}`, members.length) +
-    group(inBills, "議案の賛否", `${leaf("gian/index.html", "すべて（絞り込み）")}\n      ${yearTree}`));
+    group(inBills, "議案の賛否", `${leaf("gian/index.html", "すべて（絞り込み）")}\n      ${yearTree}`) +
+    leaf("seigan/index.html", "請願"));
 
   const kihon = group(KIHON_FIELDS.some((f) => f.path === path), "中央区の基本情報",
     join(KIHON_FIELDS, (f) => leaf(f.path, esc(f.label))));
@@ -55,6 +58,7 @@ export function SideNav({ members, years, path, billYear = null }) {
   <ul class="tree">
     ${leaf("index.html", "トップ")}
     <li><a href="${href("index.html#election")}">選挙の日程</a></li>
+    ${leaf("senkyo2027.html", "立候補予定者")}
     ${gikai}
     ${kihon}
     ${leaf("mcp.html", "AI からの接続")}

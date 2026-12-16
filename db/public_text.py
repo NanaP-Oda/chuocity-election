@@ -30,8 +30,10 @@ MARKERS: list[tuple[str, str]] = [
     ("収集の記号", r"収集\s?[A-Z][0-9]?(?![A-Za-z])"),
     ("収集の記号（A の・B が・C #12 など）", _B + rf"[A-HM][0-9]? ?(?:の|が|で|は|と|：)(?=[\s{KANA_KANJI}0-9])|[A-HMG][0-9]? #[0-9]+[a-z]?\b"),
     ("手元のファイルの場所", r"[A-Za-z]:\\|[A-Za-z]:/Users|staging|research/|(?<![\w./-])data/|(?<![\w./-])design/|(?<![\w./-])db/"),
+    # 収集の材料の置き場所 parts/…（parts/chuyakan/chocho_area.csv など。12/15 KH3 の検証で漏れが見つかった）と収集の道具の名前 kh3lib も見る。
+    # サイトのデータの参照（remarks/P0001/SP000169.json など）は公開の物なので、階層の深いパス全体は目印にしない
     ("手元のファイル名", r"(?<![\w./%-])[\w\-]+\.(?:md|py|tsv|csv|json|sh)\b|(?<![\w./:-])[\w\-]+/[\w\-]+\.(?:md|py|tsv|csv|json|sh)\b"
-                       r"|RULES\.md|fixes\.md|X_DAILY"),
+                       r"|RULES\.md|fixes\.md|X_DAILY|(?<![\w./:-])parts/|kh3lib"),
     ("設計書の節", r"(?<![0-9])0[0-9] ?§|§ ?[0-9]"),
     ("内部の決定の書き方", r"[0-9]{1,2}/[0-9]{1,2}(?: [0-9]{1,2}:[0-9]{2})? ?の決め|の決め(?![手方たてらるれごつ事])"),
     ("仮 ID", r"\b[A-Z]{1,3}-[A-Z][0-9]?-[0-9]{3,6}\b"),
@@ -64,6 +66,7 @@ SKIP_COLUMNS: dict[str, tuple[str, ...]] = {
     "speech_remark": ("text",),
     "speech_remark_fts": ("text",),
     "speech": ("range_start", "range_end"),
+    "petition_introducer": ("quote",),  # 会議録の発言の引用（12/15 請願の紹介議員）
 }
 
 

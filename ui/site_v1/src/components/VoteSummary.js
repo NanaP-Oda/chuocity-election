@@ -37,14 +37,19 @@ export function VoteSummary(data) {
     rows, rowClass: (i) => cls[i],
   });
 
+  // 反対した会派は、その議決に反対した会派すべて（議決の記録の記載順・正式名）。1会派1行（会派名は折り返さない）。
+  // 反対が2会派以上の時は、反対の理由の頭にどの会派の理由かを添える（理由の文に会派名がもう書いてある時は添えない）
+  const against = (o) => o.opposed_by ?? (o.faction ? [o.faction] : []); // 前の形の JSON（faction 1つ）でも描ける
+  const whose = (o, r) => (against(o).length > 1 && r.faction && !(r.text ?? "").includes(r.faction) ? `${esc(r.faction)}：` : "");
   const opposed = v.opposed.length ? DataTable({
     columns: [{ label: "議決の日", cls: "nw" }, { label: "議案" }, { label: "結果", cls: "nw" }, { label: "反対した会派", cls: "nw" }, { label: "反対の理由" }],
     rows: v.opposed.map((o) => [
       esc(ymd(o.date)),
       `${bill(o)}<div class="cell-note">${esc(o.session ?? "")}${o.summary ? `・${esc(o.summary)}` : ""}</div><div class="cell-note">議決の記録：${esc(o.vote_text)}${S(o.source_ids.slice(0, 2), {})}</div>`,
-      esc(o.result), esc(o.faction ?? ""),
+      esc(o.result),
+      join(against(o), (f) => `<div>${esc(f)}</div>`),
       o.reasons.length
-        ? join(o.reasons, (r) => `<div>${r.x_post ? `<span class="muted">本人の X の投稿</span>` : esc(r.text)}${S(r.source_ids)}</div>`)
+        ? join(o.reasons, (r) => `<div>${whose(o, r)}${r.x_post ? `<span class="muted">本人の X の投稿</span>` : esc(r.text)}${S(r.source_ids)}</div>`)
         : `<span class="muted">理由の記録は現在のところありません</span>`,
     ]),
   }) : `<p class="small">該当する議案はありません。</p>`;

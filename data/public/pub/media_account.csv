@@ -1,101 +1,101 @@
 ﻿id,person_id,platform,url,handle,display_name,is_personal,opened_on,state,verified_how,source_id,note
-MA0001,P0001,web,https://www.genki-takahashi.com/,,,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載,S000026,任期中（2023-05〜）の投稿90件。年別: 2023年110・2024年34・2025年7・2026年1（WordPress REST APIで全件取得）
-MA0002,P0001,x,https://x.com/genki_takahashi,genki_takahashi,,true,2018-11-28,使用中,選挙公報（S000029）にTwitterのQRコード。HPに埋め込み（S000030）,S000029,直近の投稿頻度は取れず（fxtwitter の投稿一覧APIが404）。開設 2018-11-28。認証バッジあり
+MA0001,P0001,web,https://www.genki-takahashi.com/,,,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載,S000026,任期中（2023-05〜）の投稿90件。年別: 2023年110・2024年34・2025年7・2026年1（全件）
+MA0002,P0001,x,https://x.com/genki_takahashi,genki_takahashi,,true,2018-11-28,使用中,選挙公報（S000029）にTwitterのQRコード。HPに埋め込み（S000030）,S000029,直近の投稿の頻度は確かめていない。開設 2018-11-28。認証バッジあり
 MA0003,P0001,youtube,https://www.youtube.com/channel/UCye7-M0t6eIY2wLPsdHmDWg,,政治を変える！高橋元気ちゃんねる,true,,不明,Xの自己紹介にリンク（S000042）,S000042,動画一覧の最新の公開時期表示は「2 年前」
 MA0004,P0001,instagram,https://www.instagram.com/takahashigenki_newparty/,takahashigenki_newparty,,true,,不明,選挙ドットコム政治家ページ（S000048）のリンク,S000048,表示名「高橋元気（中央区議会議員/出張寿司パーティーSUSHI WIZ）」
-MA0005,P0001,facebook,https://www.facebook.com/genkinewparty/,genkinewparty,,true,,不明,公式HPに埋め込み（S000030）,S000030,ログインなしでは数値を取れず
-MA0006,P0001,facebook,https://www.facebook.com/genkijapan10,genkijapan10,,true,,不明,選挙ドットコム（S000048）のリンク,S000048,ログインなしでは数値を取れず。上と別アカウント（個人ページか）
+MA0005,P0001,facebook,https://www.facebook.com/genkinewparty/,genkinewparty,,true,,不明,公式HPに埋め込み（S000030）,S000030,数値は公開の表示で確かめられない
+MA0006,P0001,facebook,https://www.facebook.com/genkijapan10,genkijapan10,,true,,不明,選挙ドットコム（S000048）のリンク,S000048,数値は公開の表示で確かめられない。上と別アカウント（個人ページか）
 MA0007,P0001,line,https://line.me/ti/p/@odk7902t,@odk7902t,,true,,不明,選挙ドットコム（S000048）。公報にもLINEのQR（S000029）,S000048,友だち数は非公開。選挙ドットコムには短縮URL https://lin.ee/SJCTEHr もある（同じアカウントかは未確認、OI0043）
-MA0008,P0001,blog,https://go2senkyo.com/seijika/168756/posts,,選挙ドットコム内ブログ,true,,使用中,選挙ドットコム（S000048）,S000049,APIで取れた148件は2024-11-12〜2026-11-11。月別件数は手元の調べにある（地域情報のAI要約投稿を含む）。2025-08〜2026-01は0件。検索結果には古い投稿ID（例 posts/445513）もあり、全件ではない可能性
+MA0008,P0001,blog,https://go2senkyo.com/seijika/168756/posts,,選挙ドットコム内ブログ,true,,使用中,選挙ドットコム（S000048）,S000049,一覧で確かめた148件は2024-11-12〜2026-11-11。月別件数は手元の調べにある（地域情報のAI要約投稿を含む）。2025-08〜2026-01は0件。検索結果には古い投稿ID（例 posts/445513）もあり、全件ではない可能性
 MA0009,P0001,web,https://sushiwiz.jp/,,SUSHI WIZ（出張寿司）,false,,不明,Xの自己紹介にリンク（S000042）、代表プロフィールに本人（S000047）,S000047,本人が代表の事業サイト。政治活動のアカウントではない
 MA0010,P0001,instagram,https://www.instagram.com/sushiwiz.jp/,sushiwiz.jp,,false,,不明,SUSHI WIZ サイト（S000046）のリンク,S000045,事業アカウント
 MA0011,P0001,youtube,https://www.youtube.com/channel/UC4Cn-wkKkmcrV4xT2zoyfZw,,政治家の教科書チャンネル,false,2021-02-12,不明,本人HPの投稿（2021-02-12）にチャンネルへのリンク,S000911,江東区議の三次ゆりか氏と2人で開設したチャンネル（本人記載）。今の状態は見ていない（チャンネルのページは取得していない）。opened_on は開設を告げた投稿の日
 MA0012,P0006,web,http://www.kanoaoki.com/,,青木かの Official WebSite,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001845）にも同じ URL。サイトの題「東京都中央区議会議員 青木かの」（S001868）,S000026,区政報告（2026年夏号 第55号）を載せていて、更新は続いているとみられる（投稿の日付が無いので state は不明）
 MA0013,P0006,blog,https://ameblo.jp/kano-aoki/,kano-aoki,青木かのオフィシャルブログ「月島日記-TSUKISHIMA DIARY-」,true,,使用中,本人HPのメニュー「ブログ」からリンク（S001868）,S001868,"最新の記事 2026-12-08（S001870）。記事数 3,389。本人HP のリンクは http://ameblo.jp/kano-aoki/"
 MA0014,P0006,facebook,http://www.facebook.com/profile.php?id=100002187127223,100002187127223,,true,,不明,本人HPのアイコンからリンク（S001868）,S001868,選挙ドットコム（S001845）のリンクは https://www.facebook.com/kano.aoki.1 。同じアカウントの別の URL とみられるが確かめていない（Facebook は取らない）。ページは取っていない。URL は本人のサイトなどから写した
-MA0015,P0006,x,https://x.com/kanoaoki,kanoaoki,,true,,不明,本人HPのアイコンからリンク（S001868。twitter.com/kanoaoki）。選挙ドットコム（S001845）にも同じ,S001868,X は開いていない（X は別に読む）
+MA0015,P0006,x,https://x.com/kanoaoki,kanoaoki,,true,,使用中,本人HPのアイコンからリンク（S001868。twitter.com/kanoaoki）。選挙ドットコム（S001845）にも同じ,S001868,2023-05-01〜2026-12-12 の投稿を読んだ（S006759）
 MA0016,P0006,instagram,https://www.instagram.com/kanoaoki/,kanoaoki,,true,,不明,本人HPのアイコンからリンク（S001868）,S001868,ページは取っていない。URL は本人のサイトなどから写した
 MA0017,P0006,youtube,http://www.youtube.com/user/kanoaoki,kanoaoki,,true,,不明,本人HPのアイコンからリンク（S001868）。選挙ドットコム（S001845）は https://www.youtube.com/kanoaoki,S001868,本人HP のメニュー「区政報告 青木かのチャンネル」。ページは取っていない。URL は本人のサイトなどから写した
 MA0018,P0008,web,https://jcpchuo-kugidan.jp/oguri/,,おぐり智恵子｜日本共産党中央区議会議員団,true,,不明,選挙の記録（S000026）に記載。選挙ドットコム（S001846）は https://jcpchuo-kugidan.jp/oguri/index.html,S000026,日本共産党中央区議会議員団のサイトの中の本人のページ（本人の一人称の文。S001871）。マロンレポートの一覧は 2026年10月の494号まで
 MA0019,P0008,blog,https://ameblo.jp/maronrepo2013saisyohagu/,maronrepo2013saisyohagu,おぐり智恵子オフィシャルブログ「マロンレポート」,true,,使用中,本人のページの「ブログへ」からリンク（S001871）。区議団サイトのトップ（S001873）にも,S001871,"最新の記事 2026-12-03（S001872）。記事数 2,970"
-MA0020,P0008,x,https://x.com/ogurimaron,ogurimaron,,true,,不明,本人のページの「Twitterへ」からリンク（S001871）。アメブロのプロフィール（S001872）・選挙ドットコム（S001846）にも,S001871,X は開いていない（X は別に読む）
+MA0020,P0008,x,https://x.com/ogurimaron,ogurimaron,,true,,使用中,本人のページの「Twitterへ」からリンク（S001871）。アメブロのプロフィール（S001872）・選挙ドットコム（S001846）にも,S001871,2023-05-01〜2026-12-12 の投稿を読んだ（S007195）
 MA0021,P0008,facebook,https://www.facebook.com/chieko.oguri,chieko.oguri,,true,,不明,本人のページの「Facebookへ」からリンク（S001871）。アメブロのプロフィール（S001872）にも,S001871,ページは取っていない。URL は本人のサイトなどから写した
 MA0022,P0008,instagram,https://www.instagram.com/chiekooguri,chiekooguri,,true,,不明,アメブロのプロフィールのリンク（S001872）,S001872,ページは取っていない。URL は本人のサイトなどから写した
 MA0023,P0008,line,https://line.me/ti/p/@691vyfun,@691vyfun,,true,,不明,選挙ドットコム（S001846）のリンク,S001846,本人のサイトには無い。友だち数などは見ていない
 MA0024,P0008,x,https://x.com/jcpchuo,jcpchuo,,false,,不明,区議団サイトのトップ（S001873）の「区議団Xアカウント」,S001873,日本共産党中央区議会議員団（会派）のアカウント。おぐり智恵子（P0008）と奥村あきこ（P0011）の共有。2人それぞれに行がある（奥村あきこの行は MA0135）。X は開いていない
 MA0025,P0004,blog,https://ameblo.jp/yama-rie/,yama-rie,中央区議会議員 山本りえ 無所属,true,,使用中,選挙の記録（S000026）に記載。選挙ドットコム（S001843）にも（ホームページの欄）,S000026,本人の公式サイトの役目をしているブログ。最新の記事 2026-12-05（S001874）。記事数 892
 MA0026,P0004,facebook,https://www.facebook.com/yamarie0324,yamarie0324,,true,,不明,アメブロのプロフィールのリンク（S001874）。選挙ドットコム（S001843）にも同じ,S001874,ページは取っていない。URL は本人のサイトなどから写した
-MA0027,P0004,x,https://x.com/yamarie0324,yamarie0324,,true,,使用中,アメブロのプロフィールのリンク（S001874。twitter.com/yamarie0324）。選挙ドットコム（S001843）にも同じ,S001874,2026-02-20〜2026-12-11 の投稿を読んだ（S005586）。2026-02-20 より前の投稿は検索で表示されなかった
+MA0027,P0004,x,https://x.com/yamarie0324,yamarie0324,,true,,使用中,アメブロのプロフィールのリンク（S001874。twitter.com/yamarie0324）。選挙ドットコム（S001843）にも同じ,S001874,2023-05-01〜2026-12-11 の投稿を読んだ（S005731・S005586）
 MA0028,P0004,instagram,https://www.instagram.com/yamarie0324,yamarie0324,,true,,不明,アメブロのプロフィールのリンク（S001874）,S001874,ページは取っていない。URL は本人のサイトなどから写した
 MA0029,P0028,web,https://haradakenichi.jimdofree.com/,,【中央区議会議員】原田けんいち公式ホームページ,true,,不明,選挙の記録（S000026）に記載。自民党中央区総支部の議員紹介（S001867）にも同じ URL,S000026,区政報告は「令和4年 盛夏」、お知らせは令和5年3月の新春の集いが最新（2026-12-09 に見た時点）。画像は取っていない
 MA0030,P0028,blog,https://ameblo.jp/kenichi-harada/,kenichi-harada,東京都中央区議会議員 原田けんいちオフィシャルブログ,true,,休止,本人HPのメニュー「活動報告（ブログ）」からリンク（S001875）。選挙ドットコム（S001864）にも同じ,S001875,最後の記事は 2023-04-24（S001878）。それ以降の投稿が無い。記事数 111
-MA0031,P0013,x,https://x.com/tadashi_isono,tadashi_isono,,true,,不明,選挙の記録（S000026）に「https://twitter.com/@tadashi_isono」,S000026,選挙ドットコム（S001851）の X は別のハンドル T_ISONO（MA0032）。どちらが今使われているかは見ていない（X は開かない。OI0148）
-MA0032,P0013,x,https://x.com/T_ISONO,T_ISONO,,true,,不明,選挙ドットコム（S001851）のリンク（https://twitter.com/T_ISONO）,S001851,選挙の記録（S000026）のハンドルは tadashi_isono（MA0031）で、食い違う。同じ人の別アカウントか、改名の前後かは不明（OI0148）
+MA0031,P0013,x,https://x.com/tadashi_isono,tadashi_isono,,true,,使用中,選挙の記録（S000026）に「https://twitter.com/@tadashi_isono」,S000026,2023-05-01〜2026-12-13 の投稿を読んだ（S008550）。今使っているアカウント。T_ISONO（MA0032）は 2010 年の投稿 1 件だけの古いアカウント
+MA0032,P0013,x,https://x.com/T_ISONO,T_ISONO,,true,,休止,選挙ドットコム（S001851）のリンク（https://twitter.com/T_ISONO）,S001851,投稿は 2010-04-24 の 1 件だけの古いアカウント（2026-12-13 にプロフィールで確認。S009597）。今使っているのは tadashi_isono（MA0031）
 MA0033,P0013,blog,https://ameblo.jp/isonotadashi/,isonotadashi,いその忠 中央区議会議員,true,,休止,選挙ドットコム（S001851）のホームページの欄にリンク。ブログの題「いその忠 中央区議会議員」（S001879）,S001851,最後の記事は 2011-06-10（S001879）。記事数 67。2019-04-21 以降の記事は無い
 MA0034,P0013,facebook,https://www.facebook.com/isonotadashi,isonotadashi,,true,,不明,自民党中央区総支部の議員紹介（S001867）で「いその 忠」の欄のリンク。選挙ドットコム（S001851）にも同じ,S001867,ページは取っていない。URL は本人のサイトなどから写した
 MA0035,P0016,web,https://www.tanaka-koichi.com/,,田中こういち 中央区議会議員 OFFICIAL SITE,true,,使用中,選挙の記録（S000026）に記載。公明党の所属議員のページ（S001883）の「公式ホームページ」、選挙ドットコム（S001854）にも,S000026,"サイト内ブログ「活動報告」の最新の記事は 2026-12-06 ごろ（トップに「3 日前」）。サイト内ブログの記事は 1,090件（S001888）。題名はアメブロ（MA0036）と同じものがある"
 MA0036,P0016,blog,https://ameblo.jp/koichi-tanaka/,koichi-tanaka,田中こういち オフィシャルブログ,true,,使用中,本人HPのアイコンからリンク（S001880）。公明党の所属議員のページ（S001883）の「ブログ」にも,S001880,"最新の記事 2026-12-09（S001882）。記事数 1,036"
 MA0037,P0016,facebook,https://facebook.com/tanaka.koichi.2003,tanaka.koichi.2003,,true,,不明,本人HPのアイコンからリンク（S001880）。選挙ドットコム（S001854）にも,S001880,ページは取っていない。URL は本人のサイトなどから写した
-MA0038,P0016,x,https://x.com/vFJISD28na5cDlp,vFJISD28na5cDlp,,true,,不明,本人HPのアイコンからリンク（S001880）。公明党の所属議員のページ（S001883）・2023年の候補者ページ（S001885）・選挙ドットコム（S001854）にも,S001880,X は開いていない（X は別に読む）
+MA0038,P0016,x,https://x.com/vFJISD28na5cDlp,vFJISD28na5cDlp,,true,,使用中,本人HPのアイコンからリンク（S001880）。公明党の所属議員のページ（S001883）・2023年の候補者ページ（S001885）・選挙ドットコム（S001854）にも,S001880,2023-05-01〜2026-12-14 の投稿を読んだ（S009342）
 MA0039,P0016,instagram,https://www.instagram.com/koichi_tanaka22,koichi_tanaka22,,true,,不明,選挙ドットコム（S001854）のリンク,S001854,本人のサイトには無い。ページは取っていない。URL は本人のサイトなどから写した
-MA0040,P0016,blog,https://go2senkyo.com/seijika/15237/posts,,選挙ドットコム内ブログ,true,,使用中,選挙ドットコム（S001854）の本人のページの中のブログ,S001887,API の1ページ目（10件）は 2026-11-20〜2026-12-09。題名はアメブロと同じものがある（転載とみられる）
+MA0040,P0016,blog,https://go2senkyo.com/seijika/15237/posts,,選挙ドットコム内ブログ,true,,使用中,選挙ドットコム（S001854）の本人のページの中のブログ,S001887,投稿21件（2026-10-27〜2026-12-12）。多くはアメブロ（MA0036）の同じ記事の転載
 MA0041,P0011,web,https://jcpchuo-kugidan.jp/okumura/,,奥村あきこ｜日本共産党中央区議会議員団,true,,不明,選挙の記録（S000026）に記載。選挙ドットコム（S001849）は古い URL http://www.jcpchuo-kugidan.jp/okumura/okumura.html,S000026,日本共産党中央区議会議員団のサイトの中の本人のページ（本人の一人称の文。S001889）。レポートの一覧は 2026年10月の116号まで
 MA0042,P0011,blog,http://okumuraakikoblog.blogspot.com/,okumuraakikoblog,こんにちは 奥村あきこです,true,,休止,本人のページの「ブログへ」からリンク（S001889）。区議団サイトのトップ（S001873）にも,S001889,"最後の記事は 2020-06-19（S001890）。記事数 1,099（S001891）"
-MA0043,P0011,x,https://x.com/akiko3okumura,akiko3okumura,,true,,不明,本人のページの「Twitterへ」からリンク（S001889）。選挙ドットコム（S001849）にも,S001889,X は開いていない（X は別に読む）
+MA0043,P0011,x,https://x.com/akiko3okumura,akiko3okumura,,true,,使用中,本人のページの「Twitterへ」からリンク（S001889）。選挙ドットコム（S001849）にも,S001889,2023-05-01〜2026-12-12 の投稿を読んだ（S007820）
 MA0044,P0011,facebook,https://www.facebook.com/akiko.okumura.509,akiko.okumura.509,,true,,不明,本人のページの「Facebookへ」からリンク（S001889）。選挙ドットコム（S001849）にも,S001889,ページは取っていない。URL は本人のサイトなどから写した
 MA0045,P0015,web,https://www.komei.or.jp/km/chuo-hotta-yayoi/,,,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。党の所属議員ページ（S002287）の「公式ホームページ」も同じ,S000026,公明党のサイトの中の議員ページ（WordPress。ブログを兼ねる）。2019-04-21 以降の投稿は28件、最新は 2026-11-23（S002290）
 MA0046,P0015,blog,https://go2senkyo.com/seijika/30649/posts,,選挙ドットコム内ブログ,true,,使用中,本人の公式ページ（S002285）が選挙ドットコムの本人のページへリンク。選挙ドットコムの政治家ページ（S001853）のブログ,S002285,183件（2018-08-06〜2026-11-23、S002291）。公式ページと同じ題名の投稿が26件ある
 MA0047,P0015,facebook,https://www.facebook.com/hottayayoichuoku/,hottayayoichuoku,,true,,不明,本人の公式ページ（S002285）に「堀田やよいフェイスブックページ」としてリンク,S002285,m.facebook.com/hottayayoichuoku/ のリンクもある（同じページ）。ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0048,P0015,facebook,https://www.facebook.com/people/%E5%A0%80%E7%94%B0%E5%BC%A5%E7%94%9F/1670747303,1670747303,,true,,不明,党の所属議員ページ（S002287）の Facebook のリンク。選挙ドットコム（S001853）にも profile.php?id=1670747303 として同じ番号,S002287,上（hottayayoichuoku）とは別のアカウント（URL の名前は「堀田弥生」。個人のプロフィールとみられる）。ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
-MA0049,P0015,x,https://x.com/8AYFtHjFO6WJCAB,8AYFtHjFO6WJCAB,,true,,不明,本人の公式ページ（S002285）に「堀田やよいツイッター」。党の所属議員ページ（S002287）・選挙ドットコム（S001853）も同じ,S002285,どこも twitter.com の URL で載せている。X は開いていない（収集の決まり）
+MA0049,P0015,x,https://x.com/8AYFtHjFO6WJCAB,8AYFtHjFO6WJCAB,,true,,使用中,本人の公式ページ（S002285）に「堀田やよいツイッター」。党の所属議員ページ（S002287）・選挙ドットコム（S001853）も同じ,S002285,2023-05-01〜2026-12-14 の投稿を読んだ（S009327）
 MA0050,P0015,instagram,https://www.instagram.com/yayoi_komei_/,yayoi_komei_,,true,,不明,本人の公式ページ（S002285）に「堀田やよいインスタグラム」。選挙ドットコム（S001853）も同じ,S002285,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0051,P0019,web,https://www.komei.or.jp/km/chuo-sumiya-koichi/,,,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。党の所属議員ページ（S002294）の「公式ホームページ」も同じ,S000026,公明党のサイトの中の議員ページ（WordPress。ブログを兼ねる）。2019-04-21 以降の投稿は345件、最新は 2026-11-15（S002298）。「すみや浩一チャンネル」は「YouTube動画開設準備中」（S002297）
-MA0052,P0019,x,https://x.com/KoichiSumiya,KoichiSumiya,,true,,不明,党の所属議員ページ（S002294）の「X（エックス）」のリンク。選挙ドットコム（S001857）も同じ,S002294,本人の公式ページには X へのリンクが無い。どこも twitter.com の URL。X は開いていない（収集の決まり）
+MA0052,P0019,x,https://x.com/KoichiSumiya,KoichiSumiya,,true,,使用中,党の所属議員ページ（S002294）の「X（エックス）」のリンク。選挙ドットコム（S001857）も同じ,S002294,2023-05-01〜2026-12-15 の投稿を読んだ（S009589・S009599）。2024-01-24 の次の本人の投稿は 2026-07-10
 MA0053,P0003,web,https://kamiya-toshihiro.com/,,,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載（http://kamiya-toshihiro.com）。選挙ドットコム（S001842）も同じ,S000026,WordPress。2019-04-21 以降の投稿31件（区議会レポート・年間活動報告書・区政報告会の案内、S002303）、最新は 2026-10-16（一部リニューアル）
 MA0054,P0003,blog,https://go2senkyo.com/seijika/164120/posts,,選挙ドットコム内ブログ,true,,使用中,選挙ドットコムの政治家ページ（S001842）のブログ。同じページの HP・X の記載が本人HPと同じ,S002304,862件（2020-11-04〜2026-11-08、S002304）。週ごとの「活動報告」が中心。本人HPからはリンクが無い
 MA0055,P0003,x,https://x.com/kamiya_chuo,kamiya_chuo,,true,,使用中,本人HP（S002299）のリンクと「Xで活動を見る」。選挙ドットコム（S001842）も同じ,S002299,2023-05-01〜2026-12-11 の投稿を読んだ（S004087）
 MA0056,P0003,facebook,https://www.facebook.com/people/%E3%81%8B%E3%81%BF%E3%82%84%E4%BF%8A%E5%AE%8F-%E8%87%AA%E6%B0%91%E5%85%9A-%E4%B8%AD%E5%A4%AE%E5%8C%BA/100063755117655/,100063755117655,かみや俊宏-自民党-中央区,true,,不明,本人HP（S002299）のリンク,S002299,URL の名前は「かみや俊宏-自民党-中央区」。ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0057,P0003,facebook,https://www.facebook.com/toshihiro.kamiya.397,toshihiro.kamiya.397,,true,,不明,選挙ドットコムの政治家ページ（S001842）のリンクだけ,S001842,本人HPのリンク（上）とは別のアカウント。個人のプロフィールとみられる。本人のものかは選挙ドットコムの記載だけで確かめた。ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0058,P0003,instagram,https://www.instagram.com/kamiya_toshihiro/,kamiya_toshihiro,,true,,不明,本人HP（S002299）のリンク,S002299,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
-MA0059,P0003,note,https://note.com/kamiya_chuo,kamiya_chuo,,true,,不明,選挙ドットコムの本人のブログ（2026-10-28 の活動報告）に「行政視察報告（環境建設委員会）」として note の記事（/n/n515c587e5adf）へのリンク,S002322,note のページは開いていない。2026-10 に記事があるとみられる（リンクだけ）
+MA0059,P0003,note,https://note.com/kamiya_chuo,kamiya_chuo,,true,,使用中,選挙ドットコムの本人のブログ（2026-10-28 の活動報告）に「行政視察報告（環境建設委員会）」として note の記事（/n/n515c587e5adf）へのリンク。記事の一覧（S010667）の表示名が かみや俊宏（中央区議会議員/自民党）で、記事は本人の委員会・一般質問の質疑の報告,S002322,記事 20件（2025-06-28〜2026-11-06）。題名と日付だけで、本文は読んでいない
 MA0060,P0010,web,https://www.ohta-futoshi.com/,,,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001848）も同じ,S000026,お知らせは 2019-03-02〜2019-03-12 の3件だけ（S002308）。ご挨拶は 2020年の文（S002309）。それより後の更新は見えない
 MA0061,P0010,facebook,https://www.facebook.com/futoshi.ohta.3,futoshi.ohta.3,,true,,不明,本人HP（S002305）のリンク。選挙ドットコム（S001848）も同じ,S002305,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0062,P0010,facebook,https://www.facebook.com/%E5%A4%AA%E7%94%B0%E5%A4%AA-%E4%B8%AD%E5%A4%AE%E5%8C%BA%E8%AD%B0%E4%BC%9A%E8%AD%B0%E5%93%A1-101781758384414,101781758384414,太田太-中央区議会議員,true,,不明,本人HP（S002305）のトップに Facebook ページのプラグイン（埋め込み）,S002305,URL の名前は「太田太-中央区議会議員」。上（futoshi.ohta.3）とは別のページ。ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0063,P0010,instagram,https://www.instagram.com/futoshiohta/,futoshiohta,,true,,不明,本人HP（S002305）のリンク。選挙ドットコム（S001848）も同じ,S002305,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
-MA0064,P0010,x,https://x.com/chuo_futoshi,chuo_futoshi,,true,,不明,本人HP（S002305）のリンク。選挙ドットコム（S001848）も同じ（Chuo_Futoshi と大文字）,S002305,どこも twitter.com の URL。X は開いていない（収集の決まり）
+MA0064,P0010,x,https://x.com/chuo_futoshi,chuo_futoshi,,true,,使用中,本人HP（S002305）のリンク。選挙ドットコム（S001848）も同じ（Chuo_Futoshi と大文字）,S002305,2023-05-01〜2026-12-12 の投稿を読んだ（S007712）
 MA0065,P0010,line,https://line.me/ti/p/@179ucdin,@179ucdin,,true,,不明,選挙ドットコムの政治家ページ（S001848）のリンクだけ,S001848,本人HPには LINE の記載が無い
 MA0066,P0024,web,https://kajiyuka.jp/,,,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載,S000026,お知らせは 2023-02-01〜2023-04-05 の6件だけ（S002313）。プロフィールは2期目の所属まで書いてある（S002311）
-MA0067,P0024,x,https://x.com/kajiyuka_chuo,kajiyuka_chuo,,true,,不明,本人HP（S002310）のリンクと埋め込み,S002310,twitter.com の URL。X は開いていない（収集の決まり）
+MA0067,P0024,x,https://x.com/kajiyuka_chuo,kajiyuka_chuo,,true,,使用中,本人HP（S002310）のリンクと埋め込み,S002310,2023-05-01〜2026-12-15 の投稿を読んだ（S010000）
 MA0068,P0024,instagram,https://www.instagram.com/yuka.kajigaya/,yuka.kajigaya,,true,,不明,本人HP（S002310）のリンク,S002310,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0069,P0024,line,https://line.me/R/ti/p/@495utcgn,@495utcgn,,true,,不明,本人HP（S002310）のリンク,S002310,
 MA0070,P0024,facebook,https://www.facebook.com/yuka.kajigaya/,yuka.kajigaya,,true,,不明,本人HP（S002310）のリンク,S002310,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0071,P0024,youtube,https://www.youtube.com/channel/UCco9a8IQ5wvmQft8a6f88zQ,,,true,,不明,本人HP（S002310）のリンク,S002310,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0072,P0009,web,http://www.tanaka-kotaro.jp/,,,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001847）も同じ,S000026,日付が判明している新しいものはプロフィールの「令和５年４月１日現在」（S002317）と動画の説明（2020-01-12、令和4年度）。ブログは無い
-MA0073,P0009,x,https://x.com/tanaka_kotaro,tanaka_kotaro,,true,,不明,本人HP（S002316）のリンク。選挙ドットコム（S001847）も同じ,S002316,twitter.com の URL。X は開いていない（収集の決まり）
+MA0073,P0009,x,https://x.com/tanaka_kotaro,tanaka_kotaro,,true,,使用中,本人HP（S002316）のリンク。選挙ドットコム（S001847）も同じ,S002316,2023-05-01〜2026-12-12 の投稿を読んだ（S007611・S007612）。2023-05-01〜2024-05-04 は本人の投稿・返信が無い
 MA0074,P0009,facebook,https://www.facebook.com/tanaka.kotaro.chuo.city/,tanaka.kotaro.chuo.city,,true,,不明,本人HP（S002316）に「Facebookページ」としてリンク,S002316,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0075,P0009,facebook,https://www.facebook.com/tanakakotaro,tanakakotaro,,true,,不明,本人HP（S002316）に「個人版Facebook」としてリンク。選挙ドットコム（S001847）も同じ,S002316,本人HP は ja-jp.facebook.com/tanakakotaro の URL（同じアカウント）。上の Facebook ページとは別。ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
 MA0076,P0009,youtube,https://www.youtube.com/channel/UCdk_SOUKQS2rLT4skf0cHNg,,,true,,不明,本人HPの動画のページ（S002319）に「田中耕太郎Youtubeチャンネル」としてリンク,S002319,ページは取っていない（収集の決まり。Facebook・Instagram・YouTube は取らない）
-MA0077,P0018,web,https://shirasu-natsu.net/,,白須 夏 公式ホームページ,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001856）にも同じ,S000026,月1回の「活動報告」（2026-12-04 更新が最新）と区政報告PDF（001〜007）。WordPress の API は 401 で使えないので、サイトマップから活動報告のページを1件ずつ取得。S000026 は http://（https へ転送）
+MA0077,P0018,web,https://shirasu-natsu.net/,,白須 夏 公式ホームページ,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001856）にも同じ,S000026,月1回の「活動報告」（2026-12-04 更新が最新）と区政報告PDF（001〜007）。活動報告はページを1件ずつ読んだ。S000026 は http://（https へ転送）
 MA0078,P0018,facebook,https://www.facebook.com/profile.php?id=100009123010318,,,true,,不明,本人HPのトップに「フェイスブック公式ページへ」のリンク（S002781）。選挙ドットコム（S001856）にも同じ,S002781,Facebook のページは取っていない。投稿は見ていない
 MA0079,P0005,blog,https://blog.goo.ne.jp/kodomogenki,,「中央区を、子育て日本一の区へ」こども元気クリニック・病児保育室 小児科医 小坂和輝のblog,true,,削除,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。古い政策サイト（S002790）も goo blog の記事を読み込んでいる,S000026,"goo blog はサービス終了（2026-12-09 に接続できない）。Wayback Machine に保存記録（記事 11,332 URL）。最後の記事は 2025-08-12「ブログの引っ越し中です」で、引っ越し先は kosaka.clinic の「ブログ（新）」（S002789）"
 MA0080,P0005,web,https://kosaka.clinic/,,小坂クリニック（小坂こども元気クリニック）,false,,使用中,goo blog の最後の記事（2025-08-12、保存記録）が「最新記事は、こちらで」とこのサイトの「ブログ（新）」を案内。旧クリニックサイト（e-kosaka.jp）も「ホームページを移転しました」,S002789,本人が院長のクリニックのサイト（事業）。ただしカテゴリ「ブログ（新）」（25件）は goo blog の後継で、区政・議会の記事を含む。最新の投稿 2026-10-01
 MA0081,P0005,web,http://e-kosaka.jp/seisaku/index.htm,,小坂和輝：44歳・小児科医・前中央区議,true,,不明,選挙ドットコム（S001844）の「ホームページ」のリンク先,S001844,2011年ごろ（区長選のころ）の政策サイト。「Copyright 2011」のまま更新されていないとみられる
 MA0082,P0005,facebook,https://www.facebook.com/kosaka.kazuki.9,kosaka.kazuki.9,,true,,不明,選挙ドットコム（S001844）のリンク,S001844,Facebook のページは取っていない
-MA0083,P0005,x,https://x.com/kosakakazuki,kosakakazuki,,true,,不明,goo blog の最後の記事（2025-08-12）に「X（ツイッター）もやってます。➡ https://x.com/kosakakazuki」。選挙ドットコム（S001844）にも twitter.com/kosakakazuki,S002789,X は開いていない（X は別に読む）。twitter.com と x.com の URL は同じアカウント
+MA0083,P0005,x,https://x.com/kosakakazuki,kosakakazuki,,true,,使用中,goo blog の最後の記事（2025-08-12）に「X（ツイッター）もやってます。➡ https://x.com/kosakakazuki」。選挙ドットコム（S001844）にも twitter.com/kosakakazuki,S002789,2023-05-01〜2026-12-12 の投稿を読んだ（S005855）
 MA0084,P0017,web,https://takeuchiyukimi.jp/,,たけうちゆきみ – 中央区議会自由民主党議員団,true,,使用中,本人HP。選挙ドットコム（S001855）の「ホームページ」のリンク先,S002795,固定ページの更新が 2026-10-24（自己紹介・活動報告）。投稿は 2020 年の4件だけ。S000026 の「ウェブサイト等のアドレス」欄はこのサイトではなく Facebook（下の行）
 MA0085,P0017,facebook,https://www.facebook.com/chuokugikaigiin.takeuchi.yukimi,chuokugikaigiin.takeuchi.yukimi,たけうちゆきみ-中央区議会議員-,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。本人HPのトップに埋め込み（「たけうちゆきみ-中央区議会議員-」）,S000026,本人HP「Facebookでは主に政治活動を…」。Facebook のページは取っていない
 MA0086,P0017,facebook,https://www.facebook.com/kachidoki.takeuchi.yukimi,kachidoki.takeuchi.yukimi,,true,,不明,本人HPのフッターに「Facebook」のリンク（S002795）。選挙ドットコム（S001855）にも同じ,S002795,上の行とは別のアカウント（個人のページか）。Facebook のページは取っていない
-MA0087,P0017,x,https://x.com/Yukimi_Takeuchi,Yukimi_Takeuchi,,true,,不明,本人HPのトップに埋め込みとフッターのリンク。選挙ドットコム（S001855）にも同じ,S002795,本人HP「Twitterではプライベートを含めた日常をお伝えしています」。X は開いていない（X は別に読む）
+MA0087,P0017,x,https://x.com/Yukimi_Takeuchi,Yukimi_Takeuchi,,true,,使用中,本人HPのトップに埋め込みとフッターのリンク。選挙ドットコム（S001855）にも同じ,S002795,2023-05-01〜2026-12-14 の投稿を読んだ（S009466）
 MA0088,P0017,instagram,https://www.instagram.com/yukimi_takeuchi/,yukimi_takeuchi,,true,,不明,本人HPのフッターのリンク。選挙ドットコム（S001855）にも同じ,S002795,Instagram のページは取っていない
-MA0089,P0002,web,https://www.uedakazuki.com/,,上田かずき公式サイト,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載（https://uedakazuki.com/）。選挙ドットコム（S001841）にも同じ,S000026,Wix のサイト。区政報告のお便りの一覧に 2026-11-26 の号。ブログのフィード（blog-feed.xml）は3件で日付は古い
-MA0090,P0002,note,https://note.com/ueda_politics,ueda_politics,上田かずき,true,,使用中,本人HPのフッターに note へのリンク（S002804）。HP の「実績」にも「note詳細解説」（S002808）,S002804,RSS で最新25件（2025-05-08〜2026-12-09）を読んだ。それより古い記事は読んでいない
+MA0089,P0002,web,https://www.uedakazuki.com/,,上田かずき公式サイト,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載（https://uedakazuki.com/）。選挙ドットコム（S001841）にも同じ,S000026,Wix のサイト。区政報告のお便りの一覧に 2026-11-26 の号。ブログの記事は3件で日付は古い
+MA0090,P0002,note,https://note.com/ueda_politics,ueda_politics,上田かずき,true,,使用中,本人HPのフッターに note へのリンク（S002804）。HP の「実績」にも「note詳細解説」（S002808）,S002804,記事 60件（2024-07-31〜2026-12-09）。記事の一覧で最新25件（2025-05-08〜2026-12-09）を読んだ。それより古い 35件は題名と日付だけ
 MA0091,P0002,x,https://x.com/ueda_politics,ueda_politics,,true,,使用中,本人HPのフッターのリンク。選挙ドットコム（S001841）にも twitter.com/ueda_politics,S002804,2023-05-01〜2026-12-10 の投稿を読んだ（S003576・S003695）。2026-04-16 以降の一部の投稿は X の画面で英語の自動翻訳になっていて、原文の日本語は手元に無い
 MA0092,P0002,instagram,https://www.instagram.com/ueda_politics/,ueda_politics,,true,,不明,本人HPのフッターのリンク。選挙ドットコム（S001841）にも同じ,S002804,Instagram のページは取っていない
 MA0093,P0002,youtube,https://www.youtube.com/@uedapolitics,@uedapolitics,,true,,不明,本人HPのフッターのリンク。選挙ドットコム（S001841）にも同じ,S002804,YouTube のページは取っていない。HP は「平日毎日のショート動画」と書く
 MA0094,P0002,tiktok,https://www.tiktok.com/@ueda_politics,@ueda_politics,,true,,不明,本人HPのフッターのリンク。選挙ドットコム（S001841）にも同じ,S002804,TikTok のページは取っていない
 MA0095,P0002,facebook,https://www.facebook.com/uedapolitics/,uedapolitics,,true,,不明,選挙ドットコム（S001841）のリンク,S001841,Facebook のページは取っていない。URL の ?locale=ja_JP は落とした
 MA0096,P0002,line,https://line.me/ti/p/@166opfyz,@166opfyz,,true,,不明,選挙ドットコム（S001841）のリンク。本人HPのお問い合わせのページにも「公式LINEでのお問い合わせ」（友だち追加の URL は別の形式）,S001841,本人HPのフッターの LINE のリンクは form.lmes.jp の友だち追加フォーム。同じアカウントかは未確認
-MA0097,P0002,blog,https://go2senkyo.com/seijika/186067/posts,,選挙ドットコム内ブログ,true,,使用中,選挙ドットコムの政治家ページ（S001841）のブログ欄。本人の投稿,S002813,API（?num=100&p=1）で68件（2025-04-30〜2026-12-09）。2025-04〜2026-04 は note と同じ題名。本文は個別のページにある（取得していない分は media_collection）
+MA0097,P0002,blog,https://go2senkyo.com/seijika/186067/posts,,選挙ドットコム内ブログ,true,,使用中,選挙ドットコムの政治家ページ（S001841）のブログ欄。本人の投稿,S002813,投稿68件（2025-04-30〜2026-12-09）。2025-04〜2026-04 は note と同じ題名。本文は全部読んだ
 MA0098,P0030,web,https://www.kawahata-yoshitomo.com,,川畑よしとも オフィシャルページ,true,2022-11-15,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001866）にも同じ,S000026,Ameba Ownd。トップに「現在、ホームページの更新ができない状況」とあるが、投稿は 2026-10-07 まである。投稿 46件を全部取得。opened_on は「本日、2022年11月15日…開設しました」の投稿
 MA0099,P0030,x,https://x.com/senkyo_kawahata,senkyo_kawahata,,true,,不明,本人HPの「SNSはこちら」のリンク。選挙ドットコム（S001866）にも twitter.com/senkyo_kawahata,S002814,本人HP「最新情報はXでご確認」。X は開いていない（X は別に読む）
 MA0100,P0030,youtube,https://www.youtube.com/@YoshitomoKawahata,@YoshitomoKawahata,,true,,不明,本人HPに YouTube の埋め込みとリンク。選挙ドットコム（S001866）にも同じ（小文字の @yoshitomokawahata）,S002814,YouTube のページは取っていない
@@ -104,11 +104,11 @@ MA0102,P0030,facebook,https://www.facebook.com/share/19MiHn97Xq/,,,true,,不明,
 MA0103,P0025,web,https://uriu-chuo.jp/,,うりう正高 公式ウェブサイト,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001861）にも http://uriu-chuo.jp/,S000026,投稿は 2023-04-22 が最後（2019-04-21 以降の投稿は8件）。プロフィールは「2023/4/12現在」
 MA0104,P0025,facebook,https://www.facebook.com/uriumasataka.fp,uriumasataka.fp,,true,,不明,本人HPのヘッダーのリンク（http://facebook.com/uriumasataka.fp）,S002818,Facebook ページとみられる。Facebook のページは取っていない
 MA0105,P0025,facebook,https://www.facebook.com/uriumasataka,uriumasataka,,true,,不明,選挙ドットコム（S001861）のリンク,S001861,上の行（.fp）とは別の URL。個人のページか同じ所への転送かは未確認
-MA0106,P0025,x,https://x.com/uriumasataka,uriumasataka,,true,,不明,本人HPのヘッダーのリンクと埋め込み。選挙ドットコム（S001861）にも twitter.com/uriumasataka,S002818,X は開いていない（X は別に読む）
+MA0106,P0025,x,https://x.com/uriumasataka,uriumasataka,,true,,使用中,本人HPのヘッダーのリンクと埋め込み。選挙ドットコム（S001861）にも twitter.com/uriumasataka,S002818,2025-02-24〜2026-12-15 の投稿を読んだ（S010017）。2025-02-24 より前はまだ読んでいない
 MA0107,P0025,youtube,https://www.youtube.com/user/uriumasataka,uriumasataka,,true,,不明,本人HPのヘッダーのリンク（http://youtube.com/uriumasataka）。選挙ドットコム（S001861）は youtube.com/user/uriumasataka,S002818,同じチャンネルの URL 違いを1行にした。YouTube のページは取っていない
-MA0108,P0025,blog,https://go2senkyo.com/seijika/25389/posts,,選挙ドットコム内ブログ,true,,不明,選挙ドットコムの政治家ページ（S001861）のブログ欄。本人の投稿（「文責／本人」の題名もある）,S002822,API で47件（2023-04-15〜2023-05-26）。それ以後の投稿は無い
-MA0109,P0021,web,https://sdgschuo.com/,,アルールうた子オフィシャルサイト,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載（http://sdgschuo.com。届出番号40の欄）。選挙ドットコム（S001859）にも同じ,S000026,「議会/活動報告」の投稿 74件（2022-06-17〜2026-12-09）を API で全部取得
-MA0110,P0021,x,https://x.com/UtakoCo,UtakoCo,,true,,不明,本人HPのヘッダーのリンク。選挙ドットコム（S001859）にも twitter.com/UtakoCo,S002823,X は開いていない（X は別に読む）
+MA0108,P0025,blog,https://go2senkyo.com/seijika/25389/posts,,選挙ドットコム内ブログ,true,,不明,選挙ドットコムの政治家ページ（S001861）のブログ欄。本人の投稿（「文責／本人」の題名もある）,S002822,投稿は47件（2023-04-15〜2023-05-26）。それ以後の投稿は無い
+MA0109,P0021,web,https://sdgschuo.com/,,アルールうた子オフィシャルサイト,true,,使用中,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載（http://sdgschuo.com。届出番号40の欄）。選挙ドットコム（S001859）にも同じ,S000026,「議会/活動報告」の投稿 74件（2022-06-17〜2026-12-09）を全部確かめた
+MA0110,P0021,x,https://x.com/UtakoCo,UtakoCo,,true,,使用中,本人HPのヘッダーのリンク。選挙ドットコム（S001859）にも twitter.com/UtakoCo,S002823,2023-05-01〜2026-12-15 の投稿を読んだ（S009611）
 MA0111,P0021,youtube,https://www.youtube.com/@sdgs3549,@sdgs3549,,true,,不明,本人HPのヘッダーのリンク。選挙ドットコム（S001859）にも同じ,S002823,YouTube のページは取っていない
 MA0112,P0021,instagram,https://www.instagram.com/utakoarrour,utakoarrour,,true,,不明,本人HPのヘッダーのリンク。選挙ドットコム（S001859）にも同じ,S002823,Instagram のページは取っていない
 MA0113,P0021,facebook,https://www.facebook.com/profile.php?id=100088884230184,,,true,,不明,本人HPのヘッダーのリンク,S002823,Facebook のページは取っていない
@@ -117,7 +117,7 @@ MA0115,P0027,web,https://tsukadahidenobu.com/,,【公式】中央区議会議員
 MA0116,P0027,facebook,https://www.facebook.com/arurus,arurus,,true,,不明,本人HP（保存記録 2026-02-11）にリンク（S002991）。選挙ドットコム（S001863）・自民党中央区総支部の議員紹介（S001867）にも同じ,S002991,Facebook のページは取っていない。URL を写しただけ
 MA0117,P0027,facebook,https://www.facebook.com/profile.php?id=100069284226632,,（本人HPのアイコンの表記「育てる会」）,false,,不明,本人HP（保存記録 2026-02-11）のアイコン「育てる会」のリンク（S002991）,S002991,後援会（塚田ひでのぶを育てる会）のアカウントとみられる。URL の追跡用の引数（paipv・eav）は省いた。2019年の本人HP（S002990）には別の URL の Facebook ページ「塚田ひでのぶを育てる会」（MA0118）。同じ団体の別アカウントか作り直しかは不明
 MA0118,P0027,facebook,https://www.facebook.com/%E5%A1%9A%E7%94%B0%E3%81%B2%E3%81%A7%E3%81%AE%E3%81%B6%E3%82%92%E8%82%B2%E3%81%A6%E3%82%8B%E4%BC%9A-787685801301237/,,塚田ひでのぶを育てる会,false,,不明,2019年の本人HP（保存記録 2019-07-14）に Facebook ページの埋め込み（S002990）,S002990,後援会の Facebook ページ。2023年の作り直し後の本人HPには無く、別の URL（MA0117）になっている。今もあるかは見ていない
-MA0119,P0027,x,https://x.com/tsukadahidenobu,tsukadahidenobu,,true,,不明,本人HP（2019・2023 の保存記録）にリンク（S002991、S002990）。選挙ドットコム（S001863）にも同じ,S002991,X は開かない（X は別に読む）。リンクは twitter.com の形
+MA0119,P0027,x,https://x.com/tsukadahidenobu,tsukadahidenobu,,true,,使用中,本人HP（2019・2023 の保存記録）にリンク（S002991、S002990）。選挙ドットコム（S001863）にも同じ,S002991,2026-08-18〜2026-12-15 の投稿を読んだ（S010149）。2026-08-18 より前はまだ読んでいない
 MA0120,P0027,blog,https://go2senkyo.com/seijika/155798/posts,,選挙ドットコム内ブログ,true,,休止,選挙ドットコムの本人の政治家ページ（S001863）のブログ。投稿の一覧（S002995）,S002995,投稿140件（2022-02-17〜2023-06-07）。最後の投稿から3年半投稿が無い
 MA0121,P0029,x,https://x.com/kuroharayuji,kuroharayuji,,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に https://twitter.com/kuroharayuji。選挙ドットコム（S001865）にも同じ,S000026,X は開かない（X は別に読む）。本人の公式サイトは見つからない（検索）
 MA0122,P0029,blog,https://go2senkyo.com/seijika/186203/posts,,選挙ドットコム内ブログ,true,,休止,選挙ドットコムの本人の政治家ページ（S001865）のブログ。投稿の一覧（S002996）,S002996,投稿36件（2023-01-22〜2023-04-25）。当選の報告のあと投稿が無い
@@ -127,11 +127,13 @@ MA0125,P0020,blog,https://go2senkyo.com/seijika/30659/posts,,選挙ドットコ�
 MA0126,P0026,facebook,https://www.facebook.com/ebihara.takasato,ebihara.takasato,,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001862）・自民党中央区総支部の議員紹介（S001867）にも同じ,S000026,Facebook は取らない。公式サイト・ブログは見つからない（検索。選挙ドットコム内ブログも0件 S002999）。X は MA0136
 MA0127,P0012,web,https://yukihoz.tokyo/,,,true,,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に https://yukihoz.tokyo。選挙ドットコム（S001850）にも同じ。2019年の公報にも印刷,S000026,ページは取っていない
 MA0128,P0012,facebook,https://www.facebook.com/yukihozumi/,yukihozumi,,true,,不明,選挙ドットコム（S001850）のリンク,S001850,Facebook は取らない
-MA0129,P0012,x,https://x.com/ninofku,ninofku,,true,,不明,選挙ドットコム（S001850）のリンク（https://twitter.com/ninofku）,S001850,X は開かない（X は別に読む）
+MA0129,P0012,x,https://x.com/ninofku,ninofku,,true,,使用中,選挙ドットコム（S001850）のリンク（https://twitter.com/ninofku）,S001850,2023-05-01〜2026-12-13 の投稿を読んだ（S007944）
 MA0130,P0012,youtube,https://www.youtube.com/@yukihoz,@yukihoz,,true,,不明,選挙ドットコム（S001850）のリンク,S001850,YouTube は取らない
 MA0131,P0012,line,https://line.me/ti/p/@335kgldx,@335kgldx,,true,,不明,選挙ドットコム（S001850）のリンク,S001850,友だち数などは見ていない
 MA0132,P0012,instagram,https://www.instagram.com/yukihoz555,yukihoz555,,true,,不明,選挙ドットコム（S001850）のリンク,S001850,Instagram のページは取っていない
 MA0133,P0014,web,https://nagaikayo.com/,,ながいかよ 立憲民主党・中央区 officialweb,true,,休止,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に https://nagaikayo.com。選挙ドットコム（S001852）にも同じ,S000026,2026-02-08〜03-08 の間から「メンテナンス中」の表示だけ（S003004・S003005）。それより前は 2023-01 作成のプロフィールのページ（S003002）。投稿（ブログ）は無い
-MA0134,P0014,x,https://x.com/Nagai_Kayo_,Nagai_Kayo_,,true,,不明,本人HP（メンテナンス中の表示、2026-12-09）にリンク（S003005）。選挙ドットコム（S001852）にも同じ（https://twitter.com/@Nagai_Kayo_）,S003005,X は開かない（X は別に読む）
+MA0134,P0014,x,https://x.com/Nagai_Kayo_,Nagai_Kayo_,,true,,使用中,本人HP（メンテナンス中の表示、2026-12-09）にリンク（S003005）。選挙ドットコム（S001852）にも同じ（https://twitter.com/@Nagai_Kayo_）,S003005,2023-05-01〜2026-12-14 の投稿を読んだ（S009230）
 MA0135,P0011,x,https://x.com/jcpchuo,jcpchuo,,false,,不明,区議団サイトのトップ（S001873）の「区議団Xアカウント」,S001873,日本共産党中央区議会議員団（会派）のアカウント。おぐり智恵子（P0008）と奥村あきこ（P0011）の共有。2人それぞれに行がある（おぐり智恵子の行は MA0024）。X は開いていない
-MA0136,P0026,x,https://x.com/ebiharatakasato,ebiharatakasato,,true,,不明,X のプロフィールのページ（S003040）。本人のものかは未確認（プロフィールの名前・肩書きで確かめる。OI0213）,S003040,X のページは未閲覧
+MA0136,P0026,x,https://x.com/ebiharatakasato,ebiharatakasato,,true,,使用中,X のプロフィールのページ（S003040）。2026-12-10 にプロフィールの名前（海老原たかさと）と肩書き（中央区議会自由民主党議員団幹事長）を確かめた（S010231）,S003040,2026-08-22〜2026-12-15 の投稿を読んだ（S010145）。2026-08-22 より前はまだ読んでいない
+MA0137,P0007,x,https://x.com/makikotchuo,makikotchuo,,true,,不明,運営者が本人の投稿で確かめた（2026-12-14）。中央区議会議員 高橋元気の公式サイトの記事（2021-11-11、https://www.genki-takahashi.com/2021/11/11/sokomade/）にも、高橋まきこ議員としてこのアカウント（twitter.com の URL）へのリンクがある,S009598,X は開いていない。区議の在任中（2023-05-01〜2025-06）の投稿は未取得
+MA0138,P0012,note,https://note.com/yukihoz,yukihoz,ほづみゆうき@中央区議会議員,true,,使用中,本人の公式サイトのトップからのリンク（S010669）。記事の一覧の表示名も ほづみゆうき@中央区議会議員,S010669,記事 117件（2020-03-10〜2026-12-11）。題名と日付だけで、本文は読んでいない
