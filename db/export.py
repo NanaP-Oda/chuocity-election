@@ -77,7 +77,7 @@ DIST_REWRITE: dict[tuple[str, str, str], list[tuple[str, str]]] = {
 # 配布データのどの文にも出てはいけない、取り方の言葉（checks_sqlite.HOW_WORDS に「ログイン済み」「専用のブラウザ」を足したもの）
 DIST_HOW_WORDS = (r"(?<![A-Za-z])API(?![A-Za-z])|api\.[a-z]|/api/|wp-json|rest_route|fxtwitter|alt=json|/cdx/"
                   r"|(?<![A-Za-z])RSS(?![A-Za-z])|フィード(?!バック)|sitemap|サイトマップ|lastmod|openSearch|totalResults|X-WP-"
-                  r"|\.xml(?![A-Za-z])|応答の見出し|同じ応答|ログインなし|ログイン済み|専用のブラウザ")
+                  r"|\.xml(?![A-Za-z])|応答の見出し|同じ応答|ログインなし|ログイン済み|専用のブラウザ|手元|ログイン|専用のブラウザ|読むだけ|Wayback|wayback|web\.archive\.org|保存記録の日|digest|DNS|WebFetch|保存物|保存した|保存して|保存済|保存は無|に保存|を保存|取り直|区間をつない|区間を重ね|区間を区切|区間ごとに取得|取得の時点|取得時の|取得の始まり|[朝昼夜]の取得|[0-9]の取得|[0-9] ?に取得|[0-9] 取得|取得 [0-9]|取得した範囲|取得して|全部取得|つきで取得|本文ごと|サイトの収集|収集の決まり|間隔をあけ|間隔を大きく|検索で取った|検索の記録|取らない|別に読む|取っていない|写しただけ|取れた範囲|取得範囲|.未取得|未取得.|未収集|件は取得済|（取得済み）|の収集で|見て取る|を待って取る|ページを取る|取り込み直|取り込んだ|未取り込み|題名は取った|一覧を取った|一覧（[^）]*）を取った|本文を取った|別の通信|読み込み先|og:description|取れていない|.取り切|索引に出|期間を区切|〜取得日|が取れず|開いていない|開かない|転送後の URL|取った時|検索に出た分|ページの HTML|を読み込んで")
 LICENSE_NAME = "CC BY 4.0"
 ATTRIBUTION = "中央区長・区議会議員選挙Wiki（NanaP Oda）"
 
@@ -343,7 +343,7 @@ def verify_public(conn, out: Path) -> bool:
     for p in sorted(out.rglob("*.csv")):
         h, rs = csvio.read_table(p)
         how += [f"{p.relative_to(out).as_posix()}:{c}「{m.group(0)}」" for r in rs for c, v in zip(h, r)
-                if v and (m := how_rx.search(v))]
+                if v and not c.endswith("url") and (m := how_rx.search(v))]
     ok("取り方の言葉（DIST_HOW_WORDS）がどの値にも無い", not how, f"{len(how)} 件 {how[:5]}")
     paths = [p.relative_to(out).as_posix() for p, txt in blob.items() if re.search(r"[A-Za-z]:[\\/]Users|research[\\/]_raw", txt)]
     ok("手元のファイルの場所が無い", not paths, f"{paths}")

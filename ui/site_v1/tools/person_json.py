@@ -85,6 +85,8 @@ PLATFORM = {
     "web": "公式サイト", "x": "X", "youtube": "YouTube", "instagram": "Instagram",
     "facebook": "Facebook", "line": "LINE", "blog": "ブログ",
 }
+# 確認できた範囲の表示（列挙の値 media_collection.completeness を、取り方の言葉を使わない表示にする。MCP と同じ。12/16 R51K）
+COMPLETENESS_LABEL = {"取り切った": "確認済み", "一部": "一部", "未取得": "未確認"}
 BLOG_HOSTS = {"go2senkyo.com": "選挙ドットコム内", "ameblo.jp": "アメーバブログ", "blog.goo.ne.jp": "goo blog", "note.com": "note"}
 
 
@@ -678,7 +680,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         "total_judged": len(acts),
         "collections": [{
             "media": PLATFORM.get(c["platform"], c["platform"]), "url": c["acc_url"],
-            "from": iso(c["from_date"]), "to": iso(c["to_date"]), "completeness": c["completeness"],
+            "from": iso(c["from_date"]), "to": iso(c["to_date"]), "completeness": COMPLETENESS_LABEL.get(c["completeness"], c["completeness"]),
             "source_ids": S(c["source_id"]),
         } for c in colls],
         "items_counted": [act_item(a) for a in acts if a["verdict"] == "数える"],

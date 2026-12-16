@@ -153,7 +153,7 @@ export function KotsuPage({ kotsu }) {
       mode: "scroll", cls: "t-num",
       columns: [head("駅", o.tip),
         ...years.map((y) => (missing.includes(y)
-          ? head(fy(y), `${fy(y)}の値は、取得した中央区ポケット案内のどの版にも掲載がなく、確認できていません。`)
+          ? head(fy(y), `${fy(y)}の値は、確認できた中央区ポケット案内の版のどれにも掲載がなく、確認できていません。`)
           : { label: fy(y) })),
         CalcHead(`${y1}年度の2019年度比`, `2019年度比＝${fy(y1)}の1日平均${o.what} ÷ 2019年度の1日平均${o.what} × 100（いずれも中央区ポケット案内の各年版の値。${RND}）`)],
       rows: [...cats, total].map((c) => [c === total ? "総数" : nw(esc(stName(c))), ...years.map((y) => n(g(c, y))), pct(ratio(c), 1)]),

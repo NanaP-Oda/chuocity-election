@@ -18,7 +18,7 @@ function Methods(site) {
   const r = m.activity_rubric;
   const cell = (spans) => (spans.length
     ? spans.map((x) => `${esc(ym(x.from))}〜${esc(ym(x.to))}${x.partial ? "（一部）" : ""}`).join("<br>")
-    : `<span class="muted">未取得</span>`);
+    : `<span class="muted">未確認</span>`);
   const coverage = DataTable({
     mode: "scroll", cls: "t-sm t-cover",
     columns: [{ label: "議席", cls: "r nw" }, { label: "議員", cls: "nw" }, ...m.coverage_cols.map(([, l]) => ({ label: l, cls: "nw" }))],
@@ -67,7 +67,7 @@ function Methods(site) {
   ${rubricHtml(r.lines, { skip: ["件数を見るときの注意"] })}` : ""}
 
   <h3 id="method-coverage">出典を確認できた範囲（議員ごと）</h3>
-  <p>議会の外の活動の確認に用いた本人の発信について、確認できた期間を媒体ごとに示します。「一部」は期間内の一部の記事・投稿のみを確認したもの、「未取得」は確認していないものです。会議録・区議会の記録は、全議員について${esc(jaYm(m.minutes_from))}以降を対象としています。</p>
+  <p>議会の外の活動の確認に用いた本人の発信について、確認できた期間を媒体ごとに示します。「一部」は期間内の一部の記事・投稿のみを確認したもの、「未確認」は確認していないものです。会議録・区議会の記録は、全議員について${esc(jaYm(m.minutes_from))}以降を対象としています。</p>
   ${coverage}
 
   <p class="method-note">件数は本人の発信量と確認できた範囲に左右されるため、議員間の比較には適しません。</p>`;

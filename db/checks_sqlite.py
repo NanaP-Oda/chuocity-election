@@ -37,7 +37,19 @@ import public_text  # noqa: E402
 # 公開の文のデータの取り方の言葉（checks.sql 2-27 の how_words と同じ。12/16 R46・R46K）
 HOW_WORDS = (r"(?<![A-Za-z])API(?![A-Za-z])|api\.[a-z]|/api/|wp-json|rest_route|fxtwitter|alt=json|/cdx/"
              r"|(?<![A-Za-z])RSS(?![A-Za-z])|フィード(?!バック)|sitemap|サイトマップ|lastmod|openSearch|totalResults|X-WP-"
-             r"|\.xml(?![A-Za-z])|応答の見出し|同じ応答|ログインなし|(?<![A-Za-z])id [0-9]+|(?<![A-Za-z])S-[A-Z0-9]+-[0-9]")
+             r"|\.xml(?![A-Za-z])|応答の見出し|同じ応答|ログインなし|(?<![A-Za-z])id [0-9]+|(?<![A-Za-z])S-[A-Z0-9]+-[0-9]"
+             # 12/16 R51：置き場所と取り方の言葉（data/staging/R51/scripts/build_fixes_R51.py の R51_WORDS と同じ）
+             r"|手元|ログイン|専用のブラウザ|読むだけ|Wayback|wayback|web\.archive\.org|保存記録の日|digest|DNS|WebFetch"
+             r"|保存物|保存した|保存して|保存済|保存は無|に保存|を保存|取り直|区間をつない|区間を重ね|区間を区切|区間ごとに取得"
+             r"|取得の時点|取得時の|取得の始まり|[朝昼夜]の取得|[0-9]の取得|[0-9] ?に取得|[0-9] 取得|取得 [0-9]|取得した範囲"
+             r"|取得して|全部取得|つきで取得|本文ごと|サイトの収集|収集の決まり|間隔をあけ|間隔を大きく|検索で取った|検索の記録"
+             # 12/16 R51K：§51 への検証の指摘で足した言葉（data/staging/R51K/scripts/build_fixes_R51K.py の R51K_WORDS と同じ。
+             # 列挙の値〈completeness の 取り切った・未取得〉はセルの値そのものなので、前か後ろに文字がある形だけを見る）
+             r"|取らない|別に読む|取っていない|写しただけ|取れた範囲|取得範囲|.未取得|未取得.|未収集|件は取得済|（取得済み）|の収集で|見て取る|を待って取る|ページを取る|取り込み直|取り込んだ|未取り込み|題名は取った|一覧を取った|一覧（[^）]*）を取った|本文を取った|別の通信|読み込み先|og:description|取れていない|.取り切|索引に出|期間を区切|〜取得日|が取れず|開いていない|開かない|転送後の URL|取った時|検索に出た分|ページの HTML|を読み込んで")
+# 取り方の言葉を見ない列（理由つき。checks.sql 2-27 の how_words と同じ）：url で終わる列は出典そのものの場所（保存記録の URL は
+# 出典が保存記録であることを示す）。会議録の原文（speech_remark.text・speech.range_start／range_end・petition_introducer.quote）は第三者の発言
+HOW_SKIP = {("speech_remark", "text"), ("speech", "range_start"), ("speech", "range_end"), ("petition_introducer", "quote")}
+HOW_SKIP_COLS = {"range_start", "range_end", "remark_text"}   # ビューに出る会議録の原文の列（名前で見る）
 # 要約の 『』 を許す形（一覧の項目・見出しの名前を本人の記載のまま示す。12/16 R46K）
 LIST_ITEM_RE = re.compile(r"[^『』「」]*『[^『』「」]+』の(?:項目|見出し)があります。")
 from export_sqlite import (FTS, META_TABLES, MCP_SITE_TABLES, PUBLIC_OMIT_COLUMNS, SCHEMA, pledge_text_rows, public_columns,  # noqa: E402
@@ -154,12 +166,12 @@ def run_checks(pg, path: Path) -> bool:
         if t in META_TABLES:
             continue
         for (c,) in lite.execute(f"SELECT name FROM pragma_table_info('{t}')"):
-            if (t, c) == ("speech_remark", "text"):
+            if (t, c) in HOW_SKIP or c in HOW_SKIP_COLS or c.endswith("url"):
                 continue
             for (v,) in lite.execute(f'SELECT DISTINCT "{c}" FROM {t} WHERE typeof("{c}") = \'text\''):
                 if how_re.search(v):
                     how.append(f"{t}.{c} {v[:40]}")
-    ok("公開の文に取り方の言葉（API・RSS・フィード・サイトマップ・lastmod など）が 0 件（会議録の原文を除く）", not how, f"{len(how)} 件 {how[:5]}")
+    ok("公開の文に取り方の言葉（API・RSS・フィード・サイトマップ・lastmod・手元・ログイン・Wayback・保存記録の日など）が 0 件（会議録の原文・url の列を除く）", not how, f"{len(how)} 件 {how[:5]}")
     # 報告の要約（activity_report.summary）：投稿の文を写さない（12/16 R46）。「」“” は 0、『』 は一覧の項目・見出しの名前を
     # 本人の記載のまま示す 1 か所だけ（「…に『名前』の項目があります。」「…に『名前』の見出しがあります。」。12/16 R46K）
     qs = lite.execute("SELECT count(*) FROM activity_report WHERE instr(summary, '「') + instr(summary, '」') + instr(summary, '“') + instr(summary, '”') > 0").fetchone()[0]

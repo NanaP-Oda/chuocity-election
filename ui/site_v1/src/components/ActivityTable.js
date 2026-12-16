@@ -33,7 +33,7 @@ export function rubricHtml(lines, { skip = [] } = {}) {
 /**
  * 議会の外の活動の出典を確認できた範囲（「このサイトについて」の表と同じ材料。render が data.coverage に入れる）。
  * 要点のカード（StatTiles）とその他の活動の節（ActivityTable）は、これで同じ規則にする：
- *   unconfirmed：出典がすべて未取得 → どちらも「未確認」
+ *   unconfirmed：出典がすべて未確認 → どちらも「未確認」
  *   zero：一部でも確認できていて、数えた活動が0件 → どちらも「確認できた範囲では0件」（範囲と算出方法へのリンクを添える）
  * short は媒体だけ（カード用）、long は媒体と期間（節の文用）。
  */
