@@ -25,15 +25,15 @@ export function statsFor(data) {
         ...(data.expenses.categories[0] ? [[`うち${data.expenses.categories[0]}`, `${yen(ex.items[data.expenses.categories[0]])}円`]] : [])],
       foot: S(ex.source_ids), how: ["#expense", "年度ごとの表へ"],
     }
-    : { title: "政務活動費", period: "収支報告書", value: "—", unit: "", lines: [["記録", "未収集"]], foot: "", how: ["#expense", "政務活動費へ"] };
+    : { title: "政務活動費", period: "収支報告書", value: "—", unit: "", lines: [["記録", "未確認"]], foot: "", how: ["#expense", "政務活動費へ"] };
   const a = data.activity;
   const top = (r) => [...r.counts].reduce((x, y) => x + y, 0);
   const kinds = [...a.rows].sort((x, y) => top(y) - top(x)).slice(0, 3);
   // 議会の外の活動の出典（公式サイト・ブログ・X など）を確認できた範囲。「このサイトについて」の表と同じ材料で決める（その他の活動の節と同じ規則：activityCoverage）。
-  // すべて未取得なら、0件ではなく「未確認」。一部でも確認できていれば数を出し、確認できた媒体と算出方法へのリンクを添える。0件の時は「確認できた範囲では0件」
+  // すべて未確認なら、0件ではなく「未確認」。一部でも確認できていれば数を出し、確認できた媒体と算出方法へのリンクを添える。0件の時は「確認できた範囲では0件」
   const cv = activityCoverage(data);
   const coverLine = ["確認できた範囲",
-    `${cv.unconfirmed ? "すべて未取得" : esc(cv.short)}${MethodLink("method-coverage")}`];
+    `${cv.unconfirmed ? "すべて未確認" : esc(cv.short)}${MethodLink("method-coverage")}`];
   const activityTile = !cv.unconfirmed
     ? {
       title: "議会の外の活動（暫定）",
@@ -52,7 +52,7 @@ export function statsFor(data) {
   const pe = data.pledges.elections[0];
   const pledgeTile = pe
     ? {
-      title: "選挙公約", period: `${pe.election.replace("E", "")}年の選挙${pe.election === last.election ? "（前回）" : "（収集できた最新のもの）"}`,
+      title: "選挙公約", period: `${pe.election.replace("E", "")}年の選挙${pe.election === last.election ? "（前回）" : "（確認できた最新のもの）"}`,
       value: n(pe.count), unit: "項目",
       lines: [
         ["文書", `${n(pe.docs.length)}件`],
@@ -61,7 +61,7 @@ export function statsFor(data) {
       ],
       foot: S(pe.docs.map((d) => d.source_id).slice(0, 2)), how: ["#pledge", "公約の原文へ"],
     }
-    : { title: "選挙公約", period: "選挙公報など", value: "—", unit: "", lines: [["記録", "未収集"]], foot: "", how: ["#pledge", "選挙公約へ"] };
+    : { title: "選挙公約", period: "選挙公報など", value: "—", unit: "", lines: [["記録", "未確認"]], foot: "", how: ["#pledge", "選挙公約へ"] };
   return [
     {
       title: "前回の選挙の得票", period: `${last.election.replace("E", "")}年 中央区議会議員選挙`,

@@ -32,7 +32,7 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 
 | 表 | 種類 | 件数 |
 |---|---|---|
-| `priv.report_body` | 文章 | 7668 |
+| `priv.report_body` | 文章 | 7759 |
 | `site.person_photo` | 写真 | 27 |
 | `site.pledge_text` | 文章 | 475 |
 
@@ -76,7 +76,7 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 | `priv.inquiry_private.private_contact` | 配らない（個人の情報） |  | 私的に知った連絡先。出さない |  |
 | `priv.inquiry_private.withheld_answer` | 配らない（個人の情報） |  | 公開を断られた答えの原文。出さない（断られたことは inquiry に出す） |  |
 | `priv.report_body.body` | 配らない（出典から取れる） |  | X などの投稿の本文。ほかの人のアカウント名が入ることがあるので配らない | activity_report.source_id → source.url（その投稿の URL） |
-| `priv.source_local.local_path` | 配らない（出典から取れる） |  | 手元のファイルの場所。配っても意味がない | source.url・source.archive_url（同じものを取れる場所） |
+| `priv.source_local.local_path` | 配らない（出典から取れる） |  | 内部の管理用の列。配っても意味がない | source.url・source.archive_url（同じものを取れる場所） |
 
 ## 訂正・削除の申し出
 

@@ -640,7 +640,7 @@ CREATE TABLE pub.media_collection (
   note              TEXT,
   CHECK (from_date <= to_date)
 );
-COMMENT ON TABLE pub.media_collection IS '媒体の取得範囲';
+COMMENT ON TABLE pub.media_collection IS '媒体の確認範囲';
 
 CREATE TABLE pub.activity (
   id              TEXT PRIMARY KEY CHECK (id ~ '^AC[0-9]{6,}$'),

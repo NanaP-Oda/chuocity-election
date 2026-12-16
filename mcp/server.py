@@ -544,6 +544,8 @@ def add_date_sources(c: sqlite3.Connection, table: str, items: list[dict], key: 
 # 議会の外の活動（サイトの議員のページの「その他の活動」と同じ版の判定・同じ数え方。ui/site_v1/tools/person_json.py）
 ACTIVITY_RV = "RV0005"   # 暫定版 第3版（12/16 R49。議長の公務を数える）。前は RV0004（第2版）
 ACTIVITY_VERDICTS = ("数える", "保留", "数えない", "参考（公務）", "参考（本業）")
+# 確認できた範囲の表示（列挙の値 media_collection.completeness を、取り方の言葉を使わない表示にする。サイトと同じ。12/16 R51K）
+COMPLETENESS_LABEL = {"取り切った": "確認済み", "一部": "一部", "未取得": "未確認"}
 NOTE_ACTIVITY_COUNT = ("activities_counted は、議員本人が公開した発信（ブログ・X・ホームページなど）から、運営者が定めた暫定の数え方で"
                        "「数える」と判定した議会の外の活動の件数です。収集した範囲の発信だけを数えており、発信の多い議員ほど多くなります。"
                        "内訳と一覧は get_member_activities で参照できます。")
@@ -701,6 +703,8 @@ def get_member_activities(
         colls = rows(c, """SELECT ma.platform, ma.url, mc.from_date, mc.to_date, mc.completeness, mc.source_id
                              FROM media_collection mc JOIN media_account ma ON ma.id = mc.media_account_id
                             WHERE ma.person_id = ? ORDER BY ma.id, mc.from_date""", [pid])
+        for cl in colls:
+            cl["completeness"] = COMPLETENESS_LABEL.get(cl["completeness"], cl["completeness"])
         where, args = ["j.person_id = ?", "j.rubric_version_id = ?"], [pid, ACTIVITY_RV]
         if verdict != "すべて":
             where.append("j.verdict = ?")
@@ -746,7 +750,7 @@ def get_member_activities(
                     "議長の在任中に議長として行った公務（特別区議会議長会など）は「数える」に含めています（議長は本会議・委員会での発言が少なくなるため。"
                     "副議長の公務は含みません）。ほかの議会の公務（委員会の行政視察など）は参考（公務）です。"
                     "議長の公務の kind は元の種類（その他・公務の視察・見学など）のままです。",
-                    "collections は、発信を収集した媒体と期間です。収集した範囲の発信だけを数えており、発信の多い議員ほど件数が多くなります。"
+                    "collections は、発信を収集した媒体と期間です（completeness は 確認済み・一部・未確認）。収集した範囲の発信だけを数えており、発信の多い議員ほど件数が多くなります。"
                     "件数を比べる際はその旨を添えてください。",
                     "reason は判定の理由を運営者が書き直した文で、発信の本文の引用ではありません。本文は出典（sources の URL）で確認してください。",
                     "date は活動の日（幅でしか分からないものは「最も早い日〜最も遅い日」）、date_note は日付の補足です。"])

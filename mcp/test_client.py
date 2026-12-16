@@ -136,6 +136,14 @@ CALLS = [
     ("get_member_activities", {"person_id": "P0027", "verdict": "参考（公務）"}),
     ("get_member_activities", {"person_id": "P0027", "verdict": "数える", "year": 2026, "limit": 50}),
     ("get_member", {"person_id": "P0027"}),
+    # 12/16 R50（note 3 人と選挙ドットコム内ブログ P0025 の本文を読んだ）：第3版で数えた数 P0012 133→135・P0025 58→59・P0002 94・P0003 943
+    ("get_member", {"person_id": "P0012"}),
+    ("get_member_activities", {"person_id": "P0002", "limit": 1}),
+    ("get_member_activities", {"person_id": "P0003", "limit": 1}),
+    ("get_member_activities", {"person_id": "P0025", "verdict": "数える", "year": 2023, "limit": 50}),
+    # 12/16 R50K（§50 への検証の直し）：P0012 135→136（要望書の提出は調査と同じ件・日付が以前だけの区民相談 2 を数える）、
+    # P0005 196→195（題名と日付だけの AC001479 を保留）
+    ("get_member_activities", {"person_id": "P0005", "verdict": "保留", "year": 2024, "limit": 50}),
 ]
 
 # 断るべき呼び出しのうち、断りの文に行き先の ID を添えるもの（12/16 R46K）。断らない・行き先が無いと NG
@@ -159,7 +167,17 @@ EXPECT = {
     ("get_member_petitions", "P0035"): lambda b: b["counts"]["前の任期"] == 1,
     ("get_member", "P0035"): lambda b: len(b["member"]["candidacies"]) == 2,
     ("search_members", "二瓶"): lambda b: [i["person_id"] for i in b["items"]] == ["P0035"],
-    ("get_member_activities", "P0012"): lambda b: bool(b["collections"]) and all("method" not in c for c in b["collections"]),
+    ("get_member_activities", "P0012"): lambda b: (bool(b["collections"]) and all("method" not in c for c in b["collections"])
+                                                   and b["summary"]["total_counted"] == 136
+                                                   and all(c["completeness"] == "確認済み" for c in b["collections"] if c["platform"] in ("note", "web"))),
+    ("get_member", "P0012"): lambda b: b["member"]["counts"]["activities_counted"] == 136,
+    ("get_member_activities", "P0005"): lambda b: (b["summary"]["total_counted"] == 195
+                                                   and "AC001479" in {i["activity_id"] for i in b["items"]}),
+    ("get_member_activities", "P0002"): lambda b: b["summary"]["total_counted"] == 94,
+    ("get_member_activities", "P0003"): lambda b: b["summary"]["total_counted"] == 943,
+    # 2023-03-17 の区政報告会（AC001752）を本文の日で数えるに（第3版だけ）
+    ("get_member_activities", "P0025"): lambda b: (b["summary"]["total_counted"] == 59
+                                                   and "AC001752" in {i["activity_id"] for i in b["items"]}),
     ("get_member", "P0016"): lambda b: (b["member"]["counts"]["activities_counted"] == 208
                                         and any(r.get("date_source_ids") for a in b["member"]["affiliations"] for r in a["roles"])
                                         and any(m.get("date_source_ids") for m in b["member"]["committees"])),
