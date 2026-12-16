@@ -325,6 +325,8 @@ def verify_public(conn, out: Path) -> bool:
     # 3. 配らない文字が混ざっていない（全部のファイルの中身を探す）
     secrets, in_minutes = withheld_values(conn)
     secrets = secrets | in_minutes          # 会議録の原文も配らないので、会議録にもある値も探す
+    # 挨拶だけの投稿の本文など、誰の文にも出る決まり文句は、公開の文（本人のブログの題など）に同じ並びがあっても漏れではないので探さない（12/16）
+    secrets -= {"ありがとうございました。"}
     blob = {p: p.read_text(encoding="utf-8-sig") for p in out.rglob("*") if p.is_file()}
     hits = [(p.relative_to(out).as_posix(), x[:30]) for p, txt in blob.items() for x in secrets if x in txt]
     ok(f"配らない文字（{len(secrets)} 件）がどのファイルにも無い", not hits, f"{hits[:5]}")
