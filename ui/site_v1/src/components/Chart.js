@@ -27,12 +27,15 @@ export function Legend(series) {
 /**
  * 折れ線（横は年）。PC 用（幅 720）とスマホ用（幅 360・目盛り 10 年おき）の 2 枚を作り、CSS で片方だけ見せる
  * （SVG は縮むと文字も縮むので、狭い画面用に描き分ける。横にはみ出さない）。
- * @param {{series:{name:string,color:string,dash?:boolean,pts:{x:number,y:number}[]}[], fmt:(v:number)=>string,
- *          label:string, refs?:{x:number,text:string}[], zero?:boolean}} p
- *   fmt は目盛りとホバーの数の書き方。refs は縦の点線（定義の変わり目など）。label は読み上げ用の説明
+ * @param {{series:{name:string,color:string,dash?:boolean,pts:{x:number,y:number|null}[]}[], fmt:(v:number)=>string,
+ *          tipFmt?:(v:number)=>string, xunit?:string, label:string, refs?:{x:number,text:string}[], zero?:boolean}} p
+ *   fmt は目盛りの数の書き方、tipFmt はホバーの数の書き方（無ければ fmt）。xunit はホバーの横の値の後ろ（既定「年」。年度の値は「年度」）。
+ *   y が null の点は値の無い年：線をそこで切る（前後どちらともつながらない点は、小さな丸で示す）。
+ *   refs は縦の点線（定義の変わり目など）。label は読み上げ用の説明
  */
-export function LineChart({ series, fmt, label, refs = [], zero = false }) {
-  const pts = series.flatMap((s) => s.pts);
+export function LineChart({ series, fmt, tipFmt, xunit = "年", label, refs = [], zero = false }) {
+  const tf = tipFmt ?? fmt;
+  const pts = series.flatMap((s) => s.pts.filter((p) => p.y != null));
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y);
   const x0 = Math.min(...xs), x1 = Math.max(...xs);
   let y0 = Math.min(...ys), y1 = Math.max(...ys);
@@ -55,7 +58,9 @@ export function LineChart({ series, fmt, label, refs = [], zero = false }) {
     for (let x = Math.ceil(x0 / xstep) * xstep; x <= x1; x += xstep) xt.push(x);
     if (!xt.includes(x0) && xt[0] - x0 >= xstep * 0.8) xt.unshift(x0);
     if (!xt.includes(x1) && x1 - xt[xt.length - 1] >= xstep * 0.8) xt.push(x1);
-    const xticks = join(xt, (x) => `<text x="${X(x).toFixed(1)}" y="${H - 8}" class="chart__xtick">${x}</text>`);
+    // 横の目盛りが年度の時は、目盛りの行の左端（縦の目盛りの下）に「年度」と書く
+    const xticks = join(xt, (x) => `<text x="${X(x).toFixed(1)}" y="${H - 8}" class="chart__xtick">${x}</text>`) +
+      (xunit !== "年" ? `<text x="${L - 6}" y="${H - 8}" class="chart__ytick">${esc(xunit)}</text>` : "");
     const refl = join(refs, (r) => {
       const x = X(r.x);
       const right = x + 4 + r.text.length * 11 > W - R;   // 右にはみ出す時は線の左に書く
@@ -63,9 +68,18 @@ export function LineChart({ series, fmt, label, refs = [], zero = false }) {
         `<text x="${(right ? x - 4 : x + 4).toFixed(1)}" y="${T + 10}" class="chart__reftext"${right ? ` text-anchor="end"` : ""}>${esc(r.text)}</text>`;
     });
     const lines = join(series, (s) => {
-      const d = s.pts.map((p, i) => `${i ? "L" : "M"}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join("");
-      const hits = join(s.pts, (p) => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="7" class="chart__hit"><title>${esc(`${p.x}年　${s.name}　${fmt(p.y)}`)}</title></circle>`);
-      return `<path d="${d}" fill="none" stroke="${esc(s.color)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${s.dash ? ` stroke-dasharray="5 4"` : ""}/>${hits}`;
+      // 値の無い年（y が null）で線を切る
+      const runs = [[]];
+      for (const p of s.pts) {
+        if (p.y == null) { if (runs[runs.length - 1].length) runs.push([]); }
+        else runs[runs.length - 1].push(p);
+      }
+      const d = runs.filter((r) => r.length > 1)
+        .map((r) => r.map((p, i) => `${i ? "L" : "M"}${X(p.x).toFixed(1)},${Y(p.y).toFixed(1)}`).join("")).join("");
+      const dots = join(runs.filter((r) => r.length === 1), (r) =>
+        `<circle cx="${X(r[0].x).toFixed(1)}" cy="${Y(r[0].y).toFixed(1)}" r="2.5" fill="${esc(s.color)}"/>`);
+      const hits = join(s.pts.filter((p) => p.y != null), (p) => `<circle cx="${X(p.x).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="7" class="chart__hit"><title>${esc(`${p.x}${xunit}　${s.name}　${tf(p.y)}`)}</title></circle>`);
+      return (d ? `<path d="${d}" fill="none" stroke="${esc(s.color)}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"${s.dash ? ` stroke-dasharray="5 4"` : ""}/>` : "") + `${dots}${hits}`;
     });
     return `<svg class="chart__svg ${cls}" viewBox="0 0 ${W} ${H}" ${hidden ? `aria-hidden="true"` : `role="img" aria-label="${esc(label)}"`}>` +
       `${grid.join("")}${xticks}${refl}${lines}</svg>`;
@@ -98,5 +112,8 @@ export function BarChartH({ rows, fmt, label }) {
     });
     return `<svg class="chart__svg ${cls}" viewBox="0 0 ${W} ${H}" ${hidden ? `aria-hidden="true"` : `role="img" aria-label="${esc(label)}"`}>${bars}</svg>`;
   };
-  return `<figure class="chart">${draw(720, 150, 70, "chart__svg--w", false)}${draw(360, 106, 56, "chart__svg--n", true)}</figure>`;
+  // 名前の欄の幅は、いちばん長い名前に合わせる（字の大きさ 12・全角 1 字 12、半角 0.6 字。太字の分と棒との間 6 を足す）。棒はその分長くなる
+  const nameW = Math.max(...rows.map((r) => [...String(r.name)].reduce((a, ch) => a + (ch.codePointAt(0) < 0x1100 ? 0.6 : 1), 0)));
+  const gut = (W) => Math.round(Math.min(Math.max(nameW * 12 * 1.08 + 12, 40), W * 0.45));
+  return `<figure class="chart">${draw(720, gut(720), 70, "chart__svg--w", false)}${draw(360, gut(360), 56, "chart__svg--n", true)}</figure>`;
 }

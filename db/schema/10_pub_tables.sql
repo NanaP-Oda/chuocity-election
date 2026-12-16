@@ -1004,47 +1004,221 @@ COMMENT ON TABLE pub.column_license IS '列ごとの配り方とライセンス�
 -- 持つのは出典の表に載っている値だけ。割合・合計・順位など、こちらで計算した値は持たない（サイトで計算し、計算した値と示す）
 -- 時点の値（○年○月○日現在）は as_of、期間の値（○年中）は period_start・period_end。time_text は出典の書き方のまま
 -- 2026-12-12 暮らし（世帯・住まい・子育て・教育・高齢・外国人住民）：分野 field と区分 category を足し、指標・単位・範囲（外国人）を広げた
+-- 2026-12-15 KH3（昼夜間人口・地価・交通・施設・安全・防災・財政・投票率）：分野は表 stat_field に移した（ページと 1 対 1）。
+--   指標・単位・範囲・年齢区分の許可リストは外した（分野が増えて数百になるため。決まりは checks.sql 2-21 で確かめる）。
+--   地域の細かさ area_level（都・区部・区・選挙区・地域・町丁・投票区・消防署）と町丁のコード chocho_code（表 chocho）を足した。
+--   割合の 0〜100・0 以上・期間の指標の決まりは、人口・暮らしの分野だけに掛ける（変動率・比率・収支は負や 100 超がある）
+
+-- 分野（サイトの「中央区の基本情報」のページと 1 対 1。並びはメニューの順）
+CREATE TABLE pub.stat_field (
+  field             TEXT PRIMARY KEY,              -- 分野の名前（stat_value・facility の field）
+  sort_order        INT NOT NULL UNIQUE,           -- メニューの順
+  page_path         TEXT NOT NULL UNIQUE CHECK (page_path ~ '^kihon/[a-z_]+\.html$'),  -- サイトのページ
+  page_title        TEXT NOT NULL,                 -- ページの見出し
+  note              TEXT
+);
+COMMENT ON TABLE pub.stat_field IS '区の基本情報の分野（サイトの「中央区の基本情報」の分野のページと 1 対 1）';
+
+-- 中央区の町丁（区の「町丁別の地域区分」。地域〈京橋・日本橋・月島〉の当て方の元）
+CREATE TABLE pub.chocho (
+  code              TEXT PRIMARY KEY CHECK (code ~ '^13102[0-9]{5}$'),  -- 区の町丁コード（10 桁）
+  name              TEXT NOT NULL UNIQUE,          -- 町丁の名前（数字は半角。例：銀座1丁目・明石町）
+  kuni_code         TEXT CHECK (kuni_code ~ '^13102[0-9]{4,6}$'),     -- 国勢調査の小地域コード
+  chiiki            TEXT CHECK (chiiki IN ('京橋地域','日本橋地域','月島地域')),  -- 地域（決まらない所は空）
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),
+  note              TEXT
+);
+COMMENT ON TABLE pub.chocho IS '中央区の町丁と地域（京橋・日本橋・月島）の対応。町丁の値を地域ごとに足す時の元';
+
 CREATE TABLE pub.stat_value (
   id                TEXT PRIMARY KEY CHECK (id ~ '^SV[0-9]{6,}$'),
-  field             TEXT NOT NULL CHECK (field IN ('人口','暮らし')),  -- 分野（サイトの「中央区の基本情報」のページ。12/12 に足した）
+  field             TEXT NOT NULL REFERENCES pub.stat_field(field),  -- 分野（サイトの「中央区の基本情報」のページ）
   stat_name         TEXT NOT NULL,                 -- 統計の名前（出典の名前のまま。例：住民基本台帳による東京都の世帯と人口）
   stat_table        TEXT,                          -- 出典の表の名前（例：第9-1表 区市町村年齢3区分別人口）
-  measure           TEXT NOT NULL CHECK (measure IN ('人口','世帯数','人口の構成比',
-                      '他県からの転入数','他県への転出数','他県との移動増減','都内間の転入数','都内間の転出数','都内間の移動増減',
-                      '出生数','死亡数','自然増減',
-                      '一般世帯数','一般世帯の1世帯当たり人員','住宅数',
-                      '保育所数','保育所の定員','保育所の入所児童数','就学前児童人口','保育サービス利用児童数','保育サービス利用率','待機児童数',
-                      '児童館数','学童クラブ数','学童クラブの定員','学童クラブの登録児童数',
-                      '小学校数','小学校の学級数','小学校の児童数','中学校数','中学校の学級数','中学校の生徒数',
-                      '第1号被保険者数','要介護（要支援）認定者数','外国人人口')),
-  area              TEXT NOT NULL,                 -- 地域（中央区・京橋地域・千代田区・区部 など）
-  area_code         TEXT CHECK (area_code ~ '^[0-9]{5}$'),  -- 全国地方公共団体コード（区・区部。区の中の地域は空）
-  population_scope  TEXT NOT NULL CHECK (population_scope IN ('総数','日本人','外国人')),  -- 総数＝外国人を含む
-  age_group         TEXT NOT NULL DEFAULT '全年齢' CHECK (age_group IN ('全年齢','0〜14歳','15〜64歳','65歳以上')),
-  category          TEXT NOT NULL DEFAULT '総数',  -- 区分（世帯人員1人・持ち家・公立・中国 など。分けない値は「総数」）
+  measure           TEXT NOT NULL,                 -- 指標（人口・地価公示価格・刑法犯の認知件数 など。何の数かが分かる名前）
+  area              TEXT NOT NULL,                 -- 地域（中央区・京橋地域・千代田区・区部・銀座1丁目・第1投票区（京橋プラザ）など）
+  area_level        TEXT NOT NULL CHECK (area_level IN ('都','区部','区','選挙区','地域','町丁','投票区','消防署')),  -- 地域の細かさ
+  area_code         TEXT CHECK (area_code ~ '^13[0-9]{3}$'),  -- 全国地方公共団体コード（都・区部・区だけ。区の中は空）
+  chocho_code       TEXT REFERENCES pub.chocho(code),         -- 町丁のコード（area_level が町丁の時。町丁不詳などは空）
+  population_scope  TEXT NOT NULL,                 -- 範囲（総数＝外国人を含む・日本人・外国人、事業所の民営 など）
+  age_group         TEXT NOT NULL DEFAULT '全年齢', -- 年齢区分（0〜14歳・20歳代・1年〈学年〉など）
+  category          TEXT NOT NULL DEFAULT '総数',  -- 区分（世帯人員1人・持ち家・公立・中国 など。分けない値と合計は「総数」）
   as_of             DATE,                          -- 時点（○年○月○日現在）
-  period_start      DATE,                          -- 期間（○年中）のはじめ
+  period_start      DATE,                          -- 期間（○年中・○年度）のはじめ
   period_end        DATE,                          -- 期間のおわり
   time_text         TEXT NOT NULL,                 -- 出典の書き方（令和8年1月1日現在・令和7年中 など）
   value             NUMERIC NOT NULL,
-  unit              TEXT NOT NULL CHECK (unit IN ('人','世帯','%','戸','施設','校','学級')),
+  unit              TEXT NOT NULL CHECK (unit <> '' AND unit !~ '[（）()]'),  -- 単位だけ（税込などの注は note に）
   source_id         TEXT NOT NULL REFERENCES pub.source(id),
   note              TEXT,
   CHECK ((as_of IS NULL) <> (period_start IS NULL)),
   CHECK ((period_start IS NULL) = (period_end IS NULL)),
   CHECK (period_start IS NULL OR period_start <= period_end),
-  CHECK ((unit = '%') = (measure IN ('人口の構成比','保育サービス利用率'))),
-  CHECK (unit <> '%' OR (value >= 0 AND value <= 100)),
+  CHECK ((area_code IS NOT NULL) = (area_level IN ('都','区部','区'))),
+  CHECK (chocho_code IS NULL OR area_level = '町丁'),
+  CHECK (field NOT IN ('人口','暮らし') OR (unit = '%') = (measure IN ('人口の構成比','保育サービス利用率'))),
+  CHECK (field NOT IN ('人口','暮らし') OR unit <> '%' OR (value >= 0 AND value <= 100)),
   CHECK (measure <> '人口の構成比' OR age_group <> '全年齢'),
-  CHECK ((period_start IS NOT NULL) = (measure IN ('他県からの転入数','他県への転出数','他県との移動増減','都内間の転入数',
+  CHECK (field NOT IN ('人口','暮らし') OR (period_start IS NOT NULL) = (measure IN ('他県からの転入数','他県への転出数','他県との移動増減','都内間の転入数',
                                                   '都内間の転出数','都内間の移動増減','出生数','死亡数','自然増減'))),
   CHECK ((population_scope = '外国人') = (measure = '外国人人口')),
-  CHECK (measure NOT LIKE '%増減' OR unit = '人'),
-  CHECK (measure LIKE '%増減' OR value >= 0),
+  CHECK (field NOT IN ('人口','暮らし') OR measure NOT LIKE '%増減' OR unit = '人'),
+  CHECK (field NOT IN ('人口','暮らし') OR measure LIKE '%増減' OR value >= 0),
   UNIQUE (stat_name, measure, area, population_scope, age_group, category, time_text)
 );
 COMMENT ON TABLE pub.stat_value IS '区の基本情報：公的な統計の値（1 行に 1 つの値。出典の表に載っている値だけ）';
-COMMENT ON COLUMN pub.stat_value.population_scope IS '総数（外国人を含む）か日本人か。住民基本台帳に外国人住民が含まれるのは 2012 年 7 月から';
+COMMENT ON COLUMN pub.stat_value.population_scope IS '範囲。人口は総数（外国人を含む）か日本人か（住民基本台帳に外国人住民が含まれるのは 2012 年 7 月から）。事業所は民営・国、地方公共団体など';
 COMMENT ON COLUMN pub.stat_value.time_text IS '出典の書き方の時点・期間（令和8年1月1日現在・令和7年中 など）';
-COMMENT ON COLUMN pub.stat_value.field IS '分野（人口・暮らし）。サイトの「中央区の基本情報」の分野のページと同じ';
-COMMENT ON COLUMN pub.stat_value.category IS '区分（世帯人員・家族類型・住宅の所有の関係・建て方・公立と私立・国籍など）。分けない値は「総数」';
+COMMENT ON COLUMN pub.stat_value.field IS '分野（表 stat_field。サイトの「中央区の基本情報」の分野のページと同じ）';
+COMMENT ON COLUMN pub.stat_value.category IS '区分（世帯人員・家族類型・住宅の所有の関係・建て方・公立と私立・国籍など）。分けない値と、区分の合計は「総数」（学校の国公私立の合計は「国公私立計」）';
+COMMENT ON COLUMN pub.stat_value.area_level IS '地域の細かさ：都（東京都）・区部・区（23区の各区）・選挙区（衆議院の小選挙区）・地域（京橋・日本橋・月島）・町丁・投票区（在外選挙人を含む）・消防署（管轄区域）';
+
+-- 施設・場所の一覧（区の基本情報の地図と一覧。同じ場所が分野をまたいで出る時は facility_key が同じ）
+-- 一覧を数えた件数は持たない（サイト・MCP で数えて「計算した値」と示す）
+CREATE TABLE pub.facility (
+  id                TEXT PRIMARY KEY CHECK (id ~ '^FC[0-9]{6,}$'),
+  field             TEXT NOT NULL REFERENCES pub.stat_field(field),  -- どの分野のページの一覧か
+  facility_key      TEXT NOT NULL,                 -- 同じ場所をまとめる鍵（名前をそろえた形。名前が同じでも 250m より離れていれば別の鍵）
+  kind              TEXT NOT NULL,                 -- 種類（小学校・交番・指定緊急避難場所・区立駐輪場・地価公示の標準地 など）
+  name              TEXT NOT NULL,                 -- 出典の名前
+  address           TEXT,                          -- 所在地（出典の書き方）
+  chiiki            TEXT CHECK (chiiki IN ('京橋地域','日本橋地域','月島地域','区外')),  -- 地域（所在地の町丁から当てた）
+  lat               NUMERIC CHECK (lat BETWEEN 20 AND 46),
+  lon               NUMERIC CHECK (lon BETWEEN 122 AND 154),
+  coord_source      TEXT,                          -- 緯度・経度の出どころ（出典の緯度・経度・国土数値情報から計算した位置 など）
+  as_of             DATE,                          -- 時点（分かる時だけ）
+  time_text         TEXT,                          -- 時点の出典の書き方（時点の明記なし・2022年 など）
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),
+  detail            TEXT,                          -- 種類ごとの項目（JSON。定員・災害の種類・設置者・用途地域 など）
+  note              TEXT,
+  CHECK ((lat IS NULL) = (lon IS NULL)),
+  CHECK (lat IS NULL OR coord_source IS NOT NULL),
+  CHECK (detail IS NULL OR detail LIKE '{%}')
+);
+COMMENT ON TABLE pub.facility IS '区の基本情報：施設・場所の一覧（学校・交番・避難場所・駐輪場・投票所・駅・地価の地点・バスの系統 など）';
+
+-- 区の基本情報の出来事（交通の新線・BRT の計画などの年表）
+CREATE TABLE pub.stat_event (
+  id                TEXT PRIMARY KEY CHECK (id ~ '^EV[0-9]{4,}$'),
+  field             TEXT NOT NULL REFERENCES pub.stat_field(field),
+  project           TEXT NOT NULL,                 -- 何の出来事か（都心部・臨海地域地下鉄・東京BRT など）
+  date_earliest     DATE NOT NULL,                 -- 日付（月までしか分からない時は月のはじめ〜おわり）
+  date_latest       DATE NOT NULL,
+  date_text         TEXT NOT NULL,                 -- 出典の書き方（令和4年11月 など）
+  event             TEXT NOT NULL,
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),
+  note              TEXT,
+  CHECK (date_earliest <= date_latest)
+);
+COMMENT ON TABLE pub.stat_event IS '区の基本情報：出来事の年表（計画の決定・開業の予定 など。出典の書き方のまま）';
+
+-- =====================================================================
+-- L. 請願と紹介議員（2026-12-15）
+-- =====================================================================
+-- 区議会の「請願の件名と審査結果」の一覧の請願（平成23年5月〜）。1 つの請願が 2 つの委員会に付託された時は a・b の 2 行
+-- 紹介議員は一覧に載っていないため、会議録で紹介議員として言及された議員を petition_introducer に持つ（運営者 12/15）。
+--   status「紹介議員」は、名前を挙げた言及（本人の発言・他の発言者・委員長の報告〈追加〉）と、議事の流れ
+--   （委員長が紹介議員の趣旨説明を求めた後に説明した）の両方（運営者 12/15：議事の流れも紹介議員に数える）。
+--   status「取消し」（紹介議員を取り消した記録が最後のもの）は持つが、サイト・MCP に出さず、数えない（運営者 12/15）
+CREATE TABLE pub.petition (
+  id                     TEXT PRIMARY KEY CHECK (id ~ '^PT[0-9]{4,}$'),
+  petition_no            TEXT NOT NULL UNIQUE CHECK (petition_no ~ '^(H23|H27|R01|R05)-[0-9]{2}[a-z]?$'),  -- 一覧の任期と番号（R05-01。2 つの委員会は H23-03a・b）
+  petition_key           TEXT NOT NULL CHECK (petition_key ~ '^(H23|H27|R01|R05)-[0-9]{2}$'),            -- 請願の単位（H23-03a・b は H23-03）
+  term_code              TEXT NOT NULL CHECK (term_code IN ('H23','H27','R01','R05')),
+  term_label             TEXT NOT NULL,                 -- 一覧の任期の区切り（令和5年5月〜現在 など）
+  number                 INT NOT NULL CHECK (number > 0),
+  title                  TEXT NOT NULL,                 -- 一覧の件名のまま
+  received_on            DATE NOT NULL,                 -- 受理
+  referred_on            DATE,                          -- 付託
+  committee              TEXT,                          -- 付託された委員会（「委員会」を除いた名前。付託の前に取り下げた時は空）
+  committee_decided_on   DATE,
+  committee_result       TEXT CHECK (committee_result IN ('採択','趣旨採択','不採択','取下げ','審議未了','審査中')),
+  plenary_decided_on     DATE,
+  plenary_result         TEXT CHECK (plenary_result IN ('採択','趣旨採択','不採択','取下げ','審議未了','審査中')),
+  bill_id                TEXT REFERENCES pub.bill(id),  -- 議決の記録（pub.bill の請願）と件名が一致したものだけ
+  introducer_status      TEXT NOT NULL CHECK (introducer_status IN ('確認できた','確認できていない')),  -- 会議録で紹介議員の言及を確認できたか
+  unconfirmed_reason     TEXT,                          -- 確認できていない時の事情
+  unconfirmed_source_id  TEXT REFERENCES pub.source(id),
+  source_id              TEXT NOT NULL REFERENCES pub.source(id),   -- 請願の件名と審査結果の一覧
+  note                   TEXT,
+  CHECK (substr(petition_no, 1, 6) = petition_key),
+  CHECK (substr(petition_key, 1, 3) = term_code),
+  CHECK ((introducer_status = '確認できていない') = (unconfirmed_reason IS NOT NULL)),
+  CHECK (unconfirmed_source_id IS NULL OR introducer_status = '確認できていない')
+);
+COMMENT ON TABLE pub.petition IS '請願（区議会の「請願の件名と審査結果」の一覧。2 つの委員会に付託された請願は委員会ごとに 1 行）';
+COMMENT ON COLUMN pub.petition.introducer_status IS '会議録で紹介議員の言及を確認できたか（議事の流れによるものを含む）。確認できていない請願にも紹介議員はいる（会議録に名前が出ていない）';
+
+CREATE TABLE pub.petition_introducer (
+  id               TEXT PRIMARY KEY CHECK (id ~ '^PTI[0-9]{4,}$'),
+  petition_id      TEXT NOT NULL REFERENCES pub.petition(id),
+  person_id        TEXT NOT NULL REFERENCES pub.person(id),
+  status           TEXT NOT NULL CHECK (status IN ('紹介議員','取消し')),   -- 取消し：最後の記録が紹介議員の取消し（サイト・MCP に出さない・数えない）
+  evidence_kind    TEXT NOT NULL CHECK (evidence_kind IN ('本人の発言','他の発言者が名前を挙げる','委員長の報告（追加）','議事の流れ','委員長の報告（取消し）')),
+  name_in_minutes  TEXT,                                   -- 会議録の表記（姓だけのことがある）
+  meeting_name     TEXT NOT NULL,
+  held_on          DATE NOT NULL,
+  quote            TEXT NOT NULL,                          -- 会議録の該当の発言（原文のまま。前後を「…」で省いたもの）
+  speech_id        TEXT REFERENCES pub.speech(id),         -- 本人の発言が pub.speech にある時（2019年6月以降）
+  source_id        TEXT NOT NULL REFERENCES pub.source(id), -- 会議録
+  note             TEXT,
+  UNIQUE (petition_id, person_id),
+  CHECK ((status = '取消し') = (evidence_kind = '委員長の報告（取消し）'))
+);
+COMMENT ON TABLE pub.petition_introducer IS '請願の紹介議員（会議録で紹介議員として言及された議員。請願×議員で 1 行。根拠は最も確かな言及 1 つ）';
+COMMENT ON COLUMN pub.petition_introducer.evidence_kind IS '本人の発言／他の発言者が名前を挙げる／委員長の報告（追加）＝名前を挙げた言及。議事の流れ＝委員長が紹介議員の趣旨説明を求めた後に説明した（名前を挙げた文は無い）';
+
+-- =====================================================================
+-- M. 立候補予定者（政党の公式の発表。2026-12-15）
+-- =====================================================================
+-- 次の選挙（2027年4月）の立候補予定者のうち、政党が公式に発表した公認・推薦・支持だけ。報道・SNS は材料にしない。
+-- 立候補の届出ではないので pub.candidacy（届出・結果）とは分ける。発表が取り消されたら行を消さず status を「取消」に
+CREATE TABLE pub.announced_candidate (
+  id               TEXT PRIMARY KEY CHECK (id ~ '^CP[0-9]{4,}$'),
+  election_kind    TEXT NOT NULL CHECK (election_kind IN ('区議選','区長選')),
+  election_id      TEXT REFERENCES pub.election(id),       -- 区議選は E2027。区長選は pub.election に行が無いので空
+  person_id        TEXT REFERENCES pub.person(id),         -- DB に既にいる人だけ（新人は空）
+  announced_name   TEXT NOT NULL,                          -- 発表の表記
+  announced_kana   TEXT NOT NULL,                          -- 発表のよみ（並びに使う）
+  incumbency       TEXT CHECK (incumbency IN ('現','新','元')),  -- 発表の表記（記載なしは空）
+  term_count       INT CHECK (term_count > 0),             -- 発表の期別
+  age              INT CHECK (age BETWEEN 25 AND 120),     -- 発表の年齢
+  age_basis        TEXT,                                   -- その年齢がいつの時点か
+  occupation       TEXT,                                   -- 発表の職業・肩書
+  status           TEXT NOT NULL DEFAULT '予定' CHECK (status IN ('予定','取消')),
+  source_id        TEXT NOT NULL REFERENCES pub.source(id),
+  note             TEXT,
+  CHECK ((election_kind = '区議選') = (election_id IS NOT NULL)),
+  CHECK ((age IS NULL) = (age_basis IS NULL))
+);
+COMMENT ON TABLE pub.announced_candidate IS '立候補予定者（政党が公式に発表した公認・推薦・支持。立候補の届出ではない）';
+
+CREATE TABLE pub.announced_endorsement (
+  id               TEXT PRIMARY KEY CHECK (id ~ '^CPE[0-9]{4,}$'),
+  candidate_id     TEXT NOT NULL REFERENCES pub.announced_candidate(id),
+  org_id           TEXT NOT NULL REFERENCES pub.org(id),   -- 発表した政党（kind＝政党）
+  kind             TEXT NOT NULL CHECK (kind IN ('公認','推薦','支持')),
+  announced_on     DATE,                                   -- 最初の発表の日（記載が無ければ空）
+  as_of            DATE,                                   -- 発表に書かれた「○○現在」の日
+  retrieved_on     DATE,                                   -- 「○○現在」が無い発表を取得した日
+  source_id        TEXT NOT NULL REFERENCES pub.source(id),
+  note             TEXT,
+  UNIQUE (candidate_id, org_id, kind),
+  CHECK (announced_on IS NOT NULL OR as_of IS NOT NULL OR retrieved_on IS NOT NULL)
+);
+COMMENT ON TABLE pub.announced_endorsement IS '立候補予定者の公認・推薦・支持（政党の発表ごと）。ほかの出典は fact_source';
+
+CREATE TABLE pub.party_announcement (
+  id                      TEXT PRIMARY KEY CHECK (id ~ '^CPP[0-9]{2,}$'),
+  party_name              TEXT NOT NULL UNIQUE,            -- 政党の正式名（「その他の政党・政治団体」は 1 行にまとめる）
+  party_kana              TEXT NOT NULL,                   -- 並び（五十音。「その他」は最後）
+  org_id                  TEXT REFERENCES pub.org(id),
+  publisher               TEXT NOT NULL,                   -- 探した発表の出し手（党本部・都連など）
+  kugi_status             TEXT NOT NULL CHECK (kugi_status IN ('発表あり','発表は見つかっていない','確認できていない')),
+  kucho_status            TEXT NOT NULL CHECK (kucho_status IN ('発表あり','発表は見つかっていない','確認できていない')),
+  latest_announcement_on  DATE,                            -- 確かめた発表（中央区に限らない）のうち最新の日
+  searched                TEXT NOT NULL,                   -- 探した所
+  source_id               TEXT REFERENCES pub.source(id),  -- 探した発表（ほかは fact_source）。探した所に保存物が無い政党は空
+  note                    TEXT
+);
+COMMENT ON TABLE pub.party_announcement IS '政党ごとの立候補予定者の発表の状況（中央区の区議選・区長選。「発表は見つかっていない」は公認が無いという意味ではない）';

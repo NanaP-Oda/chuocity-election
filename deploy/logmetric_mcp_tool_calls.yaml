@@ -1,0 +1,23 @@
+# Cloud Logging のログベースの指標：本番の MCP（chuocity-mcp）の道具の呼び出し数（道具・エラーの有無ごと）
+# 材料は mcp/server.py の log_tool_call が出す JSON の 1 行（jsonPayload.event = mcp_tool_call）。引数・IP は入っていない
+# 作り方は deploy/README.md の「アクセスの集計」（運営者の OK の後に打つ）
+name: mcp_tool_calls
+description: MCP の道具の呼び出し数（chuocity-mcp。ラベル tool・error）
+filter: >-
+  resource.type="cloud_run_revision"
+  AND resource.labels.service_name="chuocity-mcp"
+  AND jsonPayload.event="mcp_tool_call"
+metricDescriptor:
+  metricKind: DELTA
+  valueType: INT64
+  unit: "1"
+  labels:
+    - key: tool
+      valueType: STRING
+      description: 道具の名前（登録されていない名前は (unknown)）
+    - key: error
+      valueType: STRING
+      description: エラーで返したか（true / false）
+labelExtractors:
+  tool: EXTRACT(jsonPayload.tool)
+  error: EXTRACT(jsonPayload.error)

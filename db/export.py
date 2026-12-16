@@ -13,8 +13,11 @@ OSS データの選び方（05 §3。12/9 運営者「配布できる範囲で�
                                 どの site の表を「許諾した人の分だけ配る」かは pub.column_license が決める（食い違えば止める）
   priv                          出さない
   withheld.csv                  配らなかったものと、取れる場所（site.v_withheld）
-  会議録の原文                  pub.speech_remark.text・pub.speech.range_start/range_end は空欄で書き出す（DIST_BLANK）。
+  会議録の原文                  pub.speech_remark.text・pub.speech.range_start/range_end・pub.petition_introducer.quote は
+                                空欄で書き出す（DIST_BLANK）。
                                 サイト・MCP では著作権法40条1項により表示するが、配布データには含めない
+  取り方の列                    pub.source.via・pub.media_collection.method は列ごと書き出さない（DIST_OMIT。公開用 SQLite と同じ）。
+                                出典の注記の取り方の言い回しも除く（DIST_REWRITE）
   README.md                     データの説明（column_license から作る）
 書き出した後で必ず確かめる（verify_public）。どれか1つでも NG なら終わりの番号 1
 
@@ -45,6 +48,7 @@ D_PERM = "許諾した人の分だけ配る"
 DIST_BLANK: dict[tuple[str, str], tuple[str, ...]] = {
     ("pub", "speech_remark"): ("text",),
     ("pub", "speech"): ("range_start", "range_end"),
+    ("pub", "petition_introducer"): ("quote",),
 }
 DIST_BLANK_LICENSE = {
     "distribution": "配らない（出典から取れる）",
@@ -52,12 +56,35 @@ DIST_BLANK_LICENSE = {
     "basis": "著作権法40条1項（議会での公開の発言）",
     "pointer": "speech.minutes_url（会議録のその箇所）と speech_remark.remark_no（発言番号）",
 }
+DIST_BLANK_POINTER = {   # 表ごとの取れる場所（無ければ DIST_BLANK_LICENSE の pointer）
+    ("pub", "petition_introducer"): "petition_introducer.speech_id → speech.minutes_url（会議録のその箇所）・source_id → source.url",
+}
+# 配布データに列ごと入れない列（データの取り方。公開用 SQLite の export_sqlite.PUBLIC_OMIT_COLUMNS と同じ）
+DIST_OMIT: dict[tuple[str, str], tuple[str, ...]] = {
+    ("pub", "source"): ("via",),
+    ("pub", "media_collection"): ("method",),
+}
+DIST_OMIT_LICENSE = {
+    "distribution": "配らない（取り方）",
+    "license_note": "出典・投稿の一覧をどう取ったかの記録。配布データと公開用 SQLite には含めない（列ごと除く）",
+    "basis": "データの取り方は公開の物に書かない",
+    "pointer": "source.url（出典そのもの）",
+}
+# 配布データで書き換える文（取り方の言い回しを除く）：(スキーマ, 表, 列) → [(正規表現, 置き換え)]
+DIST_REWRITE: dict[tuple[str, str, str], list[tuple[str, str]]] = {
+    ("pub", "source", "note"): [(r"ログイン済みの専用のブラウザで、読むだけで、?", "")],
+}
+# 配布データのどの文にも出てはいけない、取り方の言葉（checks_sqlite.HOW_WORDS に「ログイン済み」「専用のブラウザ」を足したもの）
+DIST_HOW_WORDS = (r"(?<![A-Za-z])API(?![A-Za-z])|api\.[a-z]|/api/|wp-json|rest_route|fxtwitter|alt=json|/cdx/"
+                  r"|(?<![A-Za-z])RSS(?![A-Za-z])|フィード(?!バック)|sitemap|サイトマップ|lastmod|openSearch|totalResults|X-WP-"
+                  r"|\.xml(?![A-Za-z])|応答の見出し|同じ応答|ログインなし|ログイン済み|専用のブラウザ")
 LICENSE_NAME = "CC BY 4.0"
 ATTRIBUTION = "中央区長・区議会議員選挙Wiki（NanaP Oda）"
 
 
 def export_tables(conn, out: Path, schemas: list[str], blank: dict | None = None) -> list[Path]:
-    """表を CSV に。blank（DIST_BLANK の形）に載った列は値を空欄にする（配布データ用）"""
+    """表を CSV に。blank（DIST_BLANK の形）に載った列は値を空欄にする（配布データ用）。
+    blank を渡した時（配布データ）は、DIST_OMIT の列を除き、DIST_REWRITE の書き換えも当てる"""
     written = []
     for s in schemas:
         for t in csvio.base_tables(conn, s):
@@ -69,6 +96,18 @@ def export_tables(conn, out: Path, schemas: list[str], blank: dict | None = None
             for c in (blank or {}).get((s, t), ()):
                 for d in dicts:
                     d[c] = None
+            if blank:
+                for (s_, t_, c), subs in DIST_REWRITE.items():
+                    if (s_, t_) != (s, t):
+                        continue
+                    for d in dicts:
+                        if isinstance(d.get(c), str):
+                            for rx, rep in subs:
+                                d[c] = re.sub(rx, rep, d[c])
+                omit = DIST_OMIT.get((s, t), ())
+                if omit:
+                    cols = [c for c in cols if c not in omit]
+                    dicts = [{k: v for k, v in d.items() if k not in omit} for d in dicts]
             if blank and (s, t) == ("pub", "column_license"):
                 dicts = blank_license_rows(dicts, blank)
             p = out / s / f"{t}.csv"
@@ -78,17 +117,20 @@ def export_tables(conn, out: Path, schemas: list[str], blank: dict | None = None
 
 
 def blank_license_rows(dicts: list[dict], blank: dict) -> list[dict]:
-    """column_license の行を、空欄にした列に合わせて書き換える（無い行は足す）"""
+    """column_license の行を、空欄にした列（blank）と除いた列（DIST_OMIT）に合わせて書き換える（無い行は足す）"""
     by_key = {(d["schema_name"], d["table_name"], d["column_name"]): d for d in dicts}
-    for (s, t), cols in blank.items():
-        for c in cols:
-            d = by_key.get((s, t, c))
-            if d is None:
-                d = {k: None for k in dicts[0]} | {"schema_name": s, "table_name": t, "column_name": c}
-                dicts.append(d)
-                by_key[(s, t, c)] = d
-            d.update(DIST_BLANK_LICENSE)
-            d["permission_kind"] = None
+    todo = [(s, t, c, DIST_BLANK_LICENSE, DIST_BLANK_POINTER.get((s, t), DIST_BLANK_LICENSE["pointer"]))
+            for (s, t), cols in blank.items() for c in cols]
+    todo += [(s, t, c, DIST_OMIT_LICENSE, DIST_OMIT_LICENSE["pointer"]) for (s, t), cols in DIST_OMIT.items() for c in cols]
+    for s, t, c, lic, pointer in todo:
+        d = by_key.get((s, t, c))
+        if d is None:
+            d = {k: None for k in dicts[0]} | {"schema_name": s, "table_name": t, "column_name": c}
+            dicts.append(d)
+            by_key[(s, t, c)] = d
+        d.update({k: v for k, v in lic.items() if k in d})
+        d["pointer"] = pointer
+        d["permission_kind"] = None
     return dicts
 
 
@@ -178,6 +220,12 @@ def public_readme(conn) -> str:
     lic = conn.execute("""SELECT schema_name, table_name, column_name, distribution, COALESCE(permission_kind, ''),
                                  license_note, COALESCE(pointer, '')
                             FROM pub.column_license ORDER BY schema_name DESC, table_name, column_name""").fetchall()
+    # 配布データで空欄にした列（DIST_BLANK）は、column_license.csv と同じ書き換えを README の表にも当てる
+    keys = ("schema_name", "table_name", "column_name", "distribution", "permission_kind", "license_note", "pointer")
+    rows = blank_license_rows([dict(zip(keys, r)) for r in lic], DIST_BLANK)
+    rows.sort(key=lambda d: (d["table_name"], d["column_name"]))
+    rows.sort(key=lambda d: d["schema_name"], reverse=True)
+    lic = [tuple(d.get(k) or "" for k in keys) for d in rows]
     wh = conn.execute("SELECT withheld_table, kind, count(*) FROM site.v_withheld GROUP BY 1, 2 ORDER BY 1").fetchall()
     L = [
         "# 中央区長・区議会議員選挙Wiki のデータ（配布データ）",
@@ -220,11 +268,14 @@ def public_readme(conn) -> str:
         "",
         "個人の情報（照会の相手の私的な連絡先・訂正を頼んだ人の名前と連絡先）は、サイトにもこのデータにも出しません。",
         "",
+        "出典や投稿の一覧をどう取ったかの記録（`pub/source.csv` の `via`・`pub/media_collection.csv` の `method`）は、列ごと入れていません（サイトの公開用のデータと同じ）。",
+        "",
         "## 質疑（会議録）",
         "",
         "`pub/speech.csv` は質疑（質問と答弁のセット）の一覧、`pub/speech_remark.csv` はその中の発言の一覧です。",
         "1行は1つの発言です。`speech_id`（会議の中の1つの質疑）と `seq`（その中の順）でつながります。",
         "発言の原文（`speech_remark.text`）と、質疑の最初・最後の発言の原文（`speech.range_start`・`range_end`）は、配布データでは空欄です。",
+        "請願の紹介議員の、会議録からの引用（`pub/petition_introducer.csv` の `quote`）も空欄です（会議録のその箇所は `speech_id` → `pub/speech.csv` の `minutes_url`）。",
         "原文は、`pub/speech.csv` の `minutes_url`（中央区議会ホームページの会議録のその箇所）で確認してください。",
         "",
         "## 列ごとの配り方とライセンス",
@@ -283,6 +334,17 @@ def verify_public(conn, out: Path) -> bool:
         h, rs = csvio.read_table(out / s_ / f"{t}.csv")
         filled += [f"{t}.{c}" for c in cols if any(r[h.index(c)] for r in rs)]
     ok("会議録の原文の列（DIST_BLANK）が空欄", not filled, f"{filled}")
+    # 取り方の列（DIST_OMIT）が無い・取り方の言葉（DIST_HOW_WORDS）がどの値にも無い
+    present = [f"{t}.{c}" for (s_, t), cols in DIST_OMIT.items() for c in cols
+               if c in csvio.read_table(out / s_ / f"{t}.csv")[0]]
+    ok("取り方の列（DIST_OMIT）が無い", not present, f"{present}")
+    how_rx = re.compile(DIST_HOW_WORDS)
+    how = []
+    for p in sorted(out.rglob("*.csv")):
+        h, rs = csvio.read_table(p)
+        how += [f"{p.relative_to(out).as_posix()}:{c}「{m.group(0)}」" for r in rs for c, v in zip(h, r)
+                if v and (m := how_rx.search(v))]
+    ok("取り方の言葉（DIST_HOW_WORDS）がどの値にも無い", not how, f"{len(how)} 件 {how[:5]}")
     paths = [p.relative_to(out).as_posix() for p, txt in blob.items() if re.search(r"[A-Za-z]:[\\/]Users|research[\\/]_raw", txt)]
     ok("手元のファイルの場所が無い", not paths, f"{paths}")
 

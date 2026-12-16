@@ -15,17 +15,21 @@
 | `search_members` | 議員（と過去の候補者）を名前・かな・会派で探す | query, current_only, faction, limit, offset |
 | `get_member` | 議員 1 人の全体（任期・立候補と得票・会派と党籍・役職・経歴・委員会・連絡先（公表分）・発信媒体・未確認事項） | person_id |
 | `get_member_speeches` | 議員 1 人の一般質問・委員会での質疑の一覧。先頭に件数の集計（種類 × 任期。サイトの議員のページと同じ数え方） | person_id, kind, period, date_from, date_to, limit, offset |
+| `get_member_activities` | 議員 1 人の議会の外の活動：運営者の暫定の数え方による件数（判定ごと・種類 × 年）と、活動の一覧（判定と理由・出典つき） | person_id, verdict, year, limit, offset |
 | `search_bills` | 議案・請願などを件名で探す | query, year, kind, divided_only, limit, offset |
 | `get_bill_votes` | 議案 1 件の議決・会派ごとの賛否・議員ごとの賛否（記録と導出） | bill_id |
 | `get_member_votes` | 議員 1 人の賛否の一覧と件数 | person_id, choice, divided_only, year, limit, offset |
 | `search_speeches` | 会議録の発言を語で探す（発言の一部と speech_id を返す） | query, person_id, date_from, date_to, limit, offset |
 | `get_speech` | 質疑 1 つ（質問と答弁のセット）を原文のまま | speech_id, limit, offset |
 | `get_pledges` | 公約の項目・分野とテーマのタグ・原文と出典（1 回 50 件まで） | person_id, election_id, query, limit, offset |
-| `get_ward_stats` | 中央区の統計（区・都などの公式統計の値）：値・単位・時点・地域・区分と出典。計算した値は `computed` に分けて返す | field, query, category, area, population_scope, year_from, year_to, latest_only, catalog, limit, offset |
+| `get_member_petitions` | 請願と紹介議員。議員を指定すると、その議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧（件名・付託委員会・審査の結果・紹介議員） | person_id, query, term, limit, offset |
+| `get_candidates` | 2027年4月の中央区長選挙・中央区議会議員選挙の立候補予定者（政党が公式に発表した公認・推薦・支持のみ。立候補の届出ではない）と、政党ごとの発表の状況 | election, party, person_id |
+| `get_ward_stats` | 中央区の統計（区・都・国の公式統計の値）：値・単位・時点・地域・区分と出典。分野は人口・暮らし・昼夜間人口・地価・交通・施設・安全・防災・財政・投票率。引数なしで分野の一覧。計算した値は `computed` に分けて返す | field, query, category, area, area_level, population_scope, year_from, year_to, latest_only, catalog, limit, offset |
+| `get_ward_facilities` | 中央区の施設・場所の一覧（学校・交番・避難場所・駅・駐輪場・投票所・地価の地点など）：名前・種類・所在地・地域・緯度経度と出典。件数は一覧を数えた計算した値（公式の施設数は `get_ward_stats`） | field, kind, chiiki, query, limit, offset |
 
 - 会議録の検索：3 文字以上の語は全文検索（FTS5 trigram、`detail=none`）の索引を `LIKE` で引きます。2 文字以下はもとの表をそのまま `LIKE`
 - 写真・投稿の本文は SQLite に入っていません。公約の原文は、サイトと同じ扱い（削除の申し出があった人の分は入れない）で表 `pledge_text` に入れています
-- 会議録の原文・公約の原文は各発言者・各候補者の著作物で、このリポジトリのライセンスは及びません（`data/README.md`）
+- 会議録の原文・公約の原文は各発言者・各候補者の著作物で、このリポジトリのライセンスは及びません（`data/LICENSE`）
 
 ## 使いすぎ・重い問い合わせへの備え
 

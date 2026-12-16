@@ -1,4 +1,4 @@
-import { esc, join, n } from "./util.js";
+import { esc, join, n, wardShort } from "./util.js";
 import { Section, Disclosure } from "./Section.js";
 import { DataTable } from "./DataTable.js";
 import { Tip } from "./Tip.js";
@@ -11,10 +11,18 @@ import { LineChart, BarChartH, SERIES } from "./Chart.js";
  * 解釈・評価の言葉は書かない（数と比較だけ）。表ごとの時点（○年○月○日現在・○年中）を表の上に1つ。サイトの基準日とは別の日付。
  * 割合・順位など、ここで計算した値は見出しのバルーンで「計算した値」と示し、式と材料（どの表の、いつの値か）を書く（CalcHead。出典の表に載っている値はそのまま）。
  */
-/** 中央区の基本情報の分野（1分野1ページ。左のメニュー・パンくずもここから）。分野を足す時はここに足し、render.mjs でページを作る */
+/** 中央区の基本情報の分野（1分野1ページ。左のメニュー・パンくず・トップのリンクもここから）。並びは pub.stat_field の sort_order。
+ * 分野を足す時はここに足し、render.mjs でページを作る */
 export const KIHON_FIELDS = [
   { id: "jinko", path: "kihon/jinko.html", label: "人口" },
   { id: "kurashi", path: "kihon/kurashi.html", label: "暮らし" },
+  { id: "chuyakan", path: "kihon/chuyakan.html", label: "昼夜間人口・事業所" },
+  { id: "chika", path: "kihon/chika.html", label: "地価" },
+  { id: "kotsu", path: "kihon/kotsu.html", label: "交通" },
+  { id: "shisetsu", path: "kihon/shisetsu.html", label: "施設" },
+  { id: "bosai", path: "kihon/bosai.html", label: "安全・防災" },
+  { id: "zaisei", path: "kihon/zaisei.html", label: "財政" },
+  { id: "senkyo", path: "kihon/senkyo.html", label: "投票率" },
 ];
 
 const START = 1995;          // 人口・年齢の推移を出し始める年（区の人口が増加に転じる前から）
@@ -29,9 +37,12 @@ export const calcTip = (formula) => `<span class="tip__title">計算した値</s
 export const CalcHead = (label, formula) => head(label, calcTip(formula));
 /** 出典の表の名前（出典のバルーンと同じ名前の、表の番号まで。例「東京都統計年鑑（令和6年） 2-10」） */
 export const srcName = (sources, v) => {
-  const t = (sources[v?.s]?.title ?? "").replace(/（(?:CSV|Excel)）$/, "").replace(/（[^）]*現在）$/, "");
+  const t = (sources[v?.s]?.title ?? "").replace(FORMAT, "").replace(/（[^）]*現在）$/, "");
   return t.match(/^.*?(?:第[\d-]+表|表\d+|\s\d+-\d+)/)?.[0] ?? t;
 };
+
+/** 出典の題の末尾のファイルの形式（リンクの文字からは外す。題の全体はリンクの title に残す） */
+export const FORMAT = /（(?:CSV|Excel|PDF|HTML)）$/;
 
 /** 出典のバルーン。同じ表の年ごとのファイルは1行にまとめ、年のリンクを並べる */
 export function SourcesTip(sources, values) {
@@ -41,7 +52,7 @@ export function SourcesTip(sources, values) {
   const groups = new Map();
   for (const id of ids) {
     const s = sources[id];
-    const key = s.title.replace(/（[^）]*年中）/, "").replace(/（CSV）$/, "");
+    const key = s.title.replace(/（[^）]*年中）/, "").replace(FORMAT, "");
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(id);
   }
@@ -52,9 +63,9 @@ export function SourcesTip(sources, values) {
   const rows = join([...groups.entries()], ([key, gids]) => {
     const s = sources[gids[0]];
     const body = gids.length === 1
-      ? a(gids[0], s.title.replace(/（CSV）$/, ""))
+      ? a(gids[0], s.title.replace(FORMAT, ""))
       : `${esc(key)}：<span class="src-years">${gids.sort((x, y) => year[x] - year[y]).map((id) => a(id, `${year[id]}年`)).join(" ")}</span>`;
-    return `<span class="tip__row">${body}<span class="cell-note">${esc(s.publisher)}・取得 ${esc(s.retrieved_on)}</span></span>`;
+    return `<span class="tip__row">${body}<span class="cell-note">${esc(s.publisher)}${s.license ? `・${esc(s.license)}` : ""}・取得 ${esc(s.retrieved_on)}</span></span>`;
   });
   return Tip("出典", `<span class="tip__title">出典</span>${rows}`, { wide: true });
 }
@@ -148,7 +159,7 @@ export function KihonPage({ kihon }) {
   const wards = [...new Set(wz.map((v) => v.code))].map((code) => {
     const g = (age) => wz.find((v) => v.code === code && v.age === age)?.v;
     const name = wz.find((v) => v.code === code).area;
-    return { code, name: code === "13100" ? "区部（23区計）" : name, kubu: code === "13100", v: AGES.map(g) };
+    return { code, name: wardShort(code === "13100" ? "区部" : name), kubu: code === "13100", v: AGES.map(g) };
   });
   const ranked = wards.filter((w) => !w.kubu).sort((a, b) => b.v[0] - a.v[0] || a.code.localeCompare(b.code));
   const kubu = wards.find((w) => w.kubu);

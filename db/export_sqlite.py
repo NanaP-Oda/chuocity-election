@@ -19,6 +19,9 @@ MCP だけのために入れるもの（12/11 運営者 22:53「問題ないよ�
                             削除の申し出があった人の行・止めた公約の行は入れない。サイトと同じ扱い。
                             配布用の OSS データ（export.py --publish）・withheld には関係しない（この SQLite は MCP のイメージの中だけ）
 入れないもの
+  取り方の列（12/16 R46K）    source.via（直接・保存記録・検索結果など、出典にどう行き着いたか）と media_collection.method（取り方）。
+                            データの取り方を公開の物に書かない決まり。作業用 DB・前の staging の作り方は変えず、公開の SQLite の列だけ外す
+                            （PUBLIC_OMIT_COLUMNS。checks_sqlite.py も同じ public_columns() で比べる。サイト・MCP は前から使っていない）
   site・priv の区画は表ごと入れない（写真・投稿の本文・個人の連絡先・手元のファイルの場所）。公約の原文は上の pledge_text だけ
   OSS データ（export.py --publish）は site の許諾した人の行（v_dist_*）を入れるが、公開用 SQLite には入れない（07 §3-2）
 
@@ -59,6 +62,7 @@ STOP_TABLE = ("priv", "publish_stop")
 SCHEMA = "pub"
 FTS = {"speech_remark_fts": ("speech_remark", "text")}   # 全文検索の表 → (もとの表, 列)
 META_TABLES = ("_meta_build", "_meta_comment")
+PUBLIC_OMIT_COLUMNS = {"source": ("via",), "media_collection": ("method",)}   # 公開の SQLite に入れない列（上の説明。12/16 R46K）
 MCP_SITE_TABLES = ("pledge_text",)                    # site 区画から MCP のためだけに入れる表（上の説明）
 PLEDGE_TEXT_DDL = """CREATE TABLE pledge_text (
   pledge_item_id TEXT NOT NULL,
@@ -195,6 +199,12 @@ def stopped_rows(pg) -> dict[str, set[tuple]]:
 # ---------------------------------------------------------------------------
 # 表の形（作業用 DB の目録から作る）
 # ---------------------------------------------------------------------------
+def public_columns(pg, t: str) -> list[str]:
+    """公開の SQLite に入れる列（作業用 DB の列から PUBLIC_OMIT_COLUMNS を除く。名前と順は作業用 DB のまま）"""
+    omit = PUBLIC_OMIT_COLUMNS.get(t, ())
+    return [c for c in csvio.table_columns(pg, SCHEMA, t) if c not in omit]
+
+
 def table_ddl(pg, t: str) -> str:
     cols = pg.execute("""
         SELECT a.attname, a.attnotnull,
@@ -204,6 +214,8 @@ def table_ddl(pg, t: str) -> str:
          ORDER BY a.attnum""", (f"{SCHEMA}.{t}",)).fetchall()
     lines = []
     for name, notnull, typ in cols:
+        if name in PUBLIC_OMIT_COLUMNS.get(t, ()):
+            continue
         if typ not in TYPE_MAP:
             raise SystemExit(f"{t}.{name}: SQLite の型が決まっていない {typ}")
         lines.append(f"  {q_ident(name)} {TYPE_MAP[typ]}{' NOT NULL' if notnull else ''}")
@@ -257,7 +269,7 @@ def comments(pg) -> list[tuple[str, str | None, str]]:
          WHERE n.nspname = %s AND c.relkind IN ('r','v') AND col_description(c.oid, a.attnum) IS NOT NULL
          ORDER BY 1, 2 NULLS FIRST""", (SCHEMA, SCHEMA)).fetchall()
     keep = set(csvio.base_tables(pg, SCHEMA)) | set(export.public_views(pg, SCHEMA))
-    return [r for r in rows if r[0] in keep]
+    return [r for r in rows if r[0] in keep and r[1] not in PUBLIC_OMIT_COLUMNS.get(r[0], ())]
 
 
 def git_head() -> str:
@@ -289,7 +301,7 @@ def build(pg, path: Path, version: str) -> dict:
         for t in tables:
             lite.execute(table_ddl(pg, t))
         for t in tables:
-            cols = csvio.table_columns(pg, SCHEMA, t)
+            cols = public_columns(pg, t)
             pk = csvio.primary_key(pg, SCHEMA, t)
             order = ", ".join(f'{q_ident(c)} COLLATE "C"' for c in pk)
             rows = pg.execute(f"SELECT {', '.join(map(q_ident, cols))} FROM {SCHEMA}.{q_ident(t)} ORDER BY {order}").fetchall()

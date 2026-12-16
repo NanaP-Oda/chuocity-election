@@ -1,9 +1,10 @@
 // ブラウザで動くのはここだけ。ページの中身は前もって HTML に書いてあるので、JS が無くても読める。
 // JS がするのは：根拠のバルーン／質問と答弁の原文を開いた時に読む／検索（トップ）／議案の絞り込み（議案の一覧）
 //              ／最初に開いた時のお断り（モーダル）／スマホのメニューの引き出し／ページ内の目次の「今見ている節」
-//              ／PC の左のパネルの幅（区分線）
-// 外のサーバーには何も送らない（検索も data/search.json をこのサイトから読んで、ブラウザの中で引く）。Cookie は使わない。
+//              ／PC の左のパネルの幅（区分線）／表がはみ出す時だけ「横にスクロールできます」と区切りの線を出す
+// このファイルは外のサーバーには何も送らない（検索も data/search.json をこのサイトから読んで、ブラウザの中で引く）。Cookie は使わない。
 // 覚えておくのは「お断りを今後表示しない」と「左のパネルの幅」だけで、この端末の localStorage に置く。
+// アクセス解析（Google アナリティクス）を使う時は、別のファイル ga.js と Google の gtag.js が読み込まれる（このファイルとは別）。
 import { RemarkText } from "./components/RemarkText.js";
 import { esc } from "./components/util.js";
 
@@ -329,6 +330,30 @@ function wireOpenTarget() {
   openIt();
 }
 
+// ---------------------------------------------------------------- 表（DataTable）：はみ出している時だけ、横スクロールの案内と残す列の区切りの線を出す
+// 「順位｜区」の表は、2 列目（区）を 1 列目（順位）の幅だけ右に残す（--stick-l）。開閉の中の表は、開いた時に測る（ResizeObserver）
+function wireTables() {
+  const boxes = [...document.querySelectorAll(".tbl")];
+  if (!boxes.length) return;
+  const sync = (box) => {
+    if (!box || !box.clientWidth) return;
+    const over = box.scrollWidth > box.clientWidth + 1;
+    box.classList.toggle("is-over", over);
+    const hint = box.previousElementSibling;
+    if (hint && hint.classList.contains("tbl-hint")) hint.classList.toggle("is-fit", !over);
+    const t = box.querySelector("table.t-stick2");
+    const c = t && t.rows[0] && t.rows[0].cells[0];
+    if (c) t.style.setProperty("--stick-l", `${c.getBoundingClientRect().width}px`);
+  };
+  if ("ResizeObserver" in window) {
+    const ro = new ResizeObserver((es) => es.forEach((e) => sync(e.target.closest(".tbl"))));
+    boxes.forEach((b) => { ro.observe(b); const t = b.querySelector("table"); if (t) ro.observe(t); });
+  }
+  const all = () => boxes.forEach(sync);
+  window.addEventListener("resize", all);
+  all();
+}
+
 wireNotice();
 wireDrawer();
 wireResizer();
@@ -339,3 +364,4 @@ wireRemarks();
 wireTips();
 wireSearch();
 wireBillFilter();
+wireTables();

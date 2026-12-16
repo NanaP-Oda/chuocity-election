@@ -14,6 +14,8 @@ a { color: var(--c-accent-strong); }
 .muted { color: var(--c-ink-3); font-weight: 400; }
 .small { font-size: var(--fs-sm); color: var(--c-ink-2); }
 .nw { white-space: nowrap; }
+/* 日本語の語の途中では折り返さない（<wbr> の所と空白でだけ折り返す。会派の名前・会計の名前など） */
+.keep { word-break: keep-all; }
 .app-loading, .app-error { padding: var(--sp-10) 0; color: var(--c-ink-2); }
 .notes { margin: var(--sp-2) 0 0; padding-left: 1.2em; font-size: var(--fs-sm); color: var(--c-ink-2); }
 .notes li { margin: 2px 0; }
@@ -109,16 +111,31 @@ th.w-name, td.w-name { min-width: 9em; }
 .notice { border: 1px solid #d8e6e8; background: var(--c-accent-soft); border-radius: var(--radius-md); padding: var(--sp-3) 14px; font-size: var(--fs-md); margin: var(--sp-3) 0; }
 
 /* ---------- Table（ExpenseTable・ActivityTable・CommitteeList など共通） ---------- */
-.tbl { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 6px 0 var(--sp-1); border: 1px solid var(--c-line); border-radius: var(--radius-md); }
-table { border-collapse: collapse; width: 100%; font-size: var(--fs-md); line-height: 1.6; }
-th, td { padding: var(--sp-2) 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-line); }
+/* 表は中身の幅（本文の幅まで）。枠も中身の幅に。長い文の表は本文の幅いっぱいで折り返す */
+.tbl { width: fit-content; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 6px 0 var(--sp-1); border: 1px solid var(--c-line); border-radius: var(--radius-md); }
+table { border-collapse: collapse; width: auto; font-size: var(--fs-md); line-height: 1.5; }
+th, td { padding: 6px 10px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--c-line); }
 th { font-size: 12px; font-weight: 600; color: var(--c-ink-2); background: var(--c-surface-2); white-space: nowrap; }
+/* 見出しが 2〜3 行の表でも、1 行の見出しは下にそろえる */
+thead th { vertical-align: bottom; }
 tbody tr:last-child td { border-bottom: 0; }
+/* DataTable が列ごとに足す：短い列は折り返さない（.nw）、文の列は最小の幅を持つ（1 字ずつ縦に折れないように） */
+td.txt { min-width: 8em; }
 .t-sm { font-size: var(--fs-sm); }
 .t-num td, .t-num th { text-align: right; font-variant-numeric: tabular-nums; }
 .t-num td:first-child, .t-num th:first-child { text-align: left; }
 .t-num td.l, .t-num th.l { text-align: left; }
+.t-num td.rank, .t-num th.rank { text-align: right; }
 td.r { text-align: right; font-variant-numeric: tabular-nums; }
+th.r { text-align: right; }
+/* 横にスクロールする表（mode "scroll"）：1 列目（「順位｜区」の表は 2 列目まで）を残す。区切りの線は、はみ出している時だけ（site.js が .is-over を付ける） */
+.tbl--scroll .stick { position: sticky; left: 0; z-index: 1; background: var(--c-surface); }
+.tbl--scroll .stick2 { position: sticky; left: var(--stick-l, 3.4em); z-index: 1; background: var(--c-surface); }
+.tbl--scroll th.stick, .tbl--scroll th.stick2 { z-index: 2; background: var(--c-surface-2); }
+.tbl--scroll .stick:has(.tip.is-open), .tbl--scroll .stick2:has(.tip.is-open) { z-index: 3; }
+.tbl--scroll tr.is-mark .stick, .tbl--scroll tr.is-mark .stick2 { background: var(--c-accent-soft); }
+.tbl--scroll tr.is-total .stick, .tbl--scroll tr.is-total .stick2 { background: #fafbfb; }
+.tbl.is-over .stick-end { box-shadow: inset -1px 0 0 var(--c-line-strong); }
 .z { color: var(--c-ink-faint); }
 tr.is-total td { font-weight: 700; background: #fafbfb; }
 tr.is-ref td { color: var(--c-ink-3); font-size: var(--fs-sm); }
@@ -178,7 +195,7 @@ details.srow[open] > summary { font-weight: 700; }
 /* ---------- PledgeList ---------- */
 .quote { margin: 14px 0; padding: 10px var(--sp-4); border-left: 3px solid var(--c-line-strong); background: var(--c-surface-2); font-size: 14px; }
 .quote cite { display: block; font-style: normal; font-size: 12px; color: var(--c-ink-3); margin-top: var(--sp-1); }
-details.more > .tbl.tbl--stack, details.more > .tbl { margin: 0 10px 10px; }
+details.more > .tbl.tbl--stack, details.more > .tbl { margin: 0 10px 10px; max-width: calc(100% - 20px); }
 .ptext + .ptext { margin-top: 6px; }
 .ptext__src { font-size: var(--fs-xs); color: var(--c-ink-3); margin-right: var(--sp-2); white-space: nowrap; }
 .pfu { margin-top: 6px; font-size: var(--fs-sm); color: var(--c-ink-2); border-left: 2px solid var(--c-line); padding-left: var(--sp-2); }
@@ -220,7 +237,7 @@ details.more > p.small { margin: 0 14px; }
   .profile__dl > div { grid-template-columns: 5.5em 1fr; gap: 10px; }
   .stats { grid-template-columns: 1fr; gap: var(--sp-3); }
   .stat { padding: var(--sp-3) var(--sp-4); }
-  .section { padding: 18px 14px 14px; border-radius: var(--radius-md); margin: 14px -6px 0; }
+  .section { padding: 18px 12px 14px; border-radius: var(--radius-md); margin: 14px -6px 0; }
   .timeline li { grid-template-columns: 1fr; gap: 0; }
   details.srow > summary { grid-template-columns: 5.6em 1fr auto; }
   .srow__k { display: none; }
@@ -230,8 +247,19 @@ details.more > p.small { margin: 0 14px; }
 
 /* ---------- DataTable（スマホでの表示） ---------- */
 .tbl-hint { display: none; }
+.tbl-hint.is-fit { display: none !important; }
+/* 見出しの「の」「・」の後の改行（DataTable の breakLabel）はスマホだけ */
+@media (min-width: 641px) { br.br-sp { display: none; } }
 @media (max-width: 640px) {
-  .tbl--scroll table { min-width: 560px; }
+  th, td { padding: 5px 6px; }
+  td.txt { min-width: 6em; }
+  .t-num th, .t-num td { padding-left: 5px; padding-right: 5px; }
+  details.more > .tbl.tbl--stack, details.more > .tbl { margin: 0 6px 8px; max-width: calc(100% - 12px); }
+  /* 見出しの「説明」「出典」の印は見出しの下の行に（列の幅を見出しの文字の幅に収める） */
+  thead th .tip { display: block; margin-left: 0; }
+  thead th .tip__btn { padding: 0; }
+  /* 積む表示（stack）の表は、今まで通り本文の幅いっぱいのカード */
+  .tbl--stack { width: auto; }
   .tbl-hint { display: block; font-size: var(--fs-xs); color: var(--c-ink-3); text-align: right; margin-top: var(--sp-2); }
   .tbl-hint::after { content: " →"; }
   .tbl--stack thead { display: none; }
@@ -240,6 +268,8 @@ details.more > p.small { margin: 0 14px; }
   .tbl--stack tbody tr:last-child { border-bottom: 0; }
   /* 見出し（data-label）は左に浮かせる。見出しが2行になっても、行の高さが見出しに合わせて伸びるので次の行と重ならない */
   .tbl--stack td { display: flow-root; border: 0; padding: 1px 0 1px 94px; min-height: 1.6em; text-align: left !important; white-space: normal; }
+  /* カードに積んだ時、中身の無いセル（地域の小計の行の投票所など）は列名ごと出さない */
+  .tbl--stack td:empty { display: none; }
   .tbl--stack td::before { content: attr(data-label); float: left; width: 84px; margin-left: -94px; padding-top: 3px; font-size: var(--fs-xs); color: var(--c-ink-3); line-height: 1.5; font-weight: 400; }
   .tbl--stack td:first-child { font-weight: 600; }
   .tbl--stack td .src:first-child { margin-left: 0; }
@@ -306,13 +336,11 @@ details.more > p.small { margin: 0 14px; }
 .t-kv td:first-child { white-space: nowrap; }
 @media (max-width: 640px) {
   .t-kv td:first-child { width: 5.5em; }
-  .tbl--plain td, .tbl--plain th { padding: 6px 8px; }
 }
 .sp-only { display: none; }
 @media (max-width: 640px) {
   .sp-only { display: block; }
   .t-members .col-faction { display: none; }
-  .t-members th { white-space: normal; }
 }
 
 /* 要点のカードは6つ（公約のカードを足し、節の順に並べた）。PC は3つずつ2段、狭い画面は2つずつ、スマホは1列 */

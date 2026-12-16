@@ -25,7 +25,8 @@ export const DisclaimerBody = () =>
 
 /**
  * 最初に開いた時のモーダル（<dialog>）。JS が無い時は出ない（本文はふつうに読める）。
- * 開く・閉じる・「今後表示しない」の保存は assets/site.js（localStorage だけ。Cookie・外への送信なし）。
+ * 開く・閉じる・「今後表示しない」の保存は assets/site.js（localStorage だけ。このモーダルは Cookie を使わず、外へも送らない。
+ * サイト全体のアクセス解析〈GA4。測定 ID がある時だけ〉は Layout.js・ga.js で、about の「アクセス解析」に書く）。
  * <dialog> の showModal() で、フォーカスはモーダルの中に入り、Esc で閉じられる。
  */
 export function DisclaimerModal() {

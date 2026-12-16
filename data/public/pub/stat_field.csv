@@ -1,0 +1,10 @@
+﻿field,sort_order,page_path,page_title,note
+交通,5,kihon/kotsu.html,交通,鉄道・バス・計画中の新線と東京BRT・自転車・交通事故
+人口,1,kihon/jinko.html,人口,住民基本台帳の人口・世帯数、年齢3区分、人口の動き
+地価,4,kihon/chika.html,地価,地価公示・都道府県地価調査
+安全・防災,7,kihon/bosai.html,安全・防災,刑法犯・火災・救急・救助・地震の地域危険度・避難場所・区の備え
+投票率,9,kihon/senkyo.html,投票率,選挙ごとの投票率・年代別・投票区別・選挙人名簿登録者数
+施設,6,kihon/shisetsu.html,施設,教育・文化、医療・消防・警察、公園・区民施設・高齢者施設など
+昼夜間人口,3,kihon/chuyakan.html,昼夜間人口・事業所,国勢調査の昼間人口・通勤通学、経済センサスの事業所と従業者
+暮らし,2,kihon/kurashi.html,暮らし,世帯・住まい・子育て・教育・高齢と介護・外国人住民
+財政,8,kihon/zaisei.html,財政,予算・決算・財政の指標・基金と区債・区有財産

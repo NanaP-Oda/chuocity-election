@@ -266,3 +266,28 @@ agg AS (
 SELECT g.person_id, g.source_id, s.title, s.publisher, s.primary_kind, s.author_type, s.url, s.archive_url, s.retrieved_on,
        g.n_uses, g.used_in_tables
 FROM agg g JOIN source s ON s.id = g.source_id;
+
+
+-- 区の基本情報（12/15 KH3）：30_views.sql の pub.v_stat_value・pub.v_facility の書き直し（中身は同じ）
+DROP VIEW IF EXISTS v_stat_value;
+DROP VIEW IF EXISTS v_facility;
+
+CREATE VIEW v_stat_value AS
+SELECT v.id, v.field, f.sort_order AS field_order, f.page_path, v.stat_name, v.stat_table, v.measure,
+       v.area, v.area_level, v.area_code, v.chocho_code, c.chiiki AS chocho_chiiki,
+       v.population_scope, v.age_group, v.category, v.as_of, v.period_start, v.period_end, v.time_text,
+       v.value, v.unit, v.note, v.source_id, s.url AS source_url, s.title AS source_title,
+       COALESCE(s.publisher_short, s.publisher) AS source_publisher, s.retrieved_on AS source_retrieved_on
+FROM stat_value v
+JOIN stat_field f ON f.field = v.field
+JOIN source s ON s.id = v.source_id
+LEFT JOIN chocho c ON c.code = v.chocho_code;
+
+CREATE VIEW v_facility AS
+SELECT fc.id, fc.field, f.page_path, fc.facility_key, fc.kind, fc.name, fc.address, fc.chiiki, fc.lat, fc.lon, fc.coord_source,
+       fc.as_of, fc.time_text, fc.detail, fc.note, fc.source_id, s.url AS source_url, s.title AS source_title,
+       COALESCE(s.publisher_short, s.publisher) AS source_publisher,
+       (SELECT count(DISTINCT x.field) FROM facility x WHERE x.facility_key = fc.facility_key) AS n_fields_same_place
+FROM facility fc
+JOIN stat_field f ON f.field = fc.field
+JOIN source s ON s.id = fc.source_id;

@@ -18,6 +18,7 @@
 | `firebase.json` | Hosting の設定（`/mcp` の rewrite・リダイレクト・キャッシュ） |
 | `firebase.preview.json` | プレビューのチャンネル用（rewrite なし） |
 | `test_private.py` | 認証つきの Cloud Run（公開前の版）に `mcp/test_client.py` と同じ呼び出しを流す |
+| `logmetric_mcp_tool_calls.yaml` | Cloud Logging のログベースの指標：MCP の道具の呼び出し数（道具・エラーの有無ごと。引数・IP は入れない） |
 
 ## 最初に 1 回だけ：ビルド専用のアカウント
 
@@ -80,6 +81,15 @@ deploy/site_deploy.sh deploy
 - `site_deploy.sh stage` は写すだけで出しません。`deploy/_public` は git に入れません
 - `/mcp` の rewrite は、Cloud Run を誰でも呼べる状態でないと通りません（Hosting は認証を付けずに呼ぶ）。なので 1 が先です
 - 戻す：`gcloud run services update-traffic … --to-revisions=<前のリビジョン>=100`／`firebase hosting:rollback`
+
+## アクセスの集計
+
+- サイト：Google アナリティクス 4。測定 ID は `ui/site_v1/site.config.json` の `ga4_measurement_id` の 1 か所（空なら何も入れない）。広告の機能（Google シグナル・広告のパーソナライズ）は使いません
+- MCP：`mcp/server.py` が道具の呼び出しごとに標準出力へ JSON を 1 行出します（道具の名前・返した件数・エラーの有無と種類・応答時間・データの版。引数・IP・ヘッダーは書かない）。数えるのはログベースの指標：
+
+```
+gcloud logging metrics create mcp_tool_calls --project=chuocity-election --config-from-file=deploy/logmetric_mcp_tool_calls.yaml
+```
 
 ## キャッシュ
 
