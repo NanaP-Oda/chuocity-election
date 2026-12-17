@@ -28,6 +28,7 @@
 -- 12/16 B8K：§52 への検証の指摘の直し（1 人 1 日 1 件を外して 41 を判定の時の判定に・2 日分と 2 つの祭りを分けた 3・判定の直し 7）の後の値に直し、
 --   2-34 の 1 人 1 日 1 件の確かめを公開の本文の決まりの確かめに書き直し、2-35 を足した
 -- 12/17 B9：X の 12/17 朝の取得（P0030 2026-02-02〜2026-07-29）を統合した後の値に直し、2-36 を足した（判定は第3版 RV0005 だけ。1 人 1 日 1 件は当てない）
+-- 12/17 B10：X の 12/17 昼の取得（P0030 2025-01-13〜2026-02-02・P0027 2025-03-05〜2025-05-04）を統合した後の値に直し、2-37 を足した（判定は第3版だけ）
 -- 12/16 R51：§50-9 の残り（公開の文の置き場所と取り方の言葉：手元・ログイン済み…専用のブラウザ・Wayback・保存記録の日など）を直した後の値に直し、
 --   how_words に言葉を足し（2-27 の確かめが受け持つ）、2-32 を足した
 -- 12/16 R46：§45-5 の残り（出典と公開の文の API の言葉・報告の要約の言い換え・二瓶文徳の 2 行）の後の値に直し、2-27 と公開の文の取り方の言葉（how_words）を足した
@@ -127,7 +128,7 @@ UNION ALL SELECT '公約の原文を OSS データに入れる行（再配布の
 UNION ALL SELECT '写真を出すビュー（12/10 から全員 区議会の議員名簿の写真。前の本人のサイト 16・選挙公報 11 は予備。運営者 12/9「基本出す」・12/10）', '27', (SELECT count(*)::text FROM site.v_person_photo)
 UNION ALL SELECT '写真を OSS データに入れる行', '0', (SELECT count(*)::text FROM site.v_dist_person_photo)
 UNION ALL SELECT '掲載のお知らせ（P0001）', '未送付|なし', (SELECT status || '|' || removal FROM pledge_notice WHERE person_id = 'P0001')
-UNION ALL SELECT '配らないもの（v_withheld。データで変わる。12/10 B2 の X の本文 335、B3 の 302、12/11 B4 の 2006、12/15 B5 の 3967、12/15 RV4 のパブリックコメントの提出の報告 15、12/15 B7 の 620、12/16 RB〈選挙ドットコム内ブログの本文〉の 55、12/16 R50〈note と選挙ドットコム内ブログの本文〉の 91、12/16 B8〈X の 12/15 夕〜12/16 の取得〉の 1010、12/16 B8K〈分けた活動の報告〉の 3、12/17 B9〈X の 12/17 朝の取得〉の 56 を足した）', 'priv.report_body:8828,site.person_photo:27,site.pledge_text:475',
+UNION ALL SELECT '配らないもの（v_withheld。データで変わる。12/10 B2 の X の本文 335、B3 の 302、12/11 B4 の 2006、12/15 B5 の 3967、12/15 RV4 のパブリックコメントの提出の報告 15、12/15 B7 の 620、12/16 RB〈選挙ドットコム内ブログの本文〉の 55、12/16 R50〈note と選挙ドットコム内ブログの本文〉の 91、12/16 B8〈X の 12/15 夕〜12/16 の取得〉の 1010、12/16 B8K〈分けた活動の報告〉の 3、12/17 B9〈X の 12/17 朝の取得〉の 56、12/17 B10〈X の 12/17 昼の取得〉の 135 を足した）', 'priv.report_body:8963,site.person_photo:27,site.pledge_text:475',
   (SELECT string_agg(withheld_table || ':' || n, ',' ORDER BY withheld_table) FROM
      (SELECT withheld_table, count(*) AS n FROM site.v_withheld GROUP BY 1) x)
 UNION ALL SELECT '配らない文章で、取れる場所（url と番号かページ）が無いもの', '0',
@@ -203,7 +204,7 @@ UNION ALL SELECT 'P0001 の賛否で会派が反対したもの（2021-11 副区
   (SELECT count(*)::text FROM v_person_vote WHERE person_id = 'P0001' AND choice = '反対')
 UNION ALL SELECT '「会派の賛否の記録が無い」は画面に出ない（会派が割れた 3件は記録が勝つ。05 §14 #17。前は 3）', '0',
   (SELECT count(*)::text FROM v_person_vote WHERE person_id = 'P0001' AND display_text = '不明（会派の賛否の記録が無い）')
-UNION ALL SELECT '活動（全部）・判定は活動1つに RV0002 で1行（P0001 395＋収集F 1,406＋F2 94＋B2 174＋B3 143＋B4 1,370＋B5 2,414。12/15 RV4 でパブリックコメントの提出 14、12/15 B7〈X の 12/15 の取得〉で 424、12/16 RB〈選挙ドットコム内ブログの本文〉で 26 を足した。この 14＋424＋26 は第2版〈RV0004〉の判定だけ。12/16 R50〈note などの本文〉で 22 を足した。この 22 は第3版〈RV0005〉の判定だけ。12/16 R50K で AC006462 を AC004869 にまとめて 21。12/16 B8〈X の 12/15 夕〜12/16 の取得〉で 808 を足した。この 808 も第3版の判定だけ。12/16 B8K で 3 を分けて足した〈第3版の判定だけ〉。12/17 B9〈X の 12/17 朝の取得〉で 32 を足した〈第3版の判定だけ〉）', '7324|5996|0',
+UNION ALL SELECT '活動（全部）・判定は活動1つに RV0002 で1行（P0001 395＋収集F 1,406＋F2 94＋B2 174＋B3 143＋B4 1,370＋B5 2,414。12/15 RV4 でパブリックコメントの提出 14、12/15 B7〈X の 12/15 の取得〉で 424、12/16 RB〈選挙ドットコム内ブログの本文〉で 26 を足した。この 14＋424＋26 は第2版〈RV0004〉の判定だけ。12/16 R50〈note などの本文〉で 22 を足した。この 22 は第3版〈RV0005〉の判定だけ。12/16 R50K で AC006462 を AC004869 にまとめて 21。12/16 B8〈X の 12/15 夕〜12/16 の取得〉で 808 を足した。この 808 も第3版の判定だけ。12/16 B8K で 3 を分けて足した〈第3版の判定だけ〉。12/17 B9〈X の 12/17 朝の取得〉で 32 を足した〈第3版の判定だけ〉。12/17 B10〈X の 12/17 昼の取得〉で 95 を足した〈第3版の判定だけ〉）', '7419|5996|0',
   (SELECT (SELECT count(*) FROM activity) || '|' || (SELECT count(*) FROM activity_judgment WHERE rubric_version_id = 'RV0002')
           || '|' || (SELECT count(*) FROM activity a WHERE NOT EXISTS (SELECT 1 FROM activity_judgment j WHERE j.activity_id = a.id)))
 UNION ALL SELECT 'RV0002 の期間（2023-05-01〜）より前の活動にも RV0002 の判定がある（運営者が決める。OI0050。P0001 129＋収集F 410＋F2 5）', '544|未解決',
@@ -416,13 +417,13 @@ SELECT 'v_person_vote は 1人・1つの議決に1行（全員。05 §14 #17）'
   (SELECT count(*)::text FROM (SELECT decision_id, person_id FROM v_person_vote GROUP BY 1, 2 HAVING count(*) > 1) x)
 UNION ALL SELECT '(a) X の投稿が出典の行の公開の文にかぎかっこが無い（X の本文を引用しない。05 §14 #21）', '0',
   (SELECT count(*)::text FROM xq WHERE txt ~ '[「」『』“”]')
-UNION ALL SELECT '(a) 確かめた X の行の文の数（X が出典の行が見えているかの確かめ。データで変わる。12/10 海老原の X の出典 S003040 の 2 つで 1624、B2〈X の 12/9 夜の分〉で 2875、B3〈X の 12/10 朝の分〉で 3990、B4〈X の 12/11 の分〉で 11796、B5〈X の 12/12〜14 の分〉で 26793、12/15 RV4〈第2版の判定 6,010 のうち X が出典の活動の理由と、パブリックコメントの提出の報告〉で 28912、B7〈X の 12/15 の分〉で 31313、12/16 RB〈X の報告がある活動 AC001505 の note〉で 31314、12/16 R49〈第3版の判定の理由〉で 33564、12/16 R50〈X の報告がある活動 AC001380 の場所〉で 33565、12/16 R51〈X の投稿の出典 S000416 の note「手元の調べ…から」を空に〉で 33564、12/16 B8〈X の 12/15 夕〜12/16 の分〉で 37647、12/16 B8K〈同じ日の理由 41 を空に・分けた活動 3 と報告 3・判定の理由 7〉で 37627、12/17 B9〈X の 12/17 朝の分〉で 37843）', '37843',
+UNION ALL SELECT '(a) 確かめた X の行の文の数（X が出典の行が見えているかの確かめ。データで変わる。12/10 海老原の X の出典 S003040 の 2 つで 1624、B2〈X の 12/9 夜の分〉で 2875、B3〈X の 12/10 朝の分〉で 3990、B4〈X の 12/11 の分〉で 11796、B5〈X の 12/12〜14 の分〉で 26793、12/15 RV4〈第2版の判定 6,010 のうち X が出典の活動の理由と、パブリックコメントの提出の報告〉で 28912、B7〈X の 12/15 の分〉で 31313、12/16 RB〈X の報告がある活動 AC001505 の note〉で 31314、12/16 R49〈第3版の判定の理由〉で 33564、12/16 R50〈X の報告がある活動 AC001380 の場所〉で 33565、12/16 R51〈X の投稿の出典 S000416 の note「手元の調べ…から」を空に〉で 33564、12/16 B8〈X の 12/15 夕〜12/16 の分〉で 37647、12/16 B8K〈同じ日の理由 41 を空に・分けた活動 3 と報告 3・判定の理由 7〉で 37627、12/17 B9〈X の 12/17 朝の分〉で 37843、12/17 B10〈X の 12/17 昼の分〉で 38413）', '38413',
   (SELECT count(*)::text FROM xq WHERE txt IS NOT NULL)
 UNION ALL SELECT '(b) pub・site の文のかぎかっこの中に、X の投稿の本文（priv.report_body）と同じ文が無い（会議録の質疑の原文にもある文は除く）', '0',
   (SELECT count(*)::text FROM xq_body WHERE NOT in_minutes AND frag NOT IN (SELECT frag FROM xq_allow))
 UNION ALL SELECT '(b) で本人のサイト・ブログの引用なので外した文（12/10 B3・12/11 B4・12/15 B5。行の出典はどれも本人HP・本人ブログ・会派のサイト・選挙公報・経歴。12/16 RBK：選挙ドットコム内ブログの出典の題を決まった題にしたので「社会を明るくする運動 in中央区」が無くなった。12/16 R46：報告の要約のかぎ括弧を外したので 13 が無くなった。12/16 R46K：一覧の項目の名前を 『』 で示したので「中央区エコまつり」が足された。12/16 R50：note の本文を足したので、本人の note の題・離党の報告の引用・会議録の委員の呼び方が足され、goo blog の一覧の出典 2 の題で 2 が足された。12/16 B8：公約の結果の請願の名前が P0030 の X の本文にも出た）', '6（日）と7（月）は、わんぱくKIDS医療支援・神輿消防団警戒出動等のため休診,あるべき会計と現行の会計,お祭りなどはあくまでプライベートで参加,こばとおもちゃのとしょかん,ご意見をお聞かせください,たけうちゆきみ,ノーマライゼーションの父,中央区を、子育て日本一の区へ,中央区エコまつり,中央区健康福祉まつり2023,令和7年8月末をもちまして、所属しておりました日本維新の会を離れ、無所属として活動する決意,勝どき商栄会役員,区民参加型のオペラ,区議選の結果報告,奥村あきこレポート,屋島山上交流拠点施設（やしまーる）,日本橋五の部地区委員会,月島豆まき大会,東京維新の中で広報局長・都心ブロック長として,東京維新の中で広報局長・都心ブロック長として、執行部の元、仕事をさせていただきました,気象と地震から　考える防災,社会を明るくする運動,私が所属する地域政党あたらしい党,私は令和7年8月末をもちまして、所属しておりました日本維新の会を離れ、無所属として活動する決意を固めました,第23回なないろ祭,築地食のまちづくり協議会理事,若い世代の生きにくさをどう支えるか,議会のインターネット中継に関する請願,金権腐敗政治を一掃するための請願署名,静かで丁寧な選挙,高橋（ま）委員|43',
   (SELECT string_agg(DISTINCT frag, ',') || '|' || count(*) FROM xq_body WHERE NOT in_minutes AND frag IN (SELECT frag FROM xq_allow))
-UNION ALL SELECT '(b) で会議録にもあるので外した文（12/9 D：会議録の事業名。F：行事の名前「水の消防ページェント」AR001606・AR001944。12/10 B2：施設の名前「本の森ちゅうおう」が X の本文にも出た。12/10 B3：会議録にもある言い方 2 つ。12/11 B4：行事・会派・施設の名前など 10 が X の本文にも出た。12/15 B5：行事・施設・事業の名前など 8 が X の本文にも出た。12/15 B7：政党の名前「都民ファーストの会」など 4 が X の本文にも出た。12/16 RBK：選挙ドットコム内ブログの出典の題を決まった題にしたので「北長瀬未来ふれあい総合公園」が無くなった。データで変わる。12/16 R46：報告の要約のかぎ括弧を外したので 5 が無くなった。12/16 R46K：一覧の項目の名前を 『』 で示したので「健康福祉まつり」「水の消防ページェント」「築地まちづくり協議会」が足された。12/16 R50：note の本文を足したので、会議録にもある事業・催しの名前など 4 と、その名前のほかの行が足された。12/16 B8：X の本文を足したので「公共施設のあり方」などが足された）', 'いずれもいない,かがやき中央から,これがお江戸の盆ダンス,ぴったり保育園,ふるさと中央区応援寄附,べらぼう～蔦重栄華乃夢噺～,ほっとプラザはるみ,スマートごみ箱,中央区の公園と日本近代,中央区健康福祉まつり,中央区文化・歴史ずかん,中央区議会自由民主党議員団・政策の会,健康福祉まつり,公共施設のあり方,区のホームページ,区民スポーツの日,子どもの遊び場,新たなステージ,本の森ちゅうおう,水の消防ページェント,第１回中央区晴海まつり,築地まちづくり協議会,築地地区まちづくり事業,育ちのサポートカルテ,都民ファーストの会,銀座・築地周辺みどりのプロムナード構想|58',
+UNION ALL SELECT '(b) で会議録にもあるので外した文（12/9 D：会議録の事業名。F：行事の名前「水の消防ページェント」AR001606・AR001944。12/10 B2：施設の名前「本の森ちゅうおう」が X の本文にも出た。12/10 B3：会議録にもある言い方 2 つ。12/11 B4：行事・会派・施設の名前など 10 が X の本文にも出た。12/15 B5：行事・施設・事業の名前など 8 が X の本文にも出た。12/15 B7：政党の名前「都民ファーストの会」など 4 が X の本文にも出た。12/16 RBK：選挙ドットコム内ブログの出典の題を決まった題にしたので「北長瀬未来ふれあい総合公園」が無くなった。データで変わる。12/16 R46：報告の要約のかぎ括弧を外したので 5 が無くなった。12/16 R46K：一覧の項目の名前を 『』 で示したので「健康福祉まつり」「水の消防ページェント」「築地まちづくり協議会」が足された。12/16 R50：note の本文を足したので、会議録にもある事業・催しの名前など 4 と、その名前のほかの行が足された。12/16 B8：X の本文を足したので「公共施設のあり方」などが足された。12/17 B10：X の本文を足したので、会派の名前「中央区議会れいわ新選組」が足された）', 'いずれもいない,かがやき中央から,これがお江戸の盆ダンス,ぴったり保育園,ふるさと中央区応援寄附,べらぼう～蔦重栄華乃夢噺～,ほっとプラザはるみ,スマートごみ箱,中央区の公園と日本近代,中央区健康福祉まつり,中央区文化・歴史ずかん,中央区議会れいわ新選組,中央区議会自由民主党議員団・政策の会,健康福祉まつり,公共施設のあり方,区のホームページ,区民スポーツの日,子どもの遊び場,新たなステージ,本の森ちゅうおう,水の消防ページェント,第１回中央区晴海まつり,築地まちづくり協議会,築地地区まちづくり事業,育ちのサポートカルテ,都民ファーストの会,銀座・築地周辺みどりのプロムナード構想|61',
   (SELECT string_agg(DISTINCT frag, ',') || '|' || count(*) FROM xq_body WHERE in_minutes)
 UNION ALL SELECT '党籍の追補の X の投稿（S000416・S000777）：外した引用は priv.source_local.note にある', '2',
   (SELECT count(*)::text FROM priv.source_local WHERE source_id IN ('S000416', 'S000777') AND note LIKE '公開の列から外した本文の引用%')
@@ -556,7 +557,7 @@ UNION ALL SELECT '読めた範囲：取得範囲が「一部」「未取得」�
     WHERE mc.completeness IN ('一部', '未取得')
       AND NOT EXISTS (SELECT 1 FROM open_item i WHERE i.person_id = ma.person_id AND i.status = '未解決'
                         AND i.target_table IN ('media_collection', 'media_account', 'activity')))
-UNION ALL SELECT '現職26人（P0001 を除く）の取得範囲の行（収集F 42＋B3 の P0002 の X 2＋B4 の P0003・P0004 の X 3＋B5 の X 15〈P0009・P0019 は 2 行。P0004 は直した〉＋B7 の X 8〈P0025・P0026・P0027 は取った範囲と未取得の 2 行〉＋12/16 RB の note 3〈P0002 の 2024-07-31〜2025-05-07・P0003・P0012〉＋12/16 R50 の P0005 の goo blog 3〈前任期の一覧の読んだ所と読んでいない所〉＋12/16 B8 の X 4〈P0027 の取った範囲・P0029・P0030 の取った範囲と未取得〉＋12/17 B9 の X 1〈P0030 の 2026-02-02〜2026-07-29〉）・取得範囲のあるアカウント', '81|62',
+UNION ALL SELECT '現職26人（P0001 を除く）の取得範囲の行（収集F 42＋B3 の P0002 の X 2＋B4 の P0003・P0004 の X 3＋B5 の X 15〈P0009・P0019 は 2 行。P0004 は直した〉＋B7 の X 8〈P0025・P0026・P0027 は取った範囲と未取得の 2 行〉＋12/16 RB の note 3〈P0002 の 2024-07-31〜2025-05-07・P0003・P0012〉＋12/16 R50 の P0005 の goo blog 3〈前任期の一覧の読んだ所と読んでいない所〉＋12/16 B8 の X 4〈P0027 の取った範囲・P0029・P0030 の取った範囲と未取得〉＋12/17 B9 の X 1〈P0030 の 2026-02-02〜2026-07-29〉＋12/17 B10 の X 2〈P0030 の 2025-01-13〜2026-02-02・P0027 の 2025-03-05〜2025-05-04〉）・取得範囲のあるアカウント', '83|62',
   (SELECT count(*) || '|' || count(DISTINCT mc.media_account_id) FROM media_collection mc JOIN media_account ma ON ma.id = mc.media_account_id
     WHERE ma.person_id <> 'P0001')
 UNION ALL SELECT '選挙ドットコムの一覧（題名）だけから作った報告は、どれも note に「題名」と書いてある（183 のうち 147 は 12/10 に本文を読んで直した〈2-7〉。残り 36。12/16 RB で P0002 の 6 件は本文を読んで言い換えた〈note に題名は無い〉。12/16 R50 で P0025 の 22 件は本文を読んだ〈note は本文を読んだ〉）', '36|28',
@@ -1053,7 +1054,7 @@ SELECT 'RV4：第2版の行（案・暫定版を置き換え）と、暫定版�
   (SELECT id || '|' || version || '|' || status || '|' || supersedes_id || '|' || split_part(body, E'\n', 1) || '|' ||
           (SELECT count(*) FROM rubric_version WHERE id = 'RV0002' AND body LIKE E'%\n\nこの版は、暫定版 第2版（2026年12月）に置き換えられています。\n%')
      FROM rubric_version WHERE rubric_id = 'RB0001' AND id = 'RV0004')
-UNION ALL SELECT 'RV4：第2版の判定は活動1つに1行・暫定版の判定は残す（第2版 6,010｜暫定版 5,996｜暫定版の判定が無いのはパブリックコメントの提出の 14 だけ。12/15 B7 の新しい活動 424、12/16 RB の 26 も第2版の判定だけ。12/16 R50 の 22〈R50K で 21〉と 12/16 B8 の 808・B8K の 3・12/17 B9 の 32 は第3版の判定だけ）', '6460|6460|5996|1328|14',
+UNION ALL SELECT 'RV4：第2版の判定は活動1つに1行・暫定版の判定は残す（第2版 6,010｜暫定版 5,996｜暫定版の判定が無いのはパブリックコメントの提出の 14 だけ。12/15 B7 の新しい活動 424、12/16 RB の 26 も第2版の判定だけ。12/16 R50 の 22〈R50K で 21〉と 12/16 B8 の 808・B8K の 3・12/17 B9 の 32・12/17 B10 の 95 は第3版の判定だけ）', '6460|6460|5996|1423|14',
   (SELECT (SELECT count(*) FROM activity_judgment WHERE rubric_version_id = 'RV0004') || '|' ||
           (SELECT count(DISTINCT activity_id) FROM activity_judgment WHERE rubric_version_id = 'RV0004') || '|' ||
           (SELECT count(*) FROM activity_judgment WHERE rubric_version_id = 'RV0002') || '|' ||
@@ -1107,13 +1108,13 @@ UNION ALL SELECT 'B6：P0019 すみや浩一の X（MA0052）は今の任期を�
 --   data/staging/B7・fixes_B7_20261215.csv。MERGE_REPORT §33）の確かめ。判定は第2版（RV0004）だけ
 -- =====================================================================
 INSERT INTO chk (name, expected, actual)
-SELECT 'B7：X の取得範囲（P0021・P0024 は今の任期を取り切った。P0025・P0026・P0027 は取った範囲を取り切った、それより前は未取得〈P0026 は 2025-06 の登録から〉。12/16 B8 で P0025 の 2023-05-01〜2025-02-24 を取り切った、P0026 の 2025-06〜2026-08-22 はプロフィールのポストの一覧で取り切った、P0027 は 2025-05-04〜2026-08-18 を取り切って未取得を 2025-05-04 までに）',
-  'MA0067:2023-05-01〜2026-12-15:取り切った:検索 / MA0106:2023-05-01〜2025-02-24:取り切った:検索,2025-02-24〜2026-12-15:取り切った:検索 / MA0110:2023-05-01〜2026-12-15:取り切った:検索 / MA0119:2023-05-01〜2025-05-04:未取得:検索,2025-05-04〜2026-08-18:取り切った:検索,2026-08-18〜2026-12-15:取り切った:検索 / MA0136:2025-06-01〜2026-08-22:取り切った:画面を読む,2026-08-22〜2026-12-15:取り切った:検索',
+SELECT 'B7：X の取得範囲（P0021・P0024 は今の任期を取り切った。P0025・P0026・P0027 は取った範囲を取り切った、それより前は未取得〈P0026 は 2025-06 の登録から〉。12/16 B8 で P0025 の 2023-05-01〜2025-02-24 を取り切った、P0026 の 2025-06〜2026-08-22 はプロフィールのポストの一覧で取り切った、P0027 は 2025-05-04〜2026-08-18 を取り切って未取得を 2025-05-04 までに。12/17 B10 で P0027 の 2025-03-05〜2025-05-04 を取り切って未取得を 2025-03-05 までに）',
+  'MA0067:2023-05-01〜2026-12-15:取り切った:検索 / MA0106:2023-05-01〜2025-02-24:取り切った:検索,2025-02-24〜2026-12-15:取り切った:検索 / MA0110:2023-05-01〜2026-12-15:取り切った:検索 / MA0119:2023-05-01〜2025-03-05:未取得:検索,2025-03-05〜2025-05-04:取り切った:検索,2025-05-04〜2026-08-18:取り切った:検索,2026-08-18〜2026-12-15:取り切った:検索 / MA0136:2025-06-01〜2026-08-22:取り切った:画面を読む,2026-08-22〜2026-12-15:取り切った:検索',
   (SELECT string_agg(x.v, ' / ' ORDER BY x.v) FROM (
      SELECT media_account_id || ':' || string_agg(from_date || '〜' || to_date || ':' || completeness || ':' || method, ',' ORDER BY from_date, to_date) AS v
        FROM media_collection WHERE media_account_id IN ('MA0110', 'MA0067', 'MA0106', 'MA0136', 'MA0119') GROUP BY media_account_id) x)
-UNION ALL SELECT 'B7：X の月ごとの数（5 アカウント）：月の数・はじめ・おわり・「全部」の合計・一部だけの月・どの月も 7 種類（12/16 B8 で MA0106・MA0119・MA0136 の前の月を足し、B7 の下端の月を月全体に）',
-  'MA0067:37|2023-05|2026-12|352|2026-12|0 / MA0106:44|2023-05|2026-12|3887|2026-12|0 / MA0110:44|2023-05|2026-12|3147|2026-12|0 / MA0119:20|2025-05|2026-12|2069|2025-05,2026-12|0 / MA0136:11|2025-06|2026-11|85||0',
+UNION ALL SELECT 'B7：X の月ごとの数（5 アカウント）：月の数・はじめ・おわり・「全部」の合計・一部だけの月・どの月も 7 種類（12/16 B8 で MA0106・MA0119・MA0136 の前の月を足し、B7 の下端の月を月全体に。12/17 B10 で MA0119 に 2025-03〜2025-04 を足し、2025-05 を月全体に）',
+  'MA0067:37|2023-05|2026-12|352|2026-12|0 / MA0106:44|2023-05|2026-12|3887|2026-12|0 / MA0110:44|2023-05|2026-12|3147|2026-12|0 / MA0119:22|2025-03|2026-12|2277|2025-03,2026-12|0 / MA0136:11|2025-06|2026-11|85||0',
   (SELECT string_agg(x.v, ' / ' ORDER BY x.v) FROM (
      SELECT media_account_id || ':' || count(DISTINCT month) || '|' || min(month) || '|' || max(month) || '|' || sum(count) FILTER (WHERE post_type = '全部') || '|' ||
             COALESCE(string_agg(month, ',' ORDER BY month) FILTER (WHERE post_type = '全部' AND is_partial), '') || '|' ||
@@ -1641,7 +1642,7 @@ SELECT 'R49：第3版の行（案・第2版を置き換え）と、第2版の本
           (SELECT count(*) FROM rubric_version WHERE id = 'RV0004' AND body LIKE E'%\n\nこの版は、暫定版 第3版（2026年12月）に置き換えられています。\n%') || '|' ||
           (SELECT count(*) FROM rubric_version WHERE id = 'RV0004' AND body LIKE '%議長として行った公務%')
      FROM rubric_version WHERE rubric_id = 'RB0001' AND id = 'RV0005')
-UNION ALL SELECT 'R49：第3版の判定は活動1つに1行（第2版と同じ活動・同じ人）・第2版の判定の数は変わらない（12/16 R50 の新しい活動 22〈R50K で 21〉と 12/16 B8 の 808・B8K の 3・12/17 B9 の 32 は第3版の判定だけ）', '7324|7324|0|864|6460',
+UNION ALL SELECT 'R49：第3版の判定は活動1つに1行（第2版と同じ活動・同じ人）・第2版の判定の数は変わらない（12/16 R50 の新しい活動 22〈R50K で 21〉と 12/16 B8 の 808・B8K の 3・12/17 B9 の 32・12/17 B10 の 95 は第3版の判定だけ）', '7419|7419|0|959|6460',
   (SELECT (SELECT count(*) FROM activity_judgment WHERE rubric_version_id = 'RV0005') || '|' ||
           (SELECT count(*) FROM activity) || '|' ||
           (SELECT count(*) FROM activity a WHERE NOT EXISTS (SELECT 1 FROM activity_judgment j WHERE j.activity_id = a.id AND j.rubric_version_id = 'RV0005')) || '|' ||
@@ -1654,10 +1655,10 @@ UNION ALL SELECT 'R49：第2版と第3版で判定か理由が違う行は 5 つ
      FROM activity_judgment j5 JOIN activity_judgment j4 ON j4.activity_id = j5.activity_id AND j4.person_id = j5.person_id AND j4.rubric_version_id = 'RV0004'
      JOIN activity a ON a.id = j5.activity_id
     WHERE j5.rubric_version_id = 'RV0005' AND (j4.verdict IS DISTINCT FROM j5.verdict OR j4.reason IS DISTINCT FROM j5.reason))
-UNION ALL SELECT 'R49：第3版の判定ごとの数（第2版から参考（公務）4 を数えるに。12/16 R50 で新しい活動 22〈数える 2・保留 15・数えない 5〉と AC001752 の保留→数える。12/16 R50K で AC006462〈数える〉をまとめ、AC006464・AC006465 を保留→数える、AC001479 を数える→保留。12/16 B8 で新しい活動 808〈数える 378・保留 353・数えない 59・参考（公務）13・参考（本業）5〉と AC001526 の数えない→数える。12/16 B8K で同じ日の数えない 41→数える、分けた 3 を数える、保留→数える 1・数える→保留 7。12/17 B9 で新しい活動 32〈数える 5・保留 19・参考（公務）1・参考（本業）7〉）', '保留:2500,参考（公務）:89,参考（本業）:212,数えない:377,数える:4146',
+UNION ALL SELECT 'R49：第3版の判定ごとの数（第2版から参考（公務）4 を数えるに。12/16 R50 で新しい活動 22〈数える 2・保留 15・数えない 5〉と AC001752 の保留→数える。12/16 R50K で AC006462〈数える〉をまとめ、AC006464・AC006465 を保留→数える、AC001479 を数える→保留。12/16 B8 で新しい活動 808〈数える 378・保留 353・数えない 59・参考（公務）13・参考（本業）5〉と AC001526 の数えない→数える。12/16 B8K で同じ日の数えない 41→数える、分けた 3 を数える、保留→数える 1・数える→保留 7。12/17 B9 で新しい活動 32〈数える 5・保留 19・参考（公務）1・参考（本業）7〉。12/17 B10 で新しい活動 95〈数える 35・保留 52・数えない 4・参考（公務）1・参考（本業）3〉）', '保留:2552,参考（公務）:90,参考（本業）:215,数えない:381,数える:4181',
   (SELECT string_agg(verdict || ':' || n, ',' ORDER BY verdict) FROM (SELECT verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0005' GROUP BY 1) x)
-UNION ALL SELECT 'R49：第3版で数えた数（人ごと。第2版から P0027 50→54、計 3,716→3,720。12/16 R50 で P0012 133→135・P0025 58→59、計 3,723。12/16 R50K で P0012 135→136・P0005 196→195、計 3,723。12/16 B8 で P0025 59→180・P0026 4→27・P0027 54→178・P0029 0→101・P0030 81→91、計 4,102。12/16 B8K で P0025 199・P0026 29・P0027 194・P0029 104・P0030 90、計 4,141。12/17 B9 で P0030 90→95、計 4,146）',
-  'P0001:299,P0002:94,P0003:943,P0004:101,P0005:195,P0006:189,P0008:249,P0009:39,P0010:59,P0011:110,P0012:136,P0013:357,P0014:52,P0015:34,P0016:208,P0017:111,P0018:28,P0019:166,P0020:4,P0021:130,P0024:15,P0025:199,P0026:29,P0027:194,P0028:6,P0029:104,P0030:95|4146',
+UNION ALL SELECT 'R49：第3版で数えた数（人ごと。第2版から P0027 50→54、計 3,716→3,720。12/16 R50 で P0012 133→135・P0025 58→59、計 3,723。12/16 R50K で P0012 135→136・P0005 196→195、計 3,723。12/16 B8 で P0025 59→180・P0026 4→27・P0027 54→178・P0029 0→101・P0030 81→91、計 4,102。12/16 B8K で P0025 199・P0026 29・P0027 194・P0029 104・P0030 90、計 4,141。12/17 B9 で P0030 90→95、計 4,146。12/17 B10 で P0027 194→214・P0030 95→110、計 4,181）',
+  'P0001:299,P0002:94,P0003:943,P0004:101,P0005:195,P0006:189,P0008:249,P0009:39,P0010:59,P0011:110,P0012:136,P0013:357,P0014:52,P0015:34,P0016:208,P0017:111,P0018:28,P0019:166,P0020:4,P0021:130,P0024:15,P0025:199,P0026:29,P0027:214,P0028:6,P0029:104,P0030:110|4181',
   (SELECT string_agg(person_id || ':' || n, ',' ORDER BY person_id) || '|' || sum(n) FROM (
      SELECT person_id, sum(n) AS n FROM v_activity_count WHERE rubric_version_id = 'RV0005' AND verdict = '数える' GROUP BY 1) x)
 UNION ALL SELECT 'R49：議長の公務 4 件の理由（決まった文＋補足。改めた日は書かない・補足に「議長として」を重ねない）',
@@ -1843,8 +1844,8 @@ UNION ALL SELECT 'R50K：報告の要約 AR001973 は地名の並びを写さな
 --   言葉の一覧そのものの確かめは 2-27 の how_words（R51 で言葉を足した）。ここは直した行の形と、許す列に残る数を見る
 -- =====================================================================
 INSERT INTO chk (name, expected, actual)
-SELECT 'R51：出典の note に手元・ログイン・専用のブラウザ・Wayback が無い・X の検索結果の出典の note は検索語から書く（26。12/16 B8 で 30、12/17 B9 で 31）・プロフィールを確かめた出典（4。12/16 B8 で 5）',
-  '0|0|0|0|31|5',
+SELECT 'R51：出典の note に手元・ログイン・専用のブラウザ・Wayback が無い・X の検索結果の出典の note は検索語から書く（26。12/16 B8 で 30、12/17 B9 で 31、12/17 B10 で 33）・プロフィールを確かめた出典（4。12/16 B8 で 5）',
+  '0|0|0|0|33|5',
   (SELECT count(*) FROM source WHERE note LIKE '%手元%') || '|' || (SELECT count(*) FROM source WHERE note LIKE '%ログイン%') || '|' ||
   (SELECT count(*) FROM source WHERE note LIKE '%専用のブラウザ%') || '|' ||
   (SELECT count(*) FROM source WHERE note || ' ' || COALESCE(title, '') || ' ' || COALESCE(description, '') || ' ' || COALESCE(publisher_short, '') ~* 'wayback') || '|' ||
@@ -1879,8 +1880,8 @@ UNION ALL SELECT 'R51：許す列に残る言葉（会議録の原文の範囲�
 --   言葉の一覧そのものの確かめは 2-27 の how_words（R51K で言葉を足した）。ここは直した行の形と、列挙の値が変わっていないことを見る
 -- =====================================================================
 INSERT INTO chk (name, expected, actual)
-SELECT 'R51K：X の範囲の注は「…の投稿を確認した（X の検索に表示されない投稿は含まない）」の形（出典 27・取得範囲 26。12/16 B8 で 31・30、12/17 B9 で 32・31）・月ごとの数は「確認した範囲」126（12/16 B8 で 132。12/17 B9 は 2026-07 を月全体に・2026-02 が一部で 132 のまま）',
-  '32|31|132',
+SELECT 'R51K：X の範囲の注は「…の投稿を確認した（X の検索に表示されない投稿は含まない）」の形（出典 27・取得範囲 26。12/16 B8 で 31・30、12/17 B9 で 32・31、12/17 B10 で 34・33）・月ごとの数は「確認した範囲」126（12/16 B8 で 132。12/17 B9 は 2026-07 を月全体に・2026-02 が一部で 132 のまま。12/17 B10 は 2026-02・2025-05 を月全体に・2025-01・2025-03 が一部で 132 のまま）',
+  '34|33|132',
   (SELECT count(*) FROM source WHERE note LIKE '%の投稿を確認した（X の検索に表示されない投稿は含まない）%') || '|' ||
   (SELECT count(*) FROM media_collection WHERE note LIKE '%。X の検索に表示されない投稿は含まない') || '|' ||
   (SELECT count(*) FROM media_monthly WHERE note LIKE '確認した範囲: %')
@@ -1896,8 +1897,8 @@ UNION ALL SELECT 'R51K：選挙のデータの出典の note は空（S000401〜
   (SELECT count(*) FROM open_item WHERE id = 'OI0141' AND question LIKE '%CMM0538〜CMM0551%保存記録 6版%') || '|' ||
   (SELECT string_agg(title, ',' ORDER BY id) FROM source WHERE id IN ('S000044', 'S000045')) || '|' ||
   (SELECT count(*) FROM source WHERE id = 'S002787' AND description ~ '[0-9,]+ URL|/e/')
-UNION ALL SELECT 'R51K：列挙の値は変えていない（completeness。サイトと MCP は 確認済み・一部・未確認 で出す）・表の注は「媒体の確認範囲」（12/16 B8 で 取り切った 72・未取得 6、12/17 B9 で 取り切った 73）',
-  '一部 14,取り切った 73,未取得 6|媒体の確認範囲',
+UNION ALL SELECT 'R51K：列挙の値は変えていない（completeness。サイトと MCP は 確認済み・一部・未確認 で出す）・表の注は「媒体の確認範囲」（12/16 B8 で 取り切った 72・未取得 6、12/17 B9 で 取り切った 73、12/17 B10 で 取り切った 75）',
+  '一部 14,取り切った 75,未取得 6|媒体の確認範囲',
   (SELECT string_agg(completeness || ' ' || n, ',' ORDER BY completeness) FROM (SELECT completeness, count(*) n FROM media_collection GROUP BY 1) x) || '|' ||
   obj_description('pub.media_collection'::regclass);
 
@@ -1915,8 +1916,8 @@ SELECT 'B8：新しい活動 808（AC006483〜AC007290）の第3版の判定（�
        SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND activity_id BETWEEN 'AC006483' AND 'AC007290' GROUP BY 1, 2) j
      GROUP BY j.person_id) x) || '|' ||
   (SELECT count(*) FROM activity_judgment WHERE rubric_version_id <> 'RV0005' AND activity_id BETWEEN 'AC006483' AND 'AC007290')
-UNION ALL SELECT 'B8：第3版で数えた数（5 人。B8 で P0025 59→180・P0026 4→27・P0027 54→178・P0029 0→101・P0030 81→91〈AC001526 を含む〉。12/16 B8K で P0025 199・P0026 29・P0027 194・P0029 104・P0030 90。12/17 B9 で P0030 95）',
-  'P0025:199,P0026:29,P0027:194,P0029:104,P0030:95',
+UNION ALL SELECT 'B8：第3版で数えた数（5 人。B8 で P0025 59→180・P0026 4→27・P0027 54→178・P0029 0→101・P0030 81→91〈AC001526 を含む〉。12/16 B8K で P0025 199・P0026 29・P0027 194・P0029 104・P0030 90。12/17 B9 で P0030 95。12/17 B10 で P0027 214・P0030 110）',
+  'P0025:199,P0026:29,P0027:214,P0029:104,P0030:110',
   (SELECT string_agg(person_id || ':' || n, ',' ORDER BY person_id) FROM (
      SELECT person_id, sum(n) AS n FROM v_activity_count WHERE rubric_version_id = 'RV0005' AND verdict = '数える'
         AND person_id IN ('P0025', 'P0026', 'P0027', 'P0029', 'P0030') GROUP BY 1) x)
@@ -1931,7 +1932,7 @@ UNION ALL SELECT 'B8：X の投稿の報告 1010（AR009510〜AR010519。うち�
       WHERE r.id BETWEEN 'AR009510' AND 'AR010519'
       GROUP BY r.person_id) x) || '|' ||
   (SELECT count(*) || ':' || count(DISTINCT activity_id) FROM activity_report WHERE id BETWEEN 'AR009510' AND 'AR010519' AND activity_id < 'AC006483')
-UNION ALL SELECT 'B8：同じ人の日の決まった数える活動が 2 つ以上ある日（B8・B8K の活動か AC001526 がある日｜全部。データで変わる。どれも別の行事・案件で、公開の本文の決まりには当たらない。12/16 B8K で 1 人 1 日 1 件を外した）', '36|386',
+UNION ALL SELECT 'B8：同じ人の日の決まった数える活動が 2 つ以上ある日（B8・B8K の活動か AC001526 がある日｜全部。データで変わる。どれも別の行事・案件で、公開の本文の決まりには当たらない。12/16 B8K で 1 人 1 日 1 件を外した。12/17 B10 で全部が 389〈P0030 の 2025-01-19、P0027 の 2025-03-18・2025-04-12。どれも別の行事・案件〉）', '36|389',
   (SELECT count(*) FROM (SELECT j.person_id, a.start_earliest FROM activity a JOIN activity_judgment j ON j.activity_id = a.id AND j.rubric_version_id = 'RV0005' AND j.verdict = '数える'
                           WHERE a.start_earliest = a.start_latest GROUP BY 1, 2
                          HAVING count(*) > 1 AND bool_or(a.id BETWEEN 'AC006483' AND 'AC007293' OR a.id = 'AC001526')) x) || '|' ||
@@ -1954,20 +1955,20 @@ UNION ALL SELECT 'B8：議長の在任中の参考（公務）7 は、委員会�
     WHERE j.rubric_version_id = 'RV0005' AND j.verdict = '参考（公務）' AND j.activity_id BETWEEN 'AC006483' AND 'AC007290'
       AND ((j.person_id = 'P0025' AND COALESCE(a.start_latest, a.start_earliest) BETWEEN '2023-05-26' AND '2025-05-30')
         OR (j.person_id = 'P0027' AND COALESCE(a.start_latest, a.start_earliest) >= '2026-05-29')))
-UNION ALL SELECT 'B8：X の取得範囲（P0029 は今の任期を取り切った・P0030 は 2026-07-29 より前が未取得。12/17 B9 で P0030 の 2026-02-02〜2026-07-29 を取り切った）',
-  'MA0099:2023-05-01〜2026-02-02:未取得:検索,2026-02-02〜2026-07-29:取り切った:検索,2026-07-29〜2026-12-16:取り切った:検索 / MA0121:2023-05-01〜2026-12-16:取り切った:検索',
+UNION ALL SELECT 'B8：X の取得範囲（P0029 は今の任期を取り切った・P0030 は 2026-07-29 より前が未取得。12/17 B9 で P0030 の 2026-02-02〜2026-07-29、12/17 B10 で 2025-01-13〜2026-02-02 を取り切った）',
+  'MA0099:2023-05-01〜2025-01-13:未取得:検索,2025-01-13〜2026-02-02:取り切った:検索,2026-02-02〜2026-07-29:取り切った:検索,2026-07-29〜2026-12-16:取り切った:検索 / MA0121:2023-05-01〜2026-12-16:取り切った:検索',
   (SELECT string_agg(x.v, ' / ' ORDER BY x.v) FROM (
      SELECT media_account_id || ':' || string_agg(from_date || '〜' || to_date || ':' || completeness || ':' || method, ',' ORDER BY from_date, to_date) AS v
        FROM media_collection WHERE media_account_id IN ('MA0121', 'MA0099') GROUP BY media_account_id) x)
-UNION ALL SELECT 'B8：X の月ごとの数（MA0121・MA0099）：月の数・はじめ・おわり・「全部」の合計・一部だけの月・どの月も 7 種類（12/17 B9 で MA0099 に 2026-02〜2026-07 を足し、2026-07 を月全体に）',
-  'MA0099:11|2026-02|2026-12|2356|2026-02,2026-12|0 / MA0121:44|2023-05|2026-12|863|2026-12|0',
+UNION ALL SELECT 'B8：X の月ごとの数（MA0121・MA0099）：月の数・はじめ・おわり・「全部」の合計・一部だけの月・どの月も 7 種類（12/17 B9 で MA0099 に 2026-02〜2026-07 を足し、2026-07 を月全体に。12/17 B10 で 2025-01〜2026-01 を足し、2026-02 を月全体に）',
+  'MA0099:24|2025-01|2026-12|3168|2025-01,2026-12|0 / MA0121:44|2023-05|2026-12|863|2026-12|0',
   (SELECT string_agg(x.v, ' / ' ORDER BY x.v) FROM (
      SELECT media_account_id || ':' || count(DISTINCT month) || '|' || min(month) || '|' || max(month) || '|' || sum(count) FILTER (WHERE post_type = '全部') || '|' ||
             COALESCE(string_agg(month, ',' ORDER BY month) FILTER (WHERE post_type = '全部' AND is_partial), '') || '|' ||
             (SELECT count(*) FROM (SELECT month FROM media_monthly m2 WHERE m2.media_account_id = m.media_account_id GROUP BY month HAVING count(*) <> 7) y) AS v
        FROM media_monthly m WHERE media_account_id IN ('MA0121', 'MA0099') GROUP BY media_account_id) x)
-UNION ALL SELECT 'B8：未確認事項（OI0217〈P0026 の X〉・OI0176〈P0025 の発信の場所〉・OI0188〈P0029 の当選後の活動〉は解決。OI0183〈P0030〉・OI0185〈P0027〉・OI0193〈P0026 の前の任期〉は読んだ範囲を足して未解決のまま）',
-  'OI0176:解決:2026-12-16,OI0183:未解決,OI0185:未解決,OI0188:解決:2026-12-16,OI0193:未解決,OI0217:解決:2026-12-16',
+UNION ALL SELECT 'B8：未確認事項（OI0217〈P0026 の X〉・OI0176〈P0025 の発信の場所〉・OI0188〈P0029 の当選後の活動〉は解決。OI0183〈P0030〉・OI0185〈P0027〉・OI0193〈P0026 の前の任期〉は読んだ範囲を足して未解決のまま。12/17 B10 で OI0183 は本人HPの更新が無い期間の X を読んだので解決）',
+  'OI0176:解決:2026-12-16,OI0183:解決:2026-12-17,OI0185:未解決,OI0188:解決:2026-12-16,OI0193:未解決,OI0217:解決:2026-12-16',
   (SELECT string_agg(id || ':' || status || CASE WHEN status = '解決' THEN ':' || resolved_on ELSE '' END, ',' ORDER BY id)
      FROM open_item WHERE id IN ('OI0176', 'OI0183', 'OI0185', 'OI0188', 'OI0193', 'OI0217'))
 UNION ALL SELECT 'B8：X のアカウント（MA0121・MA0099）は使用中・読んだ範囲を note に', '使用中:2:2',
@@ -2036,8 +2037,8 @@ SELECT 'B9：新しい活動 32（AC007294〜AC007325）はどれも P0030・第
        SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND activity_id BETWEEN 'AC007294' AND 'AC007325' GROUP BY 1, 2) j
      GROUP BY j.person_id) x) || '|' ||
   (SELECT count(*) FROM activity_judgment WHERE rubric_version_id <> 'RV0005' AND activity_id BETWEEN 'AC007294' AND 'AC007325')
-UNION ALL SELECT 'B9：第3版で数えた新しい活動 5（衆院選2026 の応援・下野市議選2026 の応援・水の消防ページェント・区政報告会・ラジオ体操会）・P0030 の数えた数 90→95',
-  'AC007294,AC007304,AC007311,AC007319,AC007322|95',
+UNION ALL SELECT 'B9：第3版で数えた新しい活動 5（衆院選2026 の応援・下野市議選2026 の応援・水の消防ページェント・区政報告会・ラジオ体操会）・P0030 の数えた数 90→95（12/17 B10 で 110）',
+  'AC007294,AC007304,AC007311,AC007319,AC007322|110',
   (SELECT string_agg(activity_id, ',' ORDER BY activity_id) FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND verdict = '数える' AND activity_id BETWEEN 'AC007294' AND 'AC007325') || '|' ||
   (SELECT sum(n) FROM v_activity_count WHERE rubric_version_id = 'RV0005' AND verdict = '数える' AND person_id = 'P0030')
 UNION ALL SELECT 'B9：X の投稿の報告 56（AR010523〜AR010578）は、出典が X の投稿（検索結果）・MA0099・本文（priv.report_body）あり。うち既にある活動 3 件〈AC001548・AC007244・AC007264〉への 4',
@@ -2059,12 +2060,12 @@ UNION ALL SELECT 'B9：新しい活動で日に幅のある街頭活動を数え
     WHERE a.id BETWEEN 'AC007294' AND 'AC007325' AND a.kind = '街頭活動' AND a.start_earliest IS DISTINCT FROM a.start_latest) || '|' ||
   (SELECT count(*) FROM activity_participant p JOIN activity_judgment j ON j.activity_id = p.activity_id AND j.person_id = p.person_id AND j.rubric_version_id = 'RV0005' AND j.verdict = '数える'
     WHERE p.activity_id BETWEEN 'AC007294' AND 'AC007325' AND p.role = '観覧')
-UNION ALL SELECT 'B9：X の取得範囲 MC0093（P0030 2026-02-02〜2026-07-29 取り切った）・MC0092 は 2026-02-02 までの未取得・2026-07 は月全体（一部でない）',
-  'MC0092:2023-05-01〜2026-02-02:未取得,MC0093:2026-02-02〜2026-07-29:取り切った|0',
+UNION ALL SELECT 'B9：X の取得範囲 MC0093（P0030 2026-02-02〜2026-07-29 取り切った）・MC0092 は 2026-02-02 までの未取得（12/17 B10 で 2025-01-13 までに）・2026-07 は月全体（一部でない）',
+  'MC0092:2023-05-01〜2025-01-13:未取得,MC0093:2026-02-02〜2026-07-29:取り切った|0',
   (SELECT string_agg(id || ':' || from_date || '〜' || to_date || ':' || completeness, ',' ORDER BY id) FROM media_collection WHERE id IN ('MC0092', 'MC0093')) || '|' ||
   (SELECT count(*) FROM media_monthly WHERE media_account_id = 'MA0099' AND month = '2026-07' AND is_partial)
-UNION ALL SELECT 'B9：未確認事項 OI0183（P0030 の本人HPの更新が無い間の活動）は読んだ範囲を 2026-02-02 からに広げて未解決のまま', '未解決|1',
-  (SELECT status || '|' || (how_to_resolve LIKE '%2026-02-02〜2026-12-16 の投稿を読んだ%')::int FROM open_item WHERE id = 'OI0183')
+UNION ALL SELECT 'B9：未確認事項 OI0183（P0030 の本人HPの更新が無い間の活動）は読んだ範囲を 2026-02-02 からに広げて未解決のまま（12/17 B10 で 2025-01-13 からに広げ、解決）', '解決|1',
+  (SELECT status || '|' || (how_to_resolve LIKE '%2025-01-13〜2026-12-16 の投稿を読んだ%')::int FROM open_item WHERE id = 'OI0183')
 UNION ALL SELECT 'B9：新しい行の公開の文（活動・報告・参加・判定）にかぎかっこ・@・取り方の言葉・連絡先・URL・行ごとの日付の注が無い', '0|0|0|0',
   (SELECT count(*) FILTER (WHERE x ~ '[「」『』@＠]') || '|' ||
           count(*) FILTER (WHERE x ~ '取得|手元|検索|ログイン|ブラウザ|区間|画面|さかのぼ|読み取|保存(?!会)') || '|' ||
@@ -2076,6 +2077,70 @@ UNION ALL SELECT 'B9：新しい行の公開の文（活動・報告・参加・
            UNION ALL SELECT reason FROM activity_judgment WHERE id BETWEEN 'AJ019795' AND 'AJ019826') t WHERE x IS NOT NULL)
 UNION ALL SELECT 'B9：新しい要約 56 の写しは 2-28 が全部の行で見る。B9 の要約の最も長いものが 120 文字以下', '0',
   (SELECT count(*)::text FROM activity_report WHERE id BETWEEN 'AR010523' AND 'AR010578' AND length(summary) > 120);
+
+-- =====================================================================
+-- 2-37. B10（X の 12/17 昼の取得：P0030 2025-01-13〜2026-02-02・P0027 2025-03-05〜2025-05-04。data/staging/B10・fixes_B10_20261217.csv。
+--   MERGE_REPORT §54）の確かめ。判定は第3版（RV0005）だけ。1 人 1 日 1 件は当てない（§52-8）。B8K の当てはめも同じ
+-- =====================================================================
+INSERT INTO chk (name, expected, actual)
+SELECT 'B10：新しい活動 95（AC007326〜AC007420。P0027 は AC007326〜AC007369、P0030 は AC007370〜AC007420）の第3版の判定（人ごと・判定ごと）・第2版・暫定版の判定は無い',
+  'P0027:保留 22,数えない 2,数える 20 / P0030:保留 30,参考（公務） 1,参考（本業） 3,数えない 2,数える 15|0',
+  (SELECT string_agg(x.v, ' / ' ORDER BY x.v) FROM (
+     SELECT j.person_id || ':' || string_agg(j.verdict || ' ' || j.n, ',' ORDER BY j.verdict) AS v FROM (
+       SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND activity_id BETWEEN 'AC007326' AND 'AC007420' GROUP BY 1, 2) j
+     GROUP BY j.person_id) x) || '|' ||
+  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id <> 'RV0005' AND activity_id BETWEEN 'AC007326' AND 'AC007420')
+UNION ALL SELECT 'B10：人ごとの範囲（P0027 は AC007326〜AC007369・P0030 は AC007370〜AC007420）',
+  'P0027:AC007326:AC007369:44,P0030:AC007370:AC007420:51',
+  (SELECT string_agg(person_id || ':' || a || ':' || b || ':' || n, ',' ORDER BY person_id) FROM (
+     SELECT person_id, min(activity_id) a, max(activity_id) b, count(*) n FROM activity_participant WHERE activity_id BETWEEN 'AC007326' AND 'AC007420' GROUP BY 1) x)
+UNION ALL SELECT 'B10：第3版で数えた新しい活動 35（P0027 20・P0030 15）・数えた数 P0027 194→214・P0030 95→110',
+  'P0027:20,P0030:15|P0027:214,P0030:110',
+  (SELECT string_agg(person_id || ':' || n, ',' ORDER BY person_id) FROM (SELECT person_id, count(*) n FROM activity_judgment
+     WHERE rubric_version_id = 'RV0005' AND verdict = '数える' AND activity_id BETWEEN 'AC007326' AND 'AC007420' GROUP BY 1) x) || '|' ||
+  (SELECT string_agg(person_id || ':' || n, ',' ORDER BY person_id) FROM (
+     SELECT person_id, sum(n) AS n FROM v_activity_count WHERE rubric_version_id = 'RV0005' AND verdict = '数える' AND person_id IN ('P0027', 'P0030') GROUP BY 1) x)
+UNION ALL SELECT 'B10：X の投稿の報告 135（AR010579〜AR010713）は、出典が X の投稿（検索結果）・人のアカウント（P0027 MA0119・P0030 MA0099）・本文（priv.report_body）あり。うち既にある活動 5 件〈AC001524・AC001525・AC001546・AC007294・AC007296〉への 20',
+  'P0027:44,P0030:91|0|20:5',
+  (SELECT string_agg(x.person_id || ':' || x.n, ',' ORDER BY x.person_id) || '|' || sum(x.bad) FROM (
+     SELECT r.person_id, count(*) AS n,
+            count(*) FILTER (WHERE s.publisher <> 'X' OR s.via <> '検索結果'
+                               OR r.media_account_id <> CASE r.person_id WHEN 'P0027' THEN 'MA0119' ELSE 'MA0099' END
+                               OR NOT EXISTS (SELECT 1 FROM priv.report_body b WHERE b.activity_report_id = r.id)) AS bad
+       FROM activity_report r JOIN source s ON s.id = r.source_id
+      WHERE r.id BETWEEN 'AR010579' AND 'AR010713' GROUP BY r.person_id) x) || '|' ||
+  (SELECT count(*) || ':' || count(DISTINCT activity_id) FROM activity_report WHERE id BETWEEN 'AR010579' AND 'AR010713' AND activity_id < 'AC007326')
+UNION ALL SELECT 'B10：他の選挙の応援は選挙ごとに 1 件（新しい 7：応援の活動の報告がある参院選2025 の 1 は数える、支持の表明・祝意だけの 6 は保留。衆院選2026・都議選2025 の報告は既にある AC007294・AC001525 に足した）・同じ日の理由で数えないとした判定は無い',
+  '保留 6,数える 1|0',
+  (SELECT string_agg(verdict || ' ' || n, ',' ORDER BY verdict) FROM (SELECT j.verdict, count(*) n FROM activity a JOIN activity_judgment j ON j.activity_id = a.id AND j.rubric_version_id = 'RV0005'
+     WHERE a.id BETWEEN 'AC007326' AND 'AC007420' AND a.kind = '他選挙の応援' GROUP BY 1) x) || '|' ||
+  (SELECT count(*) FROM activity_judgment WHERE reason LIKE '同じ日に本人が行った別の活動を%')
+UNION ALL SELECT 'B10：新しい活動で日に幅のある街頭活動・清掃を数えていない・観覧として訪れたもの（role 観覧）は数えていない・P0027 の議長の公務は無い（この期間は議長でも副議長でもない）', '0|0|0',
+  (SELECT count(*) FROM activity a JOIN activity_judgment j ON j.activity_id = a.id AND j.rubric_version_id = 'RV0005' AND j.verdict = '数える'
+    WHERE a.id BETWEEN 'AC007326' AND 'AC007420' AND a.kind IN ('街頭活動', '地域清掃') AND a.start_earliest IS DISTINCT FROM a.start_latest) || '|' ||
+  (SELECT count(*) FROM activity_participant p JOIN activity_judgment j ON j.activity_id = p.activity_id AND j.person_id = p.person_id AND j.rubric_version_id = 'RV0005' AND j.verdict = '数える'
+    WHERE p.activity_id BETWEEN 'AC007326' AND 'AC007420' AND p.role = '観覧') || '|' ||
+  (SELECT count(*) FROM activity_judgment WHERE activity_id BETWEEN 'AC007326' AND 'AC007420' AND reason LIKE '%議長%')
+UNION ALL SELECT 'B10：X の取得範囲（P0030：MC0095 2025-01-13〜2026-02-02 取り切った・MC0092 は 2025-01-13 までの未取得。P0027：MC0094 2025-03-05〜2025-05-04 取り切った・MC0081 は 2025-03-05 までの未取得）・前の下端の月（P0030 2026-02・P0027 2025-05）は月全体',
+  'MC0081:2023-05-01〜2025-03-05:未取得,MC0092:2023-05-01〜2025-01-13:未取得,MC0094:2025-03-05〜2025-05-04:取り切った,MC0095:2025-01-13〜2026-02-02:取り切った|0',
+  (SELECT string_agg(id || ':' || from_date || '〜' || to_date || ':' || completeness, ',' ORDER BY id) FROM media_collection WHERE id IN ('MC0081', 'MC0092', 'MC0094', 'MC0095')) || '|' ||
+  (SELECT count(*) FROM media_monthly WHERE (media_account_id = 'MA0099' AND month = '2026-02' OR media_account_id = 'MA0119' AND month = '2025-05') AND is_partial)
+UNION ALL SELECT 'B10：未確認事項 OI0183（P0030 の本人HPの更新が無い間〈2025-03〜2025-12〉の活動）は X を読んだので解決・OI0185（P0027 の今の活動）は読んだ範囲を 2025-03-05 からに広げて未解決のまま',
+  'OI0183:解決:2026-12-17:1,OI0185:未解決::1',
+  (SELECT string_agg(id || ':' || status || ':' || COALESCE(resolved_on::text, '') || ':' ||
+          (how_to_resolve LIKE CASE id WHEN 'OI0183' THEN '%2025-01-13〜2026-12-16 の投稿を読んだ%' ELSE '%2025-03-05〜2026-12-15 の投稿を読んだ%' END)::int, ',' ORDER BY id)
+     FROM open_item WHERE id IN ('OI0183', 'OI0185'))
+UNION ALL SELECT 'B10：新しい行の公開の文（活動・報告・参加・判定）にかぎかっこ・@・取り方の言葉・連絡先・URL・行ごとの日付の注が無い', '0|0|0|0',
+  (SELECT count(*) FILTER (WHERE x ~ '[「」『』@＠]') || '|' ||
+          count(*) FILTER (WHERE x ~ '取得|手元|検索|ログイン|ブラウザ|区間|画面|さかのぼ|読み取|保存(?!会)') || '|' ||
+          count(*) FILTER (WHERE x ~ '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z.]+|https?://|www\.|(^|[^0-9])0[0-9]{1,4}[-‐－(（][0-9]{1,4}[-‐－)）][0-9]{3,4}([^0-9]|$)') || '|' ||
+          count(*) FILTER (WHERE x ~ '時点|現在|改めて|改めま|追記|確認した日|[0-9]+/[0-9]+ ?に確認')
+     FROM (SELECT x FROM activity a, LATERAL (VALUES (title), (place), (note), (start_text), (end_text)) v(x) WHERE id BETWEEN 'AC007326' AND 'AC007420'
+           UNION ALL SELECT x FROM activity_report, LATERAL (VALUES (summary), (note)) v(x) WHERE id BETWEEN 'AR010579' AND 'AR010713'
+           UNION ALL SELECT self_framing FROM activity_participant WHERE id BETWEEN 'AP007326' AND 'AP007420'
+           UNION ALL SELECT reason FROM activity_judgment WHERE id BETWEEN 'AJ019827' AND 'AJ019921') t WHERE x IS NOT NULL)
+UNION ALL SELECT 'B10：新しい要約 135 の写しは 2-28 が全部の行で見る。B10 の要約の最も長いものが 120 文字以下', '0',
+  (SELECT count(*)::text FROM activity_report WHERE id BETWEEN 'AR010579' AND 'AR010713' AND length(summary) > 120);
 
 -- =====================================================================
 -- 3. 試しの行で確かめる（最後に ROLLBACK）
