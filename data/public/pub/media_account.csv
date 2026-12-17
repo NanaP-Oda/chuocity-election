@@ -97,7 +97,7 @@ MA0095,P0002,facebook,https://www.facebook.com/uedapolitics/,uedapolitics,,true,
 MA0096,P0002,line,https://line.me/ti/p/@166opfyz,@166opfyz,,true,,不明,選挙ドットコム（S001841）のリンク。本人HPのお問い合わせのページにも「公式LINEでのお問い合わせ」（友だち追加の URL は別の形式）,S001841,本人HPのフッターの LINE のリンクは form.lmes.jp の友だち追加フォーム。同じアカウントかは未確認
 MA0097,P0002,blog,https://go2senkyo.com/seijika/186067/posts,,選挙ドットコム内ブログ,true,,使用中,選挙ドットコムの政治家ページ（S001841）のブログ欄。本人の投稿,S002813,投稿68件（2025-04-30〜2026-12-09）。2025-04〜2026-04 は note と同じ題名。本文は全部読んだ
 MA0098,P0030,web,https://www.kawahata-yoshitomo.com,,川畑よしとも オフィシャルページ,true,2022-11-15,不明,選挙の記録（S000026）の「ウェブサイト等のアドレス」欄に記載。選挙ドットコム（S001866）にも同じ,S000026,Ameba Ownd。トップに「現在、ホームページの更新ができない状況」とあるが、投稿は 2026-10-07 まである。投稿 46件を全部確認。opened_on は「本日、2022年11月15日…開設しました」の投稿
-MA0099,P0030,x,https://x.com/senkyo_kawahata,senkyo_kawahata,,true,,使用中,本人HPの「SNSはこちら」のリンク。選挙ドットコム（S001866）にも twitter.com/senkyo_kawahata,S002814,本人HP「最新情報はXでご確認」。2026-07-29〜2026-12-16 の投稿を読んだ（S011669）。2026-07-29 より前はまだ読んでいない
+MA0099,P0030,x,https://x.com/senkyo_kawahata,senkyo_kawahata,,true,,使用中,本人HPの「SNSはこちら」のリンク。選挙ドットコム（S001866）にも twitter.com/senkyo_kawahata,S002814,本人HP「最新情報はXでご確認」。2026-02-02〜2026-12-16 の投稿を読んだ（S011759・S011669）。2026-02-02 より前はまだ読んでいない
 MA0100,P0030,youtube,https://www.youtube.com/@YoshitomoKawahata,@YoshitomoKawahata,,true,,不明,本人HPに YouTube の埋め込みとリンク。選挙ドットコム（S001866）にも同じ（小文字の @yoshitomokawahata）,S002814,YouTube のページの内容は確認していない
 MA0101,P0030,line,https://line.me/ti/p/@508yyapw,@508yyapw,,true,,不明,選挙ドットコム（S001866）のリンク,S001866,本人HPには LINE のリンクが見当たらない
 MA0102,P0030,facebook,https://www.facebook.com/share/19MiHn97Xq/,,,true,,不明,選挙ドットコム（S001866）のリンク（共有用の短い URL）,S001866,共有用 URL なので転送先のアカウント名は未確認（Facebook は確認の対象外）
