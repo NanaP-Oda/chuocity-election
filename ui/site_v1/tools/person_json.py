@@ -624,8 +624,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         })
     out["sanctions"] = sanc
 
-    # ---------------------------------------------------------------- 活動（今の版の判定 RV0007〈暫定版 第5版。12/18 B13 催し・集まりに出向いたこと自体を数える〉。前は RV0006〈第4版。12/18 B12 招かれた催し・観覧としての来場〉。前は RV0005〈第3版。12/16 R49 議長の公務〉・RV0004〈第2版〉・RV0002）
-    RV = "RV0007"
+    # ---------------------------------------------------------------- 活動（今の版の判定 RV0008〈暫定版 第6版。12/18 B17 家族として出た行事・家族の用事は数えない〉。前は RV0007〈第5版。12/18 B13 催し・集まりに出向いたこと自体を数える〉。前は RV0006〈第4版。12/18 B12 招かれた催し・観覧としての来場〉。前は RV0005〈第3版。12/16 R49 議長の公務〉・RV0004〈第2版〉・RV0002）
+    RV = "RV0008"
     rv = db.q("select rv.*, r.name rubric_name from pub.rubric_version rv join pub.rubric r on r.id=rv.rubric_id where rv.id=%s", (RV,))[0]
     counts = db.q("select * from pub.v_activity_count where person_id=%s and rubric_version_id=%s", (pid, RV))
     years = sorted({c["year"] for c in counts})

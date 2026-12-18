@@ -53,6 +53,9 @@ CREATE TEMP TABLE chk (n serial, name text, expected text, actual text) ON COMMI
 -- 12/18 B15（MAYOR）：区長（区長選の立候補・区長の任期）を入れた。議員の数を見る確かめは、区議会議員の選挙の立候補・任期だけを見る
 -- 12/18 B16：X の 12/18 午後の取得（P0027 2023-05-01〜2023-10-26・元の議員 P0007 2024-10-14〜2025-06-13）を統合した後の値に直し、2-43 を足した（判定は第5版 RV0007 だけ。
 --   P0027 は今の任期の X を読み終えて OI0185 を解決に。P0007 は元の議員で、取得範囲の未取得の行に OI0225 を足した。収集F の X の報告の確かめに MA0137 を足した）
+-- 12/18 B17：家族として出た行事・家族の用事は数えない（運営者 12/18 17:32）を活動の数え方の第6版（RV0008）として足した後の値に直し、2-44 を足した。
+--   第5版（RV0007）の判定・本文はそのまま（本文の頭に置き換えの一文だけ）。前の回の確かめの「ほかの版の判定が無い」は第6版も除いて見る。
+--   活動の行の今の版の判定の確かめ（2-2）は RV0008 を見るように直した
 CREATE TEMP VIEW council_candidacy AS SELECT c.* FROM candidacy c JOIN election e ON e.id = c.election_id WHERE e.office = '区議会議員';
 CREATE TEMP VIEW council_term AS SELECT t.* FROM term t JOIN council_candidacy c ON c.id = t.candidacy_id;
 
@@ -439,7 +442,7 @@ SELECT 'v_person_vote は 1人・1つの議決に1行（全員。05 §14 #17）'
   (SELECT count(*)::text FROM (SELECT decision_id, person_id FROM v_person_vote GROUP BY 1, 2 HAVING count(*) > 1) x)
 UNION ALL SELECT '(a) X の投稿が出典の行の公開の文にかぎかっこが無い（X の本文を引用しない。05 §14 #21）', '0',
   (SELECT count(*)::text FROM xq WHERE txt ~ '[「」『』“”]')
-UNION ALL SELECT '(a) 確かめた X の行の文の数（X が出典の行が見えているかの確かめ。データで変わる。12/10 海老原の X の出典 S003040 の 2 つで 1624、B2〈X の 12/9 夜の分〉で 2875、B3〈X の 12/10 朝の分〉で 3990、B4〈X の 12/11 の分〉で 11796、B5〈X の 12/12〜14 の分〉で 26793、12/15 RV4〈第2版の判定 6,010 のうち X が出典の活動の理由と、パブリックコメントの提出の報告〉で 28912、B7〈X の 12/15 の分〉で 31313、12/16 RB〈X の報告がある活動 AC001505 の note〉で 31314、12/16 R49〈第3版の判定の理由〉で 33564、12/16 R50〈X の報告がある活動 AC001380 の場所〉で 33565、12/16 R51〈X の投稿の出典 S000416 の note「手元の調べ…から」を空に〉で 33564、12/16 B8〈X の 12/15 夕〜12/16 の分〉で 37647、12/16 B8K〈同じ日の理由 41 を空に・分けた活動 3 と報告 3・判定の理由 7〉で 37627、12/17 B9〈X の 12/17 朝の分〉で 37843、12/17 B10〈X の 12/17 昼の分〉で 38413、12/17 B11〈X の 12/17 午後の分〉で 38794、12/18 B12〈第4版の判定の理由〉で 41569、12/18 B13〈第5版の判定の理由〉で 44347、12/18 B14〈X の 12/18 の分〉で 46818、12/18 B16〈X の 12/18 午後の分〉で 48782）', '48782',
+UNION ALL SELECT '(a) 確かめた X の行の文の数（X が出典の行が見えているかの確かめ。データで変わる。12/10 海老原の X の出典 S003040 の 2 つで 1624、B2〈X の 12/9 夜の分〉で 2875、B3〈X の 12/10 朝の分〉で 3990、B4〈X の 12/11 の分〉で 11796、B5〈X の 12/12〜14 の分〉で 26793、12/15 RV4〈第2版の判定 6,010 のうち X が出典の活動の理由と、パブリックコメントの提出の報告〉で 28912、B7〈X の 12/15 の分〉で 31313、12/16 RB〈X の報告がある活動 AC001505 の note〉で 31314、12/16 R49〈第3版の判定の理由〉で 33564、12/16 R50〈X の報告がある活動 AC001380 の場所〉で 33565、12/16 R51〈X の投稿の出典 S000416 の note「手元の調べ…から」を空に〉で 33564、12/16 B8〈X の 12/15 夕〜12/16 の分〉で 37647、12/16 B8K〈同じ日の理由 41 を空に・分けた活動 3 と報告 3・判定の理由 7〉で 37627、12/17 B9〈X の 12/17 朝の分〉で 37843、12/17 B10〈X の 12/17 昼の分〉で 38413、12/17 B11〈X の 12/17 午後の分〉で 38794、12/18 B12〈第4版の判定の理由〉で 41569、12/18 B13〈第5版の判定の理由〉で 44347、12/18 B14〈X の 12/18 の分〉で 46818、12/18 B16〈X の 12/18 午後の分〉で 48782、12/18 B17〈第6版の判定の理由〉で 51971）', '51971',
   (SELECT count(*)::text FROM xq WHERE txt IS NOT NULL)
 UNION ALL SELECT '(b) pub・site の文のかぎかっこの中に、X の投稿の本文（priv.report_body）と同じ文が無い（会議録の質疑の原文にもある文は除く）', '0',
   (SELECT count(*)::text FROM xq_body WHERE NOT in_minutes AND frag NOT IN (SELECT frag FROM xq_allow))
@@ -566,9 +569,9 @@ UNION ALL SELECT '連絡先に町名より細かい住所が無い（所在地�
   (SELECT count(*) FILTER (WHERE kind = '事務所の所在地（町名まで）' AND (value !~ '^中央区[^0-9０-９]+$' OR value ~ '丁目|番地|番|号|階|ビル|[一二三四五六七八九十]丁'))
           || '|' || count(*) FILTER (WHERE kind <> '事務所の所在地（町名まで）' AND value ~ '中央区\S*[0-9０-９]+[-－ー丁番]')
      FROM contact)
-UNION ALL SELECT '活動：どの活動にも出典・今の版（暫定版 第5版 RV0007。12/15 RV4 で RV0002 から第2版 RV0004 に、12/16 R50 で第3版に、12/18 B12 で第4版に、12/18 B13 で第5版に替えた。12/18 B14 で今の版を見るように直した）の判定・参加の行がある（無い数）', '0|0|0',
+UNION ALL SELECT '活動：どの活動にも出典・今の版（暫定版 第6版 RV0008。12/15 RV4 で RV0002 から第2版 RV0004 に、12/16 R50 で第3版に、12/18 B12 で第4版に、12/18 B13 で第5版に、12/18 B17 で第6版に替えた。12/18 B14 で今の版を見るように直した）の判定・参加の行がある（無い数）', '0|0|0',
   (SELECT count(*) FILTER (WHERE source_id IS NULL) || '|' ||
-          count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM activity_judgment j WHERE j.activity_id = a.id AND j.rubric_version_id = 'RV0007')) || '|' ||
+          count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM activity_judgment j WHERE j.activity_id = a.id AND j.rubric_version_id = 'RV0008')) || '|' ||
           count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM activity_participant p WHERE p.activity_id = a.id))
      FROM activity a)
 UNION ALL SELECT '読めた範囲：報告の行があるアカウントは、どれも取得範囲（media_collection）がある', '0',
@@ -927,9 +930,9 @@ UNION ALL SELECT '任期前の扱い（RV0002 の判定）：2023-05-01 より�
     WHERE j.rubric_version_id = 'RV0002' AND COALESCE(a.start_latest, a.start_earliest) < '2023-05-01'
       AND NOT EXISTS (SELECT 1 FROM v_term_bounds b WHERE b.person_id = j.person_id
                         AND COALESCE(a.start_latest, a.start_earliest) >= b.s_poss AND COALESCE(a.start_earliest, a.start_latest) < b.e_poss))
-UNION ALL SELECT '数え方の本文：7 つとも見出しで始まる（12/15 RV4 で第2版、12/16 R49 で第3版、12/18 B12 で第4版、12/18 B13 で第5版を足した）・今の版（暫定版 第5版 RV0007）に保留の説明と比較の注意がある', '7|1',
+UNION ALL SELECT '数え方の本文：8 つとも見出しで始まる（12/15 RV4 で第2版、12/16 R49 で第3版、12/18 B12 で第4版、12/18 B13 で第5版、12/18 B17 で第6版を足した）・今の版（暫定版 第6版 RV0008）に保留の説明と比較の注意がある', '8|1',
   (SELECT count(*) FILTER (WHERE body LIKE '# %') || '|' ||
-          count(*) FILTER (WHERE id = 'RV0007' AND body LIKE '%## 保留とするもの%' AND body LIKE '%議員どうしの比較には適しません%')
+          count(*) FILTER (WHERE id = 'RV0008' AND body LIKE '%## 保留とするもの%' AND body LIKE '%議員どうしの比較には適しません%')
      FROM rubric_version);
 
 -- =====================================================================
@@ -1337,7 +1340,7 @@ SELECT 'RB：新しい活動 26（AC006435〜AC006460）の人と判定ごとの
   'P0002:保留:2,P0016:保留:1,P0016:数える:2,P0020:保留:3,P0020:参考（公務）:1,P0020:数える:1,P0027:保留:9,P0027:数える:4,P0029:保留:3|0',
   (SELECT string_agg(v, ',' ORDER BY v) FROM (SELECT j.person_id || ':' || j.verdict || ':' || count(*) AS v FROM activity_judgment j
      WHERE j.activity_id BETWEEN 'AC006435' AND 'AC006460' AND j.rubric_version_id = 'RV0004' GROUP BY j.person_id, j.verdict) x) || '|' ||
-  (SELECT count(*) FROM activity_judgment WHERE activity_id BETWEEN 'AC006435' AND 'AC006460' AND rubric_version_id NOT IN ('RV0004', 'RV0005', 'RV0006', 'RV0007'))
+  (SELECT count(*) FROM activity_judgment WHERE activity_id BETWEEN 'AC006435' AND 'AC006460' AND rubric_version_id NOT IN ('RV0004', 'RV0005', 'RV0006', 'RV0007', 'RV0008'))
 UNION ALL SELECT 'RB：報告 57（選挙ドットコム 55 はどれも本文〈priv.report_body〉あり・ブログ記事。YouTube 2 は動画・本文なし）',
   'MA0003:動画:2:0|MA0040:ブログ記事:18:18|MA0097:ブログ記事:12:12|MA0120:ブログ記事:17:17|MA0122:ブログ記事:3:3|MA0125:ブログ記事:5:5',
   (SELECT string_agg(v, '|' ORDER BY v) FROM (SELECT r.media_account_id || ':' || r.post_kind || ':' || count(*) || ':' ||
@@ -1729,7 +1732,7 @@ SELECT 'R50：新しい活動 22（AC006461〜AC006482。12/16 R50K で AC006462
   (SELECT string_agg(person_id || ':' || verdict || ':' || n, ',' ORDER BY person_id, verdict) FROM (
      SELECT j.person_id, j.verdict, count(*) AS n FROM activity_judgment j
       WHERE j.activity_id BETWEEN 'AC006461' AND 'AC006482' AND j.rubric_version_id = 'RV0005' GROUP BY 1, 2) x) || '|' ||
-  (SELECT count(*) FROM activity_judgment WHERE activity_id BETWEEN 'AC006461' AND 'AC006482' AND rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007')) || '|' ||
+  (SELECT count(*) FROM activity_judgment WHERE activity_id BETWEEN 'AC006461' AND 'AC006482' AND rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007', 'RV0008')) || '|' ||
   (SELECT count(*) FROM activity a WHERE a.id BETWEEN 'AC006461' AND 'AC006482'
       AND (a.source_id IS NULL OR NOT EXISTS (SELECT 1 FROM activity_participant p WHERE p.activity_id = a.id)
            OR NOT EXISTS (SELECT 1 FROM activity_report r JOIN priv.report_body b ON b.activity_report_id = r.id WHERE r.activity_id = a.id)))
@@ -1937,7 +1940,7 @@ SELECT 'B8：新しい活動 808（AC006483〜AC007290）の第3版の判定（�
      SELECT j.person_id || ':' || string_agg(j.verdict || ' ' || j.n, ',' ORDER BY j.verdict) AS v FROM (
        SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND activity_id BETWEEN 'AC006483' AND 'AC007290' GROUP BY 1, 2) j
      GROUP BY j.person_id) x) || '|' ||
-  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007') AND activity_id BETWEEN 'AC006483' AND 'AC007290')
+  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007', 'RV0008') AND activity_id BETWEEN 'AC006483' AND 'AC007290')
 UNION ALL SELECT 'B8：第3版で数えた数（5 人。B8 で P0025 59→180・P0026 4→27・P0027 54→178・P0029 0→101・P0030 81→91〈AC001526 を含む〉。12/16 B8K で P0025 199・P0026 29・P0027 194・P0029 104・P0030 90。12/17 B9 で P0030 95。12/17 B10 で P0027 214・P0030 110、12/17 B11 で P0027 219・P0030 118）',
   'P0025:199,P0026:29,P0027:219,P0029:104,P0030:118',
   (SELECT string_agg(person_id || ':' || n, ',' ORDER BY person_id) FROM (
@@ -2058,7 +2061,7 @@ SELECT 'B9：新しい活動 32（AC007294〜AC007325）はどれも P0030・第
      SELECT j.person_id || ':' || string_agg(j.verdict || ' ' || j.n, ',' ORDER BY j.verdict) AS v FROM (
        SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND activity_id BETWEEN 'AC007294' AND 'AC007325' GROUP BY 1, 2) j
      GROUP BY j.person_id) x) || '|' ||
-  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007') AND activity_id BETWEEN 'AC007294' AND 'AC007325')
+  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007', 'RV0008') AND activity_id BETWEEN 'AC007294' AND 'AC007325')
 UNION ALL SELECT 'B9：第3版で数えた新しい活動 5（衆院選2026 の応援・下野市議選2026 の応援・水の消防ページェント・区政報告会・ラジオ体操会）・P0030 の数えた数 90→95（12/17 B10 で 110、12/17 B11 で 118）',
   'AC007294,AC007304,AC007311,AC007319,AC007322|118',
   (SELECT string_agg(activity_id, ',' ORDER BY activity_id) FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND verdict = '数える' AND activity_id BETWEEN 'AC007294' AND 'AC007325') || '|' ||
@@ -2111,7 +2114,7 @@ SELECT 'B10：新しい活動 95（AC007326〜AC007420。P0027 は AC007326〜AC
      SELECT j.person_id || ':' || string_agg(j.verdict || ' ' || j.n, ',' ORDER BY j.verdict) AS v FROM (
        SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND activity_id BETWEEN 'AC007326' AND 'AC007420' GROUP BY 1, 2) j
      GROUP BY j.person_id) x) || '|' ||
-  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007') AND activity_id BETWEEN 'AC007326' AND 'AC007420')
+  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007', 'RV0008') AND activity_id BETWEEN 'AC007326' AND 'AC007420')
 UNION ALL SELECT 'B10：人ごとの範囲（P0027 は AC007326〜AC007369・P0030 は AC007370〜AC007420。12/18 B12 で AC007326 を AC007428 にまとめた）',
   'P0027:AC007327:AC007369:43,P0030:AC007370:AC007420:51',
   (SELECT string_agg(person_id || ':' || a || ':' || b || ':' || n, ',' ORDER BY person_id) FROM (
@@ -2175,7 +2178,7 @@ SELECT 'B11：新しい活動 45（AC007421〜AC007465。P0027 は AC007421〜AC
      SELECT j.person_id || ':' || string_agg(j.verdict || ' ' || j.n, ',' ORDER BY j.verdict) AS v FROM (
        SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0005' AND activity_id BETWEEN 'AC007421' AND 'AC007465' GROUP BY 1, 2) j
      GROUP BY j.person_id) x) || '|' ||
-  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007') AND activity_id BETWEEN 'AC007421' AND 'AC007465')
+  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0005', 'RV0006', 'RV0007', 'RV0008') AND activity_id BETWEEN 'AC007421' AND 'AC007465')
 UNION ALL SELECT 'B11：人ごとの範囲（P0027 は AC007421〜AC007429・P0030 は AC007430〜AC007465）',
   'P0027:AC007421:AC007429:9,P0030:AC007430:AC007465:36',
   (SELECT string_agg(person_id || ':' || a || ':' || b || ':' || n, ',' ORDER BY person_id) FROM (
@@ -2294,8 +2297,8 @@ UNION ALL SELECT 'B12：第4版の本文の決まり（前書きの改めた一�
           (body LIKE '%議長が議長の在任中に議長として行った公務%活動の種類にかかわらず数えます。%')::int || '|' ||
           (body LIKE '%## 保留とするもの%')::int
      FROM rubric_version WHERE id = 'RV0006')
-UNION ALL SELECT 'B12：AC007326 を AC007428 にまとめた（活動・判定・参加の行は無い・id_redirect は統合・報告 AR010579 は AC007428 の続報・AC007428 は第3版・第4版・第5版〈12/18 B13〉とも数える）',
-  '0|0|0|AC007428:統合|AC007428:続報|数える:数える:数える',
+UNION ALL SELECT 'B12：AC007326 を AC007428 にまとめた（活動・判定・参加の行は無い・id_redirect は統合・報告 AR010579 は AC007428 の続報・AC007428 は第3版・第4版・第5版〈12/18 B13〉・第6版〈12/18 B17〉とも数える）',
+  '0|0|0|AC007428:統合|AC007428:続報|数える:数える:数える:数える',
   (SELECT (SELECT count(*) FROM activity WHERE id = 'AC007326') || '|' ||
           (SELECT count(*) FROM activity_judgment WHERE activity_id = 'AC007326') || '|' ||
           (SELECT count(*) FROM activity_participant WHERE activity_id = 'AC007326') || '|' ||
@@ -2389,7 +2392,7 @@ SELECT 'B14：新しい活動 327（AC007466〜AC007792）の第5版の判定（
      SELECT j.person_id || ':' || string_agg(j.verdict || ' ' || j.n, ',' ORDER BY j.verdict) AS v FROM (
        SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0007' AND activity_id BETWEEN 'AC007466' AND 'AC007792' GROUP BY 1, 2) j
      GROUP BY j.person_id) x) || '|' ||
-  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id <> 'RV0007' AND activity_id BETWEEN 'AC007466' AND 'AC007792')
+  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0007', 'RV0008') AND activity_id BETWEEN 'AC007466' AND 'AC007792')
 UNION ALL SELECT 'B14：人ごとの範囲（P0027 は AC007466〜AC007769・P0030 は AC007770〜AC007792）',
   'P0027:AC007466:AC007769:304,P0030:AC007770:AC007792:23',
   (SELECT string_agg(person_id || ':' || a || ':' || b || ':' || n, ',' ORDER BY person_id) FROM (
@@ -2560,7 +2563,7 @@ SELECT 'B16：新しい活動 300（AC007793〜AC008092）の第5版の判定（
      SELECT j.person_id || ':' || string_agg(j.verdict || ' ' || j.n, ',' ORDER BY j.verdict) AS v FROM (
        SELECT person_id, verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0007' AND activity_id BETWEEN 'AC007793' AND 'AC008092' GROUP BY 1, 2) j
      GROUP BY j.person_id) x) || '|' ||
-  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id <> 'RV0007' AND activity_id BETWEEN 'AC007793' AND 'AC008092')
+  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id NOT IN ('RV0007', 'RV0008') AND activity_id BETWEEN 'AC007793' AND 'AC008092')
 UNION ALL SELECT 'B16：人ごとの範囲（P0027 は AC007793〜AC007895・P0007 は AC007896〜AC008092）',
   'P0007:AC007896:AC008092:197,P0027:AC007793:AC007895:103',
   (SELECT string_agg(person_id || ':' || a || ':' || b || ':' || n, ',' ORDER BY person_id) FROM (
@@ -2638,6 +2641,70 @@ UNION ALL SELECT 'B16：新しい行の公開の文（活動・報告・参加�
 UNION ALL SELECT 'B16：新しい要約 530 の写しは 2-28 が全部の行で見る（題で除かない確かめは staging の check_copy16.py）。B16 の要約の最も長いものが 120 文字以下', '0',
   (SELECT count(*)::text FROM activity_report WHERE id BETWEEN 'AR011340' AND 'AR011869' AND length(summary) > 120);
 
+-- =====================================================================
+-- 2-44. B17（運営者 12/18 17:32：家族として出た行事・家族の用事は数えない。data/staging/B17・fixes_B17_20261218.csv。MERGE_REPORT §61）の確かめ。
+--   活動の数え方の第6版（RV0008）を足し、第5版（RV0007）の判定 8,090 を全部写して、家族として出た行事・家族の用事にあたる 数える 12 を 数えない に。
+--   第5版で数える 5,220 を家族の語で拾って読んだ。来賓・PTA や町会などの役員・運営として出たものと、区内の地域・区などの催しに家族と一緒に来場したものは数えるのまま。
+--   第5版の本文と判定はそのまま（本文の頭に置き換えの一文）
+-- =====================================================================
+INSERT INTO chk (name, expected, actual)
+SELECT 'B17：第6版の行（案・第5版を置き換え）と、第5版の本文の頭の置き換えの一文・第5版の本文に第6版の決まりが無い・置き換えられていない版は第6版だけ',
+  'RV0008|暫定版 第6版（2026年12月）|案|RV0007|# 議会の外の活動の数え方（暫定版 第6版・2026年12月）|1|0|RV0003,RV0008',
+  (SELECT id || '|' || version || '|' || status || '|' || supersedes_id || '|' || split_part(body, E'\n', 1) || '|' ||
+          (SELECT count(*) FROM rubric_version WHERE id = 'RV0007' AND body LIKE E'%\n\nこの版は、暫定版 第6版（2026年12月）に置き換えられています。\n%') || '|' ||
+          (SELECT count(*) FROM rubric_version WHERE id = 'RV0007' AND (body LIKE '%第6版（2026年12月18日）%' OR body LIKE '%家族として出た行事%')) || '|' ||
+          (SELECT string_agg(r.id, ',' ORDER BY r.id) FROM rubric_version r WHERE NOT EXISTS (SELECT 1 FROM rubric_version s WHERE s.supersedes_id = r.id))
+     FROM rubric_version WHERE rubric_id = 'RB0001' AND id = 'RV0008')
+UNION ALL SELECT 'B17：第6版の判定は活動1つに1行（第5版と同じ活動・同じ人）・第5版の判定の数', '8090|8090|0|0|8090',
+  (SELECT (SELECT count(*) FROM activity_judgment WHERE rubric_version_id = 'RV0008') || '|' ||
+          (SELECT count(DISTINCT activity_id) FROM activity_judgment WHERE rubric_version_id = 'RV0008') || '|' ||
+          (SELECT count(*) FROM activity a WHERE NOT EXISTS (SELECT 1 FROM activity_judgment j WHERE j.activity_id = a.id AND j.rubric_version_id = 'RV0008')) || '|' ||
+          (SELECT count(*) FROM activity_judgment j8 WHERE j8.rubric_version_id = 'RV0008' AND NOT EXISTS (SELECT 1 FROM activity_judgment j7
+             WHERE j7.rubric_version_id = 'RV0007' AND j7.activity_id = j8.activity_id AND j7.person_id = j8.person_id)) || '|' ||
+          (SELECT count(*) FROM activity_judgment WHERE rubric_version_id = 'RV0007'))
+UNION ALL SELECT 'B17：第5版と第6版で判定か理由が違う行は 12 で、どれも第5版の 数える → 第6版の 数えない（理由は家族として出た行事・家族の用事）。人ごと・活動',
+  '12|12|12|P0002:1,P0003:1,P0007:5,P0012:4,P0030:1|AC002423, AC002639, AC004932, AC004983, AC005041, AC005106, AC007770, AC007898, AC007921, AC007972, AC008041, AC008057',
+  (SELECT count(*) || '|' || count(*) FILTER (WHERE j7.verdict = '数える' AND j8.verdict = '数えない') || '|' ||
+          count(*) FILTER (WHERE j8.reason LIKE '家族として出た行事・家族の用事のため、件数に含めていません。%') || '|' ||
+          (SELECT string_agg(person_id || ':' || n, ',' ORDER BY person_id) FROM (
+             SELECT k8.person_id, count(*) n FROM activity_judgment k8 JOIN activity_judgment k7 ON k7.activity_id = k8.activity_id AND k7.rubric_version_id = 'RV0007'
+              WHERE k8.rubric_version_id = 'RV0008' AND k7.verdict IS DISTINCT FROM k8.verdict GROUP BY 1) x) || '|' ||
+          string_agg(j8.activity_id, ', ' ORDER BY j8.activity_id)
+     FROM activity_judgment j8 JOIN activity_judgment j7 ON j7.activity_id = j8.activity_id AND j7.person_id = j8.person_id AND j7.rubric_version_id = 'RV0007'
+    WHERE j8.rubric_version_id = 'RV0008' AND (j7.verdict IS DISTINCT FROM j8.verdict OR j7.reason IS DISTINCT FROM j8.reason))
+UNION ALL SELECT 'B17：第6版の判定ごとの数（第5版から 数える 12 を数えないに）', '保留:2140,参考（公務）:97,参考（本業）:222,数えない:423,数える:5208',
+  (SELECT string_agg(verdict || ':' || n, ',' ORDER BY verdict) FROM (SELECT verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = 'RV0008' GROUP BY 1) x)
+UNION ALL SELECT 'B17：第6版で数えた数（人ごと。第5版の 5,220 から 5,208：P0002 107→106・P0003 1086→1085・元の議員 P0007 100→95・P0012 164→160・P0030 151→150）',
+  'P0001:317,P0002:106,P0003:1085,P0004:106,P0005:204,P0006:194,P0007:95,P0008:250,P0009:51,P0010:66,P0011:110,P0012:160,P0013:483,P0014:63,P0015:38,P0016:224,P0017:111,P0018:35,P0019:178,P0020:4,P0021:145,P0024:15,P0025:299,P0026:33,P0027:570,P0028:6,P0029:110,P0030:150|5208',
+  (SELECT string_agg(person_id || ':' || n, ',' ORDER BY person_id) || '|' || sum(n) FROM (
+     SELECT person_id, sum(n) AS n FROM v_activity_count WHERE rubric_version_id = 'RV0008' AND verdict = '数える' GROUP BY 1) x)
+UNION ALL SELECT 'B17：数えないにした 12 の参加はどれも 参加・観覧（来賓・運営・主催は無い）。第6版で数えるのうち、参加・理由・題に保護者として・付き添い・家族で などの書き方があるのは例外 1 だけ（AC006257 区内の地域の催しに家族と参加）',
+  '参加:4,観覧:8|0|AC006257',
+  (SELECT string_agg(role || ':' || n, ',' ORDER BY role) FROM (SELECT p.role, count(*) n FROM activity_participant p
+      WHERE p.activity_id IN ('AC002423', 'AC002639', 'AC004932', 'AC004983', 'AC005041', 'AC005106', 'AC007770', 'AC007898', 'AC007921', 'AC007972', 'AC008041', 'AC008057') GROUP BY 1) x) || '|' ||
+  (SELECT count(*) FROM activity_participant p WHERE p.activity_id IN ('AC002423', 'AC002639', 'AC004932', 'AC004983', 'AC005041', 'AC005106', 'AC007770', 'AC007898', 'AC007921', 'AC007972', 'AC008041', 'AC008057') AND p.role IN ('来賓', '運営', '主催')) || '|' ||
+  (SELECT string_agg(j.activity_id, ',' ORDER BY j.activity_id) FROM activity_judgment j JOIN activity a ON a.id = j.activity_id
+     LEFT JOIN activity_participant p ON p.activity_id = j.activity_id AND p.person_id = j.person_id
+    WHERE j.rubric_version_id = 'RV0008' AND j.verdict = '数える'
+      AND (COALESCE(p.self_framing, '') || COALESCE(p.note, '') || COALESCE(j.reason, '') || COALESCE(a.note, '') || a.title) ~ '保護者として|付き添い|家族で|家族と|子と|子連れ|帰省')
+UNION ALL SELECT 'B17：第6版の理由はどれも です・ます。理由を改めた 12 にかぎかっこ・日付の注・取り方の言葉が無い', '0|0|0|0',
+  (SELECT count(*) FROM activity_judgment WHERE rubric_version_id = 'RV0008' AND reason IS NOT NULL AND reason !~ '(す|ん)。$') || '|' ||
+  (SELECT count(*) FILTER (WHERE j8.reason ~ '[「」『』@＠]') || '|' ||
+          count(*) FILTER (WHERE j8.reason ~ '時点|現在|改めて|改めま|追記|確認した日|2026年') || '|' ||
+          count(*) FILTER (WHERE j8.reason ~ '取得|手元|検索|ログイン|ブラウザ|区間|画面|さかのぼ|読み取|保存(?!会)')
+     FROM activity_judgment j8 JOIN activity_judgment j7 ON j7.activity_id = j8.activity_id AND j7.rubric_version_id = 'RV0007'
+    WHERE j8.rubric_version_id = 'RV0008' AND j7.reason IS DISTINCT FROM j8.reason)
+UNION ALL SELECT 'B17：第6版の本文の決まり（前書きの改めた一文・祭り・地域行事の家族の一文・数えないものの家族の項目と来賓・役員・運営の例外と区内の催しの例外）・第5版の決まりは残る・運営の中の呼び名が無い',
+  '1|1|1|1|1|1|1|0',
+  (SELECT (body LIKE '%第6版（2026年12月18日）で、家族として出た行事と家族の用事は数えないことを定めました%')::int || '|' ||
+          (body LIKE '%- 祭り・地域行事：%区外の博物館・展示・試合は、催しや団体の一員として訪れたものに限ります）。家族として出た行事と家族の用事は含みません（下の「数えないもの」）。%')::int || '|' ||
+          (body LIKE '%## 数えないもの%- 家族として出た行事と家族の用事：家族が通う学校・園・教室や、家族が入るクラブ・チームの行事%保護者・家族として出たもの、家族が出る催しへの付き添い、家族での行楽・外出%## 保留とするもの%')::int || '|' ||
+          (body LIKE '%来賓として招かれたものと、PTA・町会・地域の団体などの役員・運営として出たものは、家族が通う学校・園の行事でも数えます。%')::int || '|' ||
+          (body LIKE '%区内で開かれた地域・学校・区などの催しに本人が来場したものは、家族が一緒でも数えます。%')::int || '|' ||
+          (body LIKE '%出向いたこと自体を活動として数え%' AND body LIKE '%同じ日に別々の催し・集まりに出たものは、それぞれ1件と数えます。%')::int || '|' ||
+          (body LIKE '%議長が議長の在任中に議長として行った公務%')::int || '|' ||
+          (body ~ ('運営者|B17|RV0|' || 'Nana' || 'P|AI|取得|収集'))::int
+     FROM rubric_version WHERE id = 'RV0008');
 -- =====================================================================
 -- 3. 試しの行で確かめる（最後に ROLLBACK）
 -- =====================================================================
