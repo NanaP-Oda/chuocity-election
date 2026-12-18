@@ -205,8 +205,8 @@ COVER_COLS = [("web", "公式サイト"), ("blog", "ブログ"), ("x", "X"), ("o
 
 
 def build_methods(db, members):
-    """議会の外の活動の数え方（今の版 RV0007〈暫定版 第5版。12/18 B13〉の本文。前は RV0006・RV0005・RV0004・RV0002）と、議員ごと・媒体ごとの出典を確認できた範囲（pub.media_collection）"""
-    rv = db.q("select rv.id, rv.version, rv.body from pub.rubric_version rv where rv.id='RV0007'")
+    """議会の外の活動の数え方（今の版 RV0008〈暫定版 第6版。12/18 B17〉の本文。前は RV0007・RV0006・RV0005・RV0004・RV0002）と、議員ごと・媒体ごとの出典を確認できた範囲（pub.media_collection）"""
+    rv = db.q("select rv.id, rv.version, rv.body from pub.rubric_version rv where rv.id='RV0008'")
     rubric = None
     if rv:
         lines = [l for l in rv[0]["body"].splitlines() if l.strip()]
