@@ -1876,8 +1876,8 @@ SELECT 'R51：出典の note に手元・ログイン・専用のブラウザ・
   (SELECT count(*) FROM source WHERE note || ' ' || COALESCE(title, '') || ' ' || COALESCE(description, '') || ' ' || COALESCE(publisher_short, '') ~* 'wayback') || '|' ||
   (SELECT count(*) FROM source WHERE note LIKE '検索語 from:%') || '|' ||
   (SELECT count(*) FROM source WHERE note LIKE 'プロフィールの%を確認した（20%' OR note LIKE 'プロフィールのポストの一覧%')
-UNION ALL SELECT 'R51：未確認事項の解き方・問いに手元が無い・PDF の画像を拡大して読み直す 29・会派／委員会構成のページの保存記録で確かめる 3',
-  '0|29|3',
+UNION ALL SELECT 'R51：未確認事項の解き方・問いに手元が無い・PDF の画像を拡大して読み直す 29（12/18 B19 で 29 とも解決し、解き方を書き換えたので 0）・会派／委員会構成のページの保存記録で確かめる 3',
+  '0|0|3',
   (SELECT count(*) FROM open_item WHERE how_to_resolve LIKE '%手元%' OR question LIKE '%手元%') || '|' ||
   (SELECT count(*) FROM open_item WHERE how_to_resolve = 'PDF の画像を拡大して読み直す') || '|' ||
   (SELECT count(*) FROM open_item WHERE how_to_resolve ~ '(会派|委員会)構成のページの保存記録(（[^）]*）)?(か|で)')
@@ -2705,6 +2705,54 @@ UNION ALL SELECT 'B17：第6版の本文の決まり（前書きの改めた一�
           (body LIKE '%議長が議長の在任中に議長として行った公務%')::int || '|' ||
           (body ~ ('運営者|B17|RV0|' || 'Nana' || 'P|AI|取得|収集'))::int
      FROM rubric_version WHERE id = 'RV0008');
+-- =====================================================================
+-- 2-45. B19（運営者 12/18 20:41：選挙公報を読んでよく分からなかった、を無くす。data/staging/B19・fixes_B19_20261218.csv。MERGE_REPORT §63）の確かめ。
+--   選挙公報の書き起こしの未確認事項 29（OI0104〜OI0133、OI0114 は公約の分け方の問いなので残す）を、印刷の字と表記の決まりに当てて 解決 に。
+--   表記の決まり（data/staging/B19/scripts/kouhou_norm.py）を公報の書き起こしのセル全部に当てた（172 値）。字は変えていない
+-- =====================================================================
+INSERT INTO chk (name, expected, actual)
+SELECT 'B19：公報の書き起こしの未確認事項 29 は 解決（2026-12-18）・OI0114 は 未解決のまま・問いと解き方に読めなかった事情の言葉が無い（どの状態でも）',
+  '29|1|0',
+  (SELECT count(*) FROM open_item WHERE id IN ('OI0104','OI0105','OI0106','OI0107','OI0108','OI0109','OI0110','OI0111','OI0112','OI0113','OI0115','OI0116','OI0117','OI0118','OI0119','OI0120','OI0121','OI0122','OI0123','OI0124','OI0125','OI0126','OI0127','OI0128','OI0129','OI0130','OI0131','OI0132','OI0133') AND status = '解決' AND resolved_on = DATE '2026-12-18') || '|' ||
+  (SELECT count(*) FROM open_item WHERE id = 'OI0114' AND status = '未解決') || '|' ||
+  (SELECT count(*) FROM open_item WHERE (question || ' ' || COALESCE(how_to_resolve, '')) ~ '読めな|自信のな|自信なし|自信が|判読|OCR|書き起こしで|画像を拡大|拡大して|解像度|つぶれ|潰れ|にじ(ん|み)')
+UNION ALL SELECT 'B19：公報の書き起こしの文（公約の文・柱と中見出し・経歴の組織・役・期間・肩書・推薦の名前）に、全角の英数字・半角の中黒・～ ~・〇・全角の空白・半角のかっこ・2つの空白が無い／英数字にはさまれていない半角の記号が無い／和文と英数字の間の空白が無い（肩書の区切りの EN0009 を除く）',
+  '0|0|0',
+  (SELECT count(*) FROM (
+     SELECT text AS v FROM site.pledge_text WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT category_major FROM pledge_item WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') UNION ALL SELECT category FROM pledge_item WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT organization FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') UNION ALL SELECT role FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT start_text FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') UNION ALL SELECT end_text FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT main FROM occupation_claim WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT endorser_name FROM endorsement WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') AND id <> 'EN0077') x WHERE v ~ '[０-９Ａ-Ｚａ-ｚ･～~〇◯　()\[\]．，％]|  ') || '|' ||
+  (SELECT count(*) FROM (
+     SELECT text AS v FROM site.pledge_text WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT category_major FROM pledge_item WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') UNION ALL SELECT category FROM pledge_item WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT organization FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') UNION ALL SELECT role FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT main FROM occupation_claim WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')) x WHERE v ~ '(^|[^0-9A-Za-z])[!?:;&/#！？：；＆／＃]?[!?:;&/#]|[!?:;&/#]([^0-9A-Za-z]|$)') || '|' ||
+  (SELECT count(*) FROM (
+     SELECT text AS v FROM site.pledge_text WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT category_major FROM pledge_item WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') UNION ALL SELECT category FROM pledge_item WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT organization FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') UNION ALL SELECT start_text FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')
+     UNION ALL SELECT endorser_name FROM endorsement WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') AND id NOT IN ('EN0009', 'EN0077')) x WHERE v ~ '[ぁ-んァ-ヶ一-龥々〜（）［］「」『』、。・！？：；＆／＃] [0-9A-Za-z]|[0-9A-Za-z.] [ぁ-んァ-ヶ一-龥々〜（）［］「」『』、。・！？：；＆／＃]')
+UNION ALL SELECT 'B19：公報の出典 5 行の説明に表記の決まりの一文・about と同じ一文の頭',
+  '5',
+  (SELECT count(*)::text FROM source WHERE id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') AND description LIKE '%書き起こしの表記：字は印刷の字体のまま。英字・数字は半角、かっこと！？：＆／＃は全角%語句の区切りの空きは幅にかかわらず空白1つ。')
+UNION ALL SELECT 'B19：確かめた字（髙原静子・国士舘・麹町学園・1965 年の生年の引用・羅針盤・共同建て替え）と、揃えた値の例（小型船舶免許1級・（株）ゴールドウイン・産後うつ対策 障がい児（者）・AI時代）',
+  '髙原静子|国士舘大学政経学部経済学科|1|1|1|1|小型船舶免許1級|（株）ゴールドウイン|1|1',
+  (SELECT endorser_name FROM endorsement WHERE id = 'EN0037') || '|' || (SELECT organization FROM career WHERE id = 'CR0039') || '|' ||
+  (SELECT count(*) FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570') AND organization LIKE '麹町学園%') || '|' ||
+  (SELECT count(*) FROM fact_source WHERE id = 'SL001891' AND note = '「1965年 中央区月島生まれ」') || '|' ||
+  (SELECT count(*) FROM site.pledge_text WHERE source_id = 'S001318' AND text = '羅針盤になります。') || '|' ||
+  (SELECT count(*) FROM site.pledge_text WHERE source_id = 'S001318' AND text LIKE '%狭い敷地での共同建て替えに対する補助制度創設や%中低層のまちづくりを%') || '|' ||
+  (SELECT organization FROM career WHERE id = 'CR0206') || '|' || (SELECT organization FROM career WHERE id = 'CR0269') || '|' ||
+  (SELECT count(*) FROM site.pledge_text WHERE pledge_item_id = 'PI000322' AND text LIKE '%産後うつ対策 障がい児（者）と家族の支援%') || '|' ||
+  (SELECT count(*) FROM site.pledge_text WHERE pledge_item_id = 'PI000278' AND text LIKE 'AI時代に社会人となる子どもたちへ 公教育の充実をはかります%')
+UNION ALL SELECT 'B19：経歴の注の本人のサイトなどの引用はそのまま（公報の引用だけを揃えた）・公報の行の数は変わらない（公約の文 381・経歴 257・推薦 80）',
+  '1|381|257|80',
+  (SELECT count(*) FROM career WHERE id = 'CR0073' AND note LIKE '%食い違いあり：本人のページのプロフィールは「鉄鋼会社でＯＬを12年」') || '|' ||
+  (SELECT count(*) FROM site.pledge_text WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')) || '|' || (SELECT count(*) FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')) || '|' ||
+  (SELECT count(*) FROM endorsement WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570'));
 -- =====================================================================
 -- 3. 試しの行で確かめる（最後に ROLLBACK）
 -- =====================================================================
