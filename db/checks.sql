@@ -136,11 +136,11 @@ UNION ALL SELECT '活動 v0.1-draft の数えた数（統合後。P0001 198＋�
   (SELECT sum(n)::text FROM v_activity_count WHERE rubric_version_id = 'RV0002' AND verdict = '数える')
 UNION ALL SELECT '一般質問の回数（score。今任期 2023-05-01〜）', '5', (SELECT value::text FROM score WHERE person_id = 'P0001')
 UNION ALL SELECT '公約の項目（P0001：2023 の 76＋前文、2019 の 29）', '106', (SELECT count(*)::text FROM pledge_item i JOIN candidacy c ON c.id = i.candidacy_id WHERE c.person_id = 'P0001')
-UNION ALL SELECT '公約の項目（全員：P0001 の 106＋収集 E の 349｜区長の約束 13〈12/18 B15〉）', '455|13',
+UNION ALL SELECT '公約の項目（全員：P0001 の 106＋収集 E の 349＋P0019 の 2023 年の前文 1〈12/19 B20〉｜区長の約束 13〈12/18 B15〉）', '456|13',
   (SELECT count(*) FILTER (WHERE i.candidacy_id IN (SELECT id FROM council_candidacy)) || '|' || count(*) FILTER (WHERE i.candidacy_id NOT IN (SELECT id FROM council_candidacy)) FROM pledge_item i)
 UNION ALL SELECT 'pledge_item にこちらの言葉の列が無い（text_ours・quote_short）', '0',
   (SELECT count(*)::text FROM information_schema.columns WHERE table_schema = 'pub' AND column_name IN ('text_ours', 'quote_short'))
-UNION ALL SELECT '公約の原文のある場所（項目×文書。P0001 126＋収集 E 349｜区長の約束 13〈12/18 B15〉）', '475|13',
+UNION ALL SELECT '公約の原文のある場所（項目×文書。P0001 126＋収集 E 349＋B20 1｜区長の約束 13〈12/18 B15〉）', '476|13',
   (SELECT count(*) FILTER (WHERE i.candidacy_id IN (SELECT id FROM council_candidacy)) || '|' || count(*) FILTER (WHERE i.candidacy_id NOT IN (SELECT id FROM council_candidacy))
      FROM pledge_source s JOIN pledge_item i ON i.id = s.pledge_item_id)
 UNION ALL SELECT 'サイトに出す公約の原文（お知らせ方式。前文だけ抜粋）', '原文:125,原文（抜粋）:1',
@@ -150,7 +150,7 @@ UNION ALL SELECT '公約の原文を OSS データに入れる行（再配布の
 UNION ALL SELECT '写真を出すビュー（12/10 から全員 区議会の議員名簿の写真。前の本人のサイト 16・選挙公報 11 は予備。運営者 12/9「基本出す」・12/10）', '27', (SELECT count(*)::text FROM site.v_person_photo)
 UNION ALL SELECT '写真を OSS データに入れる行', '0', (SELECT count(*)::text FROM site.v_dist_person_photo)
 UNION ALL SELECT '掲載のお知らせ（P0001）', '未送付|なし', (SELECT status || '|' || removal FROM pledge_notice WHERE person_id = 'P0001')
-UNION ALL SELECT '配らないもの（v_withheld。データで変わる。12/10 B2 の X の本文 335、B3 の 302、12/11 B4 の 2006、12/15 B5 の 3967、12/15 RV4 のパブリックコメントの提出の報告 15、12/15 B7 の 620、12/16 RB〈選挙ドットコム内ブログの本文〉の 55、12/16 R50〈note と選挙ドットコム内ブログの本文〉の 91、12/16 B8〈X の 12/15 夕〜12/16 の取得〉の 1010、12/16 B8K〈分けた活動の報告〉の 3、12/17 B9〈X の 12/17 朝の取得〉の 56、12/17 B10〈X の 12/17 昼の取得〉の 135、12/17 B11〈X の 12/17 午後の取得〉の 95、12/18 B14〈X の 12/18 の取得〉の 531 を足した。12/18 B15 で区長の約束の原文 13。12/18 B16〈X の 12/18 午後の取得〉の 530 を足した）', 'priv.report_body:10119,site.person_photo:27,site.pledge_text:488',
+UNION ALL SELECT '配らないもの（v_withheld。データで変わる。12/10 B2 の X の本文 335、B3 の 302、12/11 B4 の 2006、12/15 B5 の 3967、12/15 RV4 のパブリックコメントの提出の報告 15、12/15 B7 の 620、12/16 RB〈選挙ドットコム内ブログの本文〉の 55、12/16 R50〈note と選挙ドットコム内ブログの本文〉の 91、12/16 B8〈X の 12/15 夕〜12/16 の取得〉の 1010、12/16 B8K〈分けた活動の報告〉の 3、12/17 B9〈X の 12/17 朝の取得〉の 56、12/17 B10〈X の 12/17 昼の取得〉の 135、12/17 B11〈X の 12/17 午後の取得〉の 95、12/18 B14〈X の 12/18 の取得〉の 531 を足した。12/18 B15 で区長の約束の原文 13。12/18 B16〈X の 12/18 午後の取得〉の 530 を足した。12/19 B20 で公約の原文 1）', 'priv.report_body:10119,site.person_photo:27,site.pledge_text:489',
   (SELECT string_agg(withheld_table || ':' || n, ',' ORDER BY withheld_table) FROM
      (SELECT withheld_table, count(*) AS n FROM site.v_withheld GROUP BY 1) x)
 UNION ALL SELECT '配らない文章で、取れる場所（url と番号かページ）が無いもの', '0',
@@ -2711,8 +2711,8 @@ UNION ALL SELECT 'B17：第6版の本文の決まり（前書きの改めた一�
 --   表記の決まり（data/staging/B19/scripts/kouhou_norm.py）を公報の書き起こしのセル全部に当てた（172 値）。字は変えていない
 -- =====================================================================
 INSERT INTO chk (name, expected, actual)
-SELECT 'B19：公報の書き起こしの未確認事項 29 は 解決（2026-12-18）・OI0114 は 未解決のまま・問いと解き方に読めなかった事情の言葉が無い（どの状態でも）',
-  '29|1|0',
+SELECT 'B19：公報の書き起こしの未確認事項 29 は 解決（2026-12-18）・OI0114 は 未解決のまま（12/19 B20 で解決したので 0。2-46）・問いと解き方に読めなかった事情の言葉が無い（どの状態でも）',
+  '29|0|0',
   (SELECT count(*) FROM open_item WHERE id IN ('OI0104','OI0105','OI0106','OI0107','OI0108','OI0109','OI0110','OI0111','OI0112','OI0113','OI0115','OI0116','OI0117','OI0118','OI0119','OI0120','OI0121','OI0122','OI0123','OI0124','OI0125','OI0126','OI0127','OI0128','OI0129','OI0130','OI0131','OI0132','OI0133') AND status = '解決' AND resolved_on = DATE '2026-12-18') || '|' ||
   (SELECT count(*) FROM open_item WHERE id = 'OI0114' AND status = '未解決') || '|' ||
   (SELECT count(*) FROM open_item WHERE (question || ' ' || COALESCE(how_to_resolve, '')) ~ '読めな|自信のな|自信なし|自信が|判読|OCR|書き起こしで|画像を拡大|拡大して|解像度|つぶれ|潰れ|にじ(ん|み)')
@@ -2748,11 +2748,36 @@ UNION ALL SELECT 'B19：確かめた字（髙原静子・国士舘・麹町学�
   (SELECT organization FROM career WHERE id = 'CR0206') || '|' || (SELECT organization FROM career WHERE id = 'CR0269') || '|' ||
   (SELECT count(*) FROM site.pledge_text WHERE pledge_item_id = 'PI000322' AND text LIKE '%産後うつ対策 障がい児（者）と家族の支援%') || '|' ||
   (SELECT count(*) FROM site.pledge_text WHERE pledge_item_id = 'PI000278' AND text LIKE 'AI時代に社会人となる子どもたちへ 公教育の充実をはかります%')
-UNION ALL SELECT 'B19：経歴の注の本人のサイトなどの引用はそのまま（公報の引用だけを揃えた）・公報の行の数は変わらない（公約の文 381・経歴 257・推薦 80）',
-  '1|381|257|80',
+UNION ALL SELECT 'B19：経歴の注の本人のサイトなどの引用はそのまま（公報の引用だけを揃えた）・公報の行の数は変わらない（公約の文 381・経歴 257・推薦 80。公約の文は 12/19 B20 で 1 足して 382）',
+  '1|382|257|80',
   (SELECT count(*) FROM career WHERE id = 'CR0073' AND note LIKE '%食い違いあり：本人のページのプロフィールは「鉄鋼会社でＯＬを12年」') || '|' ||
   (SELECT count(*) FROM site.pledge_text WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')) || '|' || (SELECT count(*) FROM career WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570')) || '|' ||
   (SELECT count(*) FROM endorsement WHERE source_id IN ('S000029', 'S000757', 'S001317', 'S001318', 'S012570'));
+-- =====================================================================
+-- 2-46. B20（12/19：未確認事項 OI0114。P0019 の 2023 年の選挙公報に公約の項目の一覧が無い。data/staging/B20・fixes_B20_20261219.csv。MERGE_REPORT §64）の確かめ。
+--   公報のほかの欄と同じ決まり（実績・スローガンは公約に入れない）で、吹き出しの本文のこれからの約束の一文を 前文・約束の仕方 の 1 行に
+--   （区長選 2019 の公報 PI000459・P0001 のマニフェスト PI000077 と同じ扱い）。公約の項目は 0
+-- =====================================================================
+INSERT INTO chk (name, expected, actual)
+SELECT 'B20：OI0114 は 解決（2026-12-19）・未解決の公報の公約の分け方の問いが無い',
+  '解決|2026-12-19|0',
+  (SELECT status || '|' || resolved_on FROM open_item WHERE id = 'OI0114') || '|' ||
+  (SELECT count(*) FROM open_item WHERE status = '未解決' AND question LIKE '%選挙公報%公約の項目の一覧が無い%')
+UNION ALL SELECT 'B20：C2023-0019 の行は 前文・約束の仕方 の 1 行だけ（seq 前文・分野とテーマなし・公報 S001317 の p.1・抜粋）、原文は公報の一文のまま（md5）',
+  '1|0|前文|前文・約束の仕方|S001317|本文|1|true|1',
+  (SELECT count(*) FROM pledge_item WHERE candidacy_id = 'C2023-0019') || '|' ||
+  (SELECT count(*) FROM pledge_item WHERE candidacy_id = 'C2023-0019' AND kind = '公約') || '|' ||
+  (SELECT i.seq || '|' || i.kind || '|' || s.source_id || '|' || s.locator || '|' || s.page || '|' || s.is_excerpt
+     FROM pledge_item i JOIN pledge_source s ON s.pledge_item_id = i.id
+    WHERE i.candidacy_id = 'C2023-0019' AND i.field IS NULL AND i.theme IS NULL AND i.category_major IS NULL) || '|' ||
+  (SELECT count(*) FROM site.v_pledge_text WHERE candidacy_id = 'C2023-0019' AND display = '原文（抜粋）'
+      AND md5(text) = 'e7b41e0c9b7c5397164190c6eb9aa0dc')   -- 公報の吹き出しの本文の最後の一文（原文は配らないので md5 で比べる）
+UNION ALL SELECT 'B20：前文・約束の仕方 の行（P0001・P0019・区長 2）・配る文（pledge_item.note・pledge_source.note・open_item）に足した原文の一文が無い',
+  'C2019K-0001,C2023-0009,C2023-0019,C2023K-0001|0',
+  (SELECT string_agg(candidacy_id, ',' ORDER BY candidacy_id) FROM pledge_item WHERE kind = '前文・約束の仕方') || '|' ||
+  (SELECT count(*) FROM (SELECT note AS v FROM pledge_item UNION ALL SELECT note FROM pledge_source
+                         UNION ALL SELECT question || ' ' || COALESCE(how_to_resolve, '') FROM open_item) x
+    WHERE v LIKE '%お役に立てるよう%' OR v LIKE '%働いて参ります%');
 -- =====================================================================
 -- 3. 試しの行で確かめる（最後に ROLLBACK）
 -- =====================================================================
@@ -2843,7 +2868,7 @@ INSERT INTO inquiry (id, to_kind, to_name, to_person_id, subject, question_summa
 UPDATE permission SET status = '許諾あり', status_on = '2026-12-10', inquiry_id = 'IQ9001', source_id = 'S000033'
  WHERE person_id = 'P0001' AND kind = '公約の原文のOSS再配布';
 INSERT INTO chk (name, expected, actual)
-SELECT '試し 再配布の許諾あり（P0001 だけ） → P0001 の原文を OSS データに入れる・ほかの人の 349＋区長 13 は配らないまま', '126|362',
+SELECT '試し 再配布の許諾あり（P0001 だけ） → P0001 の原文を OSS データに入れる・ほかの人の 349＋B20 の 1＋区長 13 は配らないまま', '126|363',
   (SELECT count(*) FROM site.v_dist_pledge_text) || '|' ||
   (SELECT count(*) FROM site.v_withheld WHERE withheld_table = 'site.pledge_text');
 
@@ -2852,12 +2877,12 @@ UPDATE pledge_notice SET status = '送付済み', sent_on = '2026-12-09', inquir
        removal_requested_at = '2027-04-20 10:00+09', removal_switched_at = '2027-04-20 15:00+09'
  WHERE person_id = 'P0001';
 INSERT INTO chk (name, expected, actual)
-SELECT '試し 削除の申し出 → サイトは出典リンクだけ・OSS データにも入れない', '126|126|0|488',
+SELECT '試し 削除の申し出 → サイトは出典リンクだけ・OSS データにも入れない', '126|126|0|489',
   (SELECT count(*) FROM site.v_pledge_text WHERE person_id = 'P0001' AND display = '出典リンクだけ（削除の申し出）') || '|' ||
   (SELECT count(*) FROM site.v_pledge_text WHERE person_id = 'P0001' AND text IS NULL AND budget_basis IS NULL AND url IS NOT NULL) || '|' ||
   (SELECT count(*) FROM site.v_dist_pledge_text) || '|' ||
   (SELECT count(*) FROM site.v_withheld WHERE withheld_table = 'site.pledge_text')
-UNION ALL SELECT '試し 削除の申し出 → MCP の公約の原文（export_sqlite.pledge_text_rows と同じ条件。サイトと同じビュー・同じ判定）にも入らない（P0001 0・ほかの人 349＋区長 13）', '0|362',
+UNION ALL SELECT '試し 削除の申し出 → MCP の公約の原文（export_sqlite.pledge_text_rows と同じ条件。サイトと同じビュー・同じ判定）にも入らない（P0001 0・ほかの人 349＋B20 の 1＋区長 13）', '0|363',
   (SELECT count(*) FILTER (WHERE person_id = 'P0001') || '|' || count(*) FILTER (WHERE person_id <> 'P0001')
      FROM site.v_pledge_text WHERE display IN ('原文', '原文（抜粋）') AND text IS NOT NULL AND NOT removal_requested);
 
