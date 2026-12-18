@@ -3988,3 +3988,32 @@ SL003987,affiliation,AF0048,end,S010675,根拠,,区議会の会派構成のペ�
 SL003988,affiliation,AF0048,start,S010673,根拠,,区議会の会派構成のページの令和元年5月27日更新の版に、中央区議会新青会の幹事長として載っている
 SL003989,affiliation,AF0049,start,S010675,根拠,,区議会の会派構成のページの令和2年6月1日更新の版に、中央区議会区民の風の政調会長として載っている
 SL003990,org_lineage,OL0008,on,S010676,根拠,,区議会の会派構成のページの令和3年5月7日更新の版に、かがやき中央として載っている
+SL003991,election,E2011K,total_candidate_votes,S012566,根拠,,候補者 5 人の得票（開票結果）の合計
+SL003992,election,E2011K,invalid_votes,S012566,根拠,,"開票結果の「無効票1,720票」"
+SL003993,election,E2015K,total_candidate_votes,S012567,根拠,,候補者 5 人の得票（開票結果）の合計
+SL003994,election,E2015K,invalid_votes,S012567,根拠,,"開票結果の「無効票2,020票」"
+SL003995,election,E2019K,valid_votes,S012568,根拠,,開票結果の投票数の欄
+SL003996,election,E2019K,total_candidate_votes,S012568,根拠,,開票結果の投票数の欄
+SL003997,election,E2019K,invalid_votes,S012568,根拠,,開票結果の投票数の欄
+SL003998,election,E2023K,,S000026,補足,p.3,区長選挙が無投票となるのは 44 年ぶりで、昭和50年に区長公選制が復活して以降 3 回目（選挙の記録）
+SL003999,election,E2027K,,S000414,根拠,,中央区長の任期満了日 令和9年4月26日
+SL004000,candidacy,C2019K-0001,in_kouhou,S012570,根拠,,選挙公報に5人全員の欄がある
+SL004001,candidacy,C2019K-0002,in_kouhou,S012570,根拠,,選挙公報に5人全員の欄がある
+SL004002,candidacy,C2019K-0003,in_kouhou,S012570,根拠,,選挙公報に5人全員の欄がある
+SL004003,candidacy,C2019K-0004,in_kouhou,S012570,根拠,,選挙公報に5人全員の欄がある
+SL004004,candidacy,C2019K-0005,in_kouhou,S012570,根拠,,選挙公報に5人全員の欄がある
+SL004005,candidacy,C2023K-0001,filed_kana,S000026,根拠,p.13,選挙の記録の候補者一覧（かな）
+SL004006,candidacy,C2023K-0001,filed_occupation,S000026,根拠,p.13,選挙の記録の候補者一覧（職業）
+SL004007,term,T0049,start,S000947,根拠,令和2年第一回定例会 区長所信表明,「昨年四月二十七日に区長に就任して以来」
+SL004008,term,T0049,end,S012569,補足,,2023年の区長選挙で再選（無投票）
+SL004009,term,T0050,start,S012572,根拠,,就任あいさつの日付 令和5年4月27日
+SL004010,term,T0050,,S000414,補足,,中央区長の任期満了日 令和9年4月26日
+SL004011,executive_statement,ES0008,page_url,S012585,補足,,区のページにも同じ所信表明がある
+SL004012,executive_statement,ES0001,page_url,S012573,補足,,区の所信表明の一覧から区のページへ
+SL004013,executive_statement,ES0002,page_url,S012573,補足,,区の所信表明の一覧から区のページへ
+SL004014,executive_statement,ES0003,page_url,S012573,補足,,区の所信表明の一覧から区のページへ
+SL004015,executive_statement,ES0004,page_url,S012573,補足,,区の所信表明の一覧から区のページへ
+SL004016,executive_statement,ES0005,page_url,S012573,補足,,区の所信表明の一覧から区のページへ
+SL004017,executive_statement,ES0006,page_url,S012573,補足,,区の所信表明の一覧から区のページへ
+SL004018,executive_statement,ES0007,page_url,S012573,補足,,区の所信表明の一覧から区のページへ
+SL004019,executive_statement,ES0008,page_url,S012573,補足,,区の所信表明の一覧から区のページへ

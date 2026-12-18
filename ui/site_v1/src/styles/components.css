@@ -523,3 +523,12 @@ html.is-resizing, html.is-resizing * { cursor: col-resize !important; user-selec
 .chart__cat.is-mark { fill: var(--c-ink); font-weight: 700; }
 .chart__val { fill: var(--c-ink); font-size: 12px; font-variant-numeric: tabular-nums; }
 .chart__hit { fill: transparent; }
+
+/* ---------- 区長の任期の記録（KuchoPages。12/18 B15）：期の切り替えは CSS だけ（JS なし） ---------- */
+.term-switch { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin: var(--sp-3) 0; font-size: var(--fs-md); }
+.term-switch label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; white-space: nowrap; }
+.kucho-ninki:has(#kt-2:checked) .is-t1 { display: none; }
+.kucho-ninki:has(#kt-1:checked) .is-t2 { display: none; }
+.pledge-pre { font-size: var(--fs-sm); color: var(--c-ink-2); }
+.fol { list-style: none; padding: 0; margin: 0; }
+.fol li + li { margin-top: var(--sp-1); }

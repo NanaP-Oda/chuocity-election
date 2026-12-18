@@ -15,6 +15,7 @@
        kihon.json              中央区の基本情報 › 人口・暮らし（pub.stat_value の分野「人口」「暮らし」の値と出典。割合・順位は部品が計算する）
        petitions.json          請願の一覧と、会議録で紹介議員として言及された議員（取消しは出さない。12/15）
        candidates.json         立候補予定者（政党の公式の発表だけ）と政党ごとの発表の状況（12/15）
+       kucho.json              中央区長：2027年の区長選の日程・今の区長の任期の記録・過去の区長選挙の結果（12/18 B15）
        kihon/<分野>.json       中央区の基本情報のほかの分野（分野ごとの書き出しの道具 tools/kihon_<分野>.py。1分野1ページ）
                                  chuyakan 昼夜間人口・事業所／chika 地価／kotsu 交通／shisetsu 施設／bosai 安全・防災／
                                  zaisei 財政／senkyo 投票率。値は pub.v_stat_value、施設・場所は pub.v_facility、年表は pub.stat_event
@@ -384,6 +385,175 @@ def build_candidates(db, members):
     return {"election": election, "candidates": cands, "parties": parties, "sources": source_dict(db, used)}
 
 
+# ------------------------------------------------------------------ 区長（12/18 B15）
+MAYOR_TERM_NAMES = ["1期目", "2期目", "3期目", "4期目"]
+
+
+def build_kucho(db, members, bills):
+    """中央区長の 3 ページ（kucho/index.html・ninki.html・kako.html）の材料。
+    今の区長の任期（1期目・2期目）・届出の党派・推薦（2019年の選挙公報の記載）・約束（site.v_pledge_text。議員の公約と同じ扱い）と
+    その後の記録（pledge_followup。並べるだけで判定しない）・所信表明・区長本人の答弁（話し手が区長の発言のある質疑）・区長が出した議案・
+    交際費（区の集計表の値）・海外出張、区長選挙の結果。生年月日・資産・政治団体は持っていない（出さない）"""
+    cur = {m["id"]: m for m in members}
+    used = set()
+
+    def S(*ids):
+        out = [i for i in dict.fromkeys(ids) if i]
+        used.update(out)
+        return out
+
+    me = db.q("""select o.person_id, o.display_name, o.display_kana, p.source_id from pub.v_person_overview o
+                  join pub.person p on p.id = o.person_id where o.is_mayor_incumbent order by o.person_id limit 1""")
+    if not me:
+        return None
+    me = me[0]
+    pid = me["person_id"]
+    ts = db.q("""select t.*, c.id cand_id, c.election_id, c.filed_party, c.result, c.incumbency, e.name election_name, e.vote_date
+                  from pub.term t join pub.candidacy c on c.id = t.candidacy_id join pub.election e on e.id = c.election_id
+                  where t.person_id = %s and e.office = '区長' order by t.start_earliest""", (pid,))
+    terms = []
+    for i, t in enumerate(ts):
+        st = t["start_earliest"]
+        expires = date(st.year + 4, st.month, st.day).toordinal() - 1
+        terms.append({"label": MAYOR_TERM_NAMES[i] if i < len(MAYOR_TERM_NAMES) else f"{i + 1}期目",
+                      "start": iso(st), "end": iso(date.fromordinal(t["end_earliest"].toordinal() - 1)) if t["end_earliest"] else None,
+                      "expires": iso(date.fromordinal(expires)), "ongoing": bool(t["is_ongoing"]),
+                      "election_id": t["election_id"], "election_year": t["vote_date"].year, "result": t["result"],
+                      "filed_party": t["filed_party"], "incumbency": t["incumbency"],
+                      "source_ids": S(t["source_id"])})
+    cids = [t["cand_id"] for t in ts]
+
+    def term_of(d):
+        """日付（文字・date）がどの期か（その期の就任の日より後の最後の期）。今の区長の就任より前は None"""
+        d = iso(d)
+        lab = None
+        for t in terms:
+            if d and d >= t["start"]:
+                lab = t["label"]
+        return lab
+
+    ends = db.q("""select en.*, coalesce(o.name, en.endorser_name) by_whom, c.election_id from pub.endorsement en
+                    left join pub.org o on o.id = en.org_id join pub.candidacy c on c.id = en.candidacy_id
+                    join pub.election e on e.id = c.election_id where e.office = '区長' order by en.id""")
+    ends_of = defaultdict(list)
+    for en in ends:
+        ends_of[en["candidacy_id"]].append({"kind": en["kind"], "by": en["by_whom"], "source_ids": S(en["source_id"])})
+
+    # 約束とその後（約束の原文は site.v_pledge_text の display・text。議員の公約と同じ：削除の申し出があれば text は空で出典へのリンクだけ）
+    pt = db.q("""select v.*, c.election_id, pi.field from site.v_pledge_text v join pub.candidacy c on c.id = v.candidacy_id
+                  join pub.pledge_item pi on pi.id = v.pledge_item_id where v.candidacy_id = any(%s) order by v.pledge_item_id""", (cids,))
+    fol = defaultdict(list)
+    for f in db.q("""select f.* from pub.pledge_followup f join pub.pledge_item pi on pi.id = f.pledge_item_id
+                      where pi.candidacy_id = any(%s) order by f.pledge_item_id, f.on_earliest, f.id""", (cids,)):
+        fol[f["pledge_item_id"]].append({"date": iso(f["on_earliest"]), "date_text": f["on_text"], "kind": f["kind"],
+                                         "what": f["what"], "source_ids": S(f["source_id"])})
+    pledges = {}
+    for v in pt:
+        g = pledges.setdefault(v["election_id"], {"election_id": v["election_id"], "preamble": None, "items": []})
+        shown = v["display"] in ("原文", "原文（抜粋）")  # 議員の公約と同じ（person_json.text_row）
+        it = {"id": v["pledge_item_id"], "seq": v["seq"], "text": v["text"] if shown else None, "url": v["url"],
+              "display": v["display"], "locator": v["locator"], "field": v["field"],
+              "source_ids": S(v["source_id"]), "followups": fol[v["pledge_item_id"]]}
+        if v["item_kind"] == "前文・約束の仕方":
+            g["preamble"] = it
+        else:
+            g["items"].append(it)
+    for g in pledges.values():
+        g["items"].sort(key=lambda x: (len(x["seq"] or ""), x["seq"] or ""))
+
+    stm = [{"title": x["title"], "held_on": iso(x["held_on"]), "meeting": x["meeting"], "budget_fy": x["budget_fiscal_year"],
+            "budget_text": x["general_budget_text"], "budget_yen": num_or(x["general_budget_yen"]), "new": x["new_projects"],
+            "enhanced": x["enhanced_projects"], "change_text": x["budget_change_text"], "minutes_url": x["minutes_url"],
+            "page_url": x["page_url"], "source_ids": S(x["source_id"]), "term": term_of(x["held_on"])}
+           for x in db.q("""select x.*, m.name meeting from pub.executive_statement x join pub.meeting m on m.id = x.meeting_id
+                             where x.person_id = %s order by x.held_on desc""", (pid,))]
+
+    # 区長本人の答弁（話し手が区長の発言のある質疑。副区長・部長などの答弁は数えない）
+    sp = db.q("""select s.id, s.kind, s.person_id, s.minutes_url, m.held_on, m.name meeting, m.minutes_url m_url,
+                         (select count(*) from pub.speech_remark r where r.speech_id = s.id and r.speaker_person_id = %s) n,
+                         o.display_name asker
+                  from pub.speech s join pub.meeting m on m.id = s.meeting_id
+                  left join pub.v_person_overview o on o.person_id = s.person_id
+                  where exists (select 1 from pub.speech_remark r where r.speech_id = s.id and r.speaker_person_id = %s)
+                  order by m.held_on desc, s.id desc""", (pid, pid))
+    speeches = [{"id": s["id"], "date": iso(s["held_on"]), "meeting": s["meeting"], "kind": s["kind"],
+                 "asker": s["asker"], "asker_id": s["person_id"], "asker_page": s["person_id"] in cur,
+                 "remarks": s["n"], "url": s["minutes_url"] or s["m_url"], "term": term_of(s["held_on"])} for s in sp]
+
+    # 区長が出した議案（議案ごと。全会一致でなかった議決が 1 つでもあれば「全会一致でなかった」）
+    by_bill = defaultdict(list)
+    for b in bills["bills"]:
+        if b["submitter"] == "区長":
+            by_bill[b["bill_id"]].append(b)
+    sess = {r["id"]: (r["year"], term_of(r["start_date"])) for r in db.q("""select b.id, s.year, s.start_date from pub.bill b
+                                                                         join pub.session s on s.id = b.session_id where b.submitter = '区長'""")}
+    bill_years = defaultdict(lambda: {"bills": 0, "unanimous": 0, "divided": 0})
+    divided = []
+    for bid, ds in by_bill.items():
+        if sess.get(bid, (None, None))[1] is None:  # 今の区長の就任より前の会期（無いはず）
+            continue
+        y = bill_years[sess[bid]]
+        y["bills"] += 1
+        if all(d["unanimous"] for d in ds):
+            y["unanimous"] += 1
+        else:
+            y["divided"] += 1
+            for d in ds:
+                if not d["unanimous"]:
+                    divided.append({"id": d["id"], "title": d["title"], "number": d["number"], "date": d["date"], "term": sess[bid][1],
+                                    "date_sort": d["date_sort"], "result": d["result"], "opposed_by": d["opposed_by"]})
+    divided.sort(key=lambda d: (d["date_sort"] or "", d["id"]), reverse=True)
+
+    exp = {}
+    for e in db.q("select * from pub.mayor_expense_summary where person_id = %s order by fiscal_year desc, id", (pid,)):
+        y = exp.setdefault(e["fiscal_year"], {"fy": e["fiscal_year"], "period_text": e["period_text"],
+                                              "term": term_of(f"{e['fiscal_year']}-04-27"),  # 年度の初めの区長の任期（2023年度は2期目）
+                                              "through": e["through_month"], "cats": {}, "source_ids": S(e["source_id"])})
+        y["cats"][e["category"]] = {"count": e["count"], "yen": e["amount_yen"]}
+    trips = [{"start": iso(t["start_on"]), "end": iso(t["end_on"]), "destination": t["destination"], "purpose": t["purpose"],
+              "source_ids": S(t["source_id"]), "term": term_of(t["start_on"])}
+             for t in db.q("select * from pub.mayor_trip where person_id = %s order by start_on desc", (pid,))]
+
+    # 区長選挙（新しい順）。得票率は計算した値（得票 ÷ 候補者の得票の合計 × 100）
+    elections = []
+    for e in db.q("select * from pub.election where office = '区長' order by vote_date desc"):
+        cs = db.q("select * from pub.candidacy where election_id = %s order by coalesce(rank, 99), id", (e["id"],))
+        elections.append({
+            "id": e["id"], "name": e["name"], "status": e["status"], "notice_date": iso(e["notice_date"]),
+            "vote_date": iso(e["vote_date"]), "electorate": e["electorate_total"], "voters": e["voters_total"],
+            "turnout": num_or(e["turnout_pct"]), "valid": e["valid_votes"], "invalid": e["invalid_votes"],
+            "total_candidate_votes": e["total_candidate_votes"], "source_ids": S(e["source_id"]),
+            "uncontested": any(c["result"] == "無投票当選" for c in cs),
+            "candidates": [{"name": c["filed_name"], "kana": c["filed_kana"], "party": c["filed_party"], "incumbency": c["incumbency"],
+                            "age": c["age"], "votes": num_or(c["votes"]), "share": num_or(c["vote_share_pct"]), "result": c["result"],
+                            "is_mayor": c["person_id"] == pid, "endorsements": ends_of[c["id"]],
+                            "source_ids": S(c["source_id"])} for c in cs],
+        })
+    sched = []
+    for e in db.q("select * from pub.election where status = '予定' order by office desc, id"):  # 区長 → 区議会議員
+        sched.append({"id": e["id"], "name": e["name"], "office": e["office"], "notice_date": iso(e["notice_date"]),
+                      "vote_date": iso(e["vote_date"]), "seats": e["seats"], "source_ids": S(e["source_id"])})
+    cands = [{"name": c["announced_name"], "kana": c["announced_kana"], "id": c["id"]}
+             for c in db.q("select * from pub.announced_candidate where status = '予定' and election_kind = '区長選' order by announced_kana")]
+    return {
+        "mayor": {"id": pid, "name": me["display_name"], "kana": me["display_kana"], "source_ids": S(me["source_id"])},
+        "terms": terms, "endorsements_2019": ends_of.get(next((t["cand_id"] for t in ts if t["election_id"] == "E2019K"), None), []),
+        "pledges": [pledges[k] for k in sorted(pledges, reverse=True)],
+        "statements": stm, "speeches": speeches,
+        "bill_years": [{"year": k[0], "term": k[1], **v} for k, v in sorted(bill_years.items(), key=lambda x: (x[0][0], x[0][1]), reverse=True)],
+        "bills_total": sum(v["bills"] for v in bill_years.values()), "divided": divided, "expenses": list(exp.values()), "trips": trips,
+        "elections": elections, "schedule": sched, "announced": cands, "sources": source_dict(db, used),
+    }
+
+
+def num_or(v):
+    """Decimal を JSON の数に（無ければ None）"""
+    if v is None:
+        return None
+    f = float(v)
+    return int(f) if f.is_integer() else f
+
+
 # ------------------------------------------------------------------ main
 def main():
     ap = argparse.ArgumentParser()
@@ -434,10 +604,11 @@ def main():
         print(f"  {pid} {p['name']}", flush=True)
     members.sort(key=lambda m: (m["seat"] if m["seat"] is not None else 99, m["id"]))
 
-    nxt = db.q("select * from pub.election where status='予定' order by vote_date limit 1")
+    # 次の選挙・今の定数は区議会議員選挙（同じ日の区長選 E2027K は kucho.json と、下の elections_upcoming。12/18 B15）
+    nxt = db.q("select * from pub.election where status='予定' and office='区議会議員' order by vote_date limit 1")
     nxt = nxt[0] if nxt else None
     nsrc = db.q("select * from pub.source where id=%s", (nxt["source_id"],))[0] if nxt else None
-    last = db.q("select * from pub.election where status='終了' order by vote_date desc limit 1")[0]
+    last = db.q("select * from pub.election where status='終了' and office='区議会議員' order by vote_date desc limit 1")[0]
     seats_now = db.q("select seats from pub.election where id=%s", (last["id"],))[0]["seats"]
 
     site = {
@@ -450,6 +621,13 @@ def main():
             "status": nxt["status"], "seats": nxt["seats"], "concurrent": nxt["concurrent_elections"],
             "source": {"id": nsrc["id"], "title": nsrc["title"], "url": nsrc["url"], "publisher": nsrc["publisher"]},
         } if nxt else None),
+        # トップの選挙の日程の表（区長選 → 区議選の 2 行。12/18 B15）
+        "elections_upcoming": [{
+            "id": e["id"], "name": e["name"], "office": e["office"], "notice_date": iso(e["notice_date"]),
+            "vote_date": iso(e["vote_date"]), "status": e["status"], "seats": e["seats"],
+            "source": {"id": s["id"], "title": s["title"], "url": s["url"], "publisher": s["publisher"]},
+        } for e in db.q("select * from pub.election where status='予定' order by vote_date, office desc")
+          for s in db.q("select * from pub.source where id=%s", (e["source_id"],))],
     }
     site["methods"] = build_methods(db, members)
     dump(DIST / "data" / "site.json", site)
@@ -465,6 +643,8 @@ def main():
     dump(DIST / "data" / "petitions.json", petitions)
     candidates = build_candidates(db, members)
     dump(DIST / "data" / "candidates.json", candidates)
+    kucho = build_kucho(db, members, bills)
+    dump(DIST / "data" / "kucho.json", json.loads(json.dumps(kucho, default=num_or)))  # 数の列（Decimal）を JSON の数に
 
     # 検索の索引（ブラウザの中だけで引く）。会議録の発言の全文は重い（約1,800万字）ので入れない
     factions = defaultdict(list)

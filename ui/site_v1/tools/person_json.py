@@ -221,7 +221,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
     seat_src = S(*[f["source_id"] for f in fs_term if f["target_column"] == "seat_number"])
 
     elections = {e["id"]: e for e in db.q("select * from pub.election")}
-    nxt = [e for e in elections.values() if e["status"] == "予定"]
+    nxt = [e for e in elections.values() if e["status"] == "予定" and e["office"] == "区議会議員"]   # 同じ日の区長選（E2027K）は議員の次の選挙にしない（12/18 B15）
     nxt = sorted(nxt, key=lambda e: e["vote_date"])[0] if nxt else None
 
     cur_aff = db.q("select * from pub.v_current_affiliation where person_id=%s", (pid,))
@@ -752,7 +752,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
 
     # ---------------------------------------------------------------- 選挙
     summ = {e["election_id"]: e for e in db.q("select * from pub.v_election_summary")}
-    ends = db.q("select e.*, o.name org_name from pub.endorsement e left join pub.org o on o.id=e.org_id where candidacy_id = any(%s)",
+    ends = db.q("select e.*, o.name org_name from pub.endorsement e left join pub.org o on o.id=e.org_id where candidacy_id = any(%s) order by e.id",
                 ([c["id"] for c in cands],))
     out["elections"] = {
         "rows": [{

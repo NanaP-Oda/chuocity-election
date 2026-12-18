@@ -18,6 +18,9 @@
 //   giin/<P…>.html            議員ごと（現職全員）
 //   seigan/index.html         請願の一覧と、会議録で紹介議員として言及された議員（12/15）
 //   senkyo2027.html           2027年の選挙の立候補予定者（政党の公式の発表だけ。12/15）
+//   kucho/index.html          2027年 中央区長選挙（日程・立候補予定者・前回・今の区長の任期。12/18 B15）
+//   kucho/ninki.html          今の区長の任期の記録（約束とその後・所信表明・答弁・議案・交際費・海外出張）
+//   kucho/kako.html           過去の中央区長選挙（結果）
 //   gian/index.html           議案の賛否の一覧（全部・しぼりこみ）
 //   gian/y<年>.html           議案の賛否の一覧（その年）
 //   gian/<D…>.html            議案ごと
@@ -49,6 +52,7 @@ import { ZaiseiPage } from "../src/components/ZaiseiPage.js";
 import { SenkyoPage } from "../src/components/SenkyoPage.js";
 import { PetitionsPage } from "../src/components/PetitionsPage.js";
 import { CandidatesPage } from "../src/components/CandidatesPage.js";
+import { KuchoIndexPage, KuchoNinkiPage, KuchoKakoPage } from "../src/components/KuchoPages.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SRC = resolve(HERE, "../src");
@@ -153,6 +157,17 @@ page("seigan/index.html", "請願", "中央区議会が受理した請願の件�
   () => PetitionsPage({ petitions: read("petitions.json") }));
 page("senkyo2027.html", "2027年の選挙 立候補予定者", "2027年の中央区長選挙・中央区議会議員選挙の立候補予定者のうち、政党が公式に発表した公認・推薦・支持の一覧です。",
   () => CandidatesPage({ candidates: read("candidates.json") }));
+
+// 中央区長（12/18 B15）
+const kucho = read("kucho.json");
+if (kucho) {
+  page("kucho/index.html", "2027年 中央区長選挙", "2027年の中央区長選挙の日程、政党が公式に発表した立候補予定者、前回の選挙と今の区長の任期を、出典を付けて掲載しています。",
+    () => KuchoIndexPage({ kucho }));
+  page("kucho/ninki.html", "今の区長の任期の記録", "中央区長の1期目（2019年〜）と2期目（2023年〜）の約束とその後の記録、所信表明、議会での答弁の数、区長が出した議案と議会の賛否、区長交際費、海外出張を、出典を付けて掲載しています。",
+    () => KuchoNinkiPage({ kucho }));
+  page("kucho/kako.html", "過去の中央区長選挙", "2011年から2023年までの中央区長選挙の候補者・党派・得票・当落と投票率を、中央区選挙管理委員会の公表資料から出典を付けて掲載しています。",
+    () => KuchoKakoPage({ kucho }));
+}
 
 page("gian/index.html", "議案の賛否", "中央区議会の本会議で議決した議案ごとの、会派ごと・議員ごとの賛否の一覧です。", () => BillsPage({ bills }));
 for (const y of years) {
