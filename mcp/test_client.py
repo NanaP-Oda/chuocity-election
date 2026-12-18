@@ -217,13 +217,63 @@ CALLS = [
     ("get_member_activities", {"person_id": "P0007", "verdict": "数えない", "limit": 50}),
     ("get_member_activities", {"person_id": "P0012", "verdict": "数えない", "limit": 50}),
     ("get_member", {"person_id": "P0002"}),
+    # 12/18 B18（運営者 12/18 19:59「MCPであらゆる情報読めるようにしておいてね。」）：サイトと配布データの中身を全部 MCP から。
+    # 会派・政党・委員会・会議と出欠・会期・政務活動費・区議会議員選挙・発信媒体の数・数え方とサイトの説明、と既存の道具の足し
+    ("get_orgs", {"kind": "会派", "current_only": True, "limit": 50}),
+    ("get_orgs", {"org_id": "O0027", "limit": 50}),
+    ("get_orgs", {"org_id": "O0005"}),
+    ("get_orgs", {"query": "自民", "limit": 5}),
+    ("get_committees", {}),
+    ("get_committees", {"committee_id": "CM0001", "limit": 50}),
+    ("get_meetings", {"limit": 3}),
+    ("get_meetings", {"meeting_id": "M0014"}),
+    ("get_meetings", {"person_id": "P0001", "limit": 3}),
+    ("get_meetings", {"committee_id": "CM0001", "date_from": "2025-01-01", "limit": 3}),
+    ("get_sessions", {}),
+    ("get_expenses", {"person_id": "P0001"}),
+    ("get_expenses", {"person_id": "P0008", "limit": 3}),
+    ("get_expenses", {"fiscal_year": 2024, "limit": 3}),
+    ("get_elections", {}),
+    ("get_elections", {"year": 2019}),
+    ("get_elections", {"election_id": "E2023"}),
+    ("get_media_stats", {"person_id": "P0002", "limit": 5}),
+    ("get_rules", {}),
+    ("get_rules", {"topic": "活動の数え方"}),
+    ("get_rules", {"topic": "活動の数え方", "version": "RV0007"}),
+    ("get_rules", {"topic": "発言の数え方"}),
+    ("get_rules", {"topic": "このサイトについて"}),
+    ("get_rules", {"topic": "出典を確認できた範囲"}),
+    ("get_rules", {"topic": "分類のタグ", "limit": 5}),
+    ("get_rules", {"topic": "列のライセンス"}),
+    ("get_rules", {"topic": "訂正"}),
+    ("get_member", {"person_id": "P0001"}),
+    ("get_bill_votes", {"bill_id": "B000002"}),
+    ("get_pledges", {"person_id": "P0001", "limit": 50}),
+    ("search_speeches", {"query": "", "speaker": "区長", "limit": 3}),
+    # 守りの確かめ（B18。断るのが正しい）
+    ("get_orgs", {"org_id": "O9999"}),
+    ("get_orgs", {"org_id": "X1"}),
+    ("get_committees", {"committee_id": "CM9999"}),
+    ("get_meetings", {"meeting_id": "M99999"}),
+    ("get_meetings", {"status": "欠席"}),
+    ("get_meetings", {"person_id": "P0045"}),
+    ("get_meetings", {"person_id": "P0089"}),
+    ("get_expenses", {"person_id": "P0001", "org_id": "O0027"}),
+    ("get_elections", {"election_id": "E2023K"}),
+    ("get_media_stats", {"person_id": "P0089"}),
+    ("get_rules", {"version": "RV0007"}),
+    ("get_rules", {"topic": "活動の数え方", "version": "RV9999"}),
+    ("search_speeches", {"query": ""}),
 ]
 
 # 断るべき呼び出しのうち、断りの文に行き先の ID を添えるもの（12/16 R46K）。断らない・行き先が無いと NG
 MUST_REDIRECT = {("get_member_petitions", "P0045"): "P0035", ("get_pledges", "P0045"): "P0035", ("search_speeches", "P0045"): "P0035",
                  # 12/18 B15：区長・区長選の候補者は議員の道具で断り、区長の道具に案内する
                  ("get_member", "P0089"): "get_mayor", ("get_member_votes", "P0089"): "get_mayor", ("get_member_speeches", "P0091"): "get_mayor",
-                 ("search_speeches", "P0089"): "区長"}
+                 ("search_speeches", "P0089"): "区長",
+                 # 12/18 B18
+                 ("get_meetings", "P0045"): "P0035", ("get_meetings", "P0089"): "get_mayor", ("get_media_stats", "P0089"): "get_mayor",
+                 ("get_elections", "E2023K"): "get_mayor_elections"}
 
 # 数の確かめ（12/16 RBK）。合わなければ最後に NG を出して終わりのコードを 1 に
 # 12/17 B10 の新しい数える（P0027 20・P0030 の 2025 年 12）
@@ -277,7 +327,8 @@ MUST_OK = {("get_mayor", None), ("get_mayor", "1期目"), ("get_mayor", "2期目
 
 def call_key(name, args):
     """EXPECT・MUST_REDIRECT の鍵。前からの鍵（person_id か query）を先に、無ければ区長の道具の引数（12/18 B15）"""
-    for k in ("person_id", "query", "term", "year", "election", "election_id", "submitter", "bill_id"):
+    for k in ("person_id", "query", "term", "year", "election", "election_id", "submitter", "bill_id",
+              "org_id", "committee_id", "meeting_id", "topic", "fiscal_year"):   # 後ろの 5 つは 12/18 B18
         if args.get(k):
             return (name, args[k])
     if args.get("current_only") and set(args) <= {"current_only", "limit"}:
@@ -473,10 +524,173 @@ EXPECT = {
                                               and MAYOR_ID not in {v["person_id"] for d in b["decisions"] for v in d["member_votes"]}),
     ("get_member_votes", "P0001"): lambda b: (b["paging"]["total"] == 791 if set(b["summary_by_display_text"]) != {"反対"}
                                               else sum(b["summary_by_display_text"].values()) == b["paging"]["total"]),
+    # 12/18 B18：新しい道具（数はサイトと同じ：今の会派の人数の計 27・自民 10、共産の反対 70、企画総務の今の委員 7、P0001 の出欠 394・5 など）
+    ("get_orgs", None): lambda b: (sum(len(i["current_members"]) for i in b["items"]) == 27
+                                   and {i["org_id"]: len(i["current_members"]) for i in b["items"]}.get("O0024") == 10),
+    ("get_orgs", "O0027"): lambda b: (b["paging"]["total"] == 70 and b["org"]["faction_vote_counts"].get("反対") == 70
+                                      and len(b["org"]["stances"]) == 7 and len(b["org"]["members"]) == 2 and len(b["items"]) == 50),
+    ("get_orgs", "O0005"): lambda b: [x["from_org_id"] for x in b["org"]["lineage"]] == ["O0004"],
+    ("get_orgs", "自民"): lambda b: b["paging"]["total"] >= 3 and all(i["kind"] in ("会派", "政党") for i in b["items"]),
+    ("get_committees", None): lambda b: b["paging"]["total"] == 35,
+    ("get_committees", "CM0001"): lambda b: b["paging"]["total"] == 45 and sum(1 for i in b["items"] if i["is_ongoing"]) == 7,
+    ("get_meetings", None): lambda b: b["paging"]["total"] == 927,
+    ("get_meetings", "M0014"): lambda b: b["meeting"]["attendance_counts"] == {"出席": 9, "欠席": 0},
+    ("get_meetings", "CM0001"): lambda b: all(i["committee_id"] == "CM0001" and i["held_on"] >= "2025-01-01" for i in b["items"]),
+    ("get_sessions", None): lambda b: (b["paging"]["total"] == 44
+                                       and [i["name"] for i in b["items"] if not i["results_published"]] == ["令和8年第四回定例会"]),
+    ("get_expenses", "P0001"): lambda b: b["paging"]["total"] == 6 and not b["by_faction"] and all(i["person_id"] == "P0001" for i in b["items"]),
+    ("get_expenses", "P0008"): lambda b: b["by_faction"] and all(i["org_id"] == "O0027" for i in b["items"]),
+    ("get_expenses", 2024): lambda b: b["fiscal_year"] == 2024 and all(i["fiscal_year"] == 2024 for i in b["items"]),
+    ("get_elections", None): lambda b: [e["election_id"] for e in b["elections"]] == ["E2027", "E2023", "E2019", "E2015", "E2011"],
+    ("get_elections", 2019): lambda b: (len(b["elections"]) == 1 and len(b["elections"][0]["candidates_list"]) == 44
+                                        and len(b["elections"][0]["precincts"]) == 21 and len(b["elections"][0]["age_turnout"]) == 21
+                                        and b["elections"][0]["winners"] == 30),
+    ("get_elections", "E2023"): lambda b: (len(b["elections"][0]["candidates_list"]) == 41 and b["elections"][0]["turnout_pct"] == 42.16
+                                           and sum(1 for x in b["elections"][0]["candidates_list"] if x["result"] == "当選") == 30),
+    ("get_media_stats", "P0002"): lambda b: b["paging"]["total"] == 308 and len(b["accounts"]) == 9,
+    ("get_rules", None): lambda b: len(b["topics"]) == 7,
+    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 5208)
+                                         if b["rubric"]["is_current"] else
+                                         (b["rubric"]["id"] == "RV0007" and b["rubric"]["verdict_counts"]["数える"] == 5220)),
+    ("get_rules", "このサイトについて"): lambda b: len(b["sections"]) == 13 and b["sections"][0]["heading"] == "ご利用にあたって",
+    ("get_rules", "出典を確認できた範囲"): lambda b: b["paging"]["total"] == 27 and len(b["items"]) == 27,
+    ("get_rules", "分類のタグ"): lambda b: b["paging"]["total"] == 114,
+    ("get_rules", "訂正"): lambda b: b["paging"]["total"] == 0,
+    ("get_member", "P0001"): lambda b: (len(b["member"]["sanctions"]) == 1 and b["member"]["counts"]["meetings_attended"] == 394
+                                        and b["member"]["counts"]["meetings_absent"] == 5 and len(b["member"]["open_items"]) == 23
+                                        and any(a.get("facts") for a in b["member"]["affiliations"])
+                                        and all("election_context" in c for c in b["member"]["candidacies"])),
+    ("get_bill_votes", "B000002"): lambda b: any(f.get("reasons") for d in b["decisions"] for f in d["faction_votes"]),
+    ("search_speeches", None): lambda b: (b.get("speaker") != "区長"
+                                          or (b["paging"]["total"] == 270 and all(i["speaker_person_id"] == MAYOR_ID for i in b["items"]))),
     ("get_member", "P0016"): lambda b: (b["member"]["counts"]["activities_counted"] == 224
                                         and any(r.get("date_source_ids") for a in b["member"]["affiliations"] for r in a["roles"])
                                         and any(m.get("date_source_ids") for m in b["member"]["committees"])),
 }
+
+
+# 12/18 B18：表ごとに、MCP のどの道具で読めるか（data/staging/B18/COVERAGE.md の「MCP」の行と同じ）。
+# 表の行が答えに出ることを 1 回ずつ確かめる（--coverage で COVERAGE.md を渡すと、表の一覧がここと同じかも確かめる）
+def _any(xs, f=bool):
+    return any(f(x) for x in xs)
+
+
+TABLE_PROBES = {
+    "_meta_build": ("get_rules", {}, lambda b: bool(b["data_version"]) and bool(b["data_built_at"])),   # 全部の答えの data_version・data_built_at
+    "person": ("get_member", {"person_id": "P0001"}, lambda b: b["member"]["person_id"] == "P0001"),
+    "person_name": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["names"]) >= 1),
+    "term": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["terms"]) >= 1),
+    "candidacy": ("get_elections", {"election_id": "E2023"}, lambda b: len(b["elections"][0]["candidates_list"]) == 41),
+    "candidacy_status": ("get_elections", {"year": 2019}, lambda b: _any(b["elections"][0]["candidates_list"], lambda x: x.get("announcements"))),
+    "election": ("get_elections", {}, lambda b: len(b["elections"]) == 5),
+    "election_precinct": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["precincts"]) == 21),
+    "election_age_turnout": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["age_turnout"]) == 21),
+    "endorsement": ("get_elections", {"election_id": "E2023"}, lambda b: _any(b["elections"][0]["candidates_list"], lambda x: x["endorsements"])),
+    "org": ("get_orgs", {"limit": 50}, lambda b: b["paging"]["total"] == 47),
+    "org_alias": ("get_orgs", {"org_id": "O0027", "limit": 1}, lambda b: len(b["org"]["aliases"]) >= 1),
+    "org_lineage": ("get_orgs", {"org_id": "O0005", "limit": 1}, lambda b: len(b["org"]["lineage"]) >= 1),
+    "org_role": ("get_member", {"person_id": "P0016"}, lambda b: _any(b["member"]["affiliations"], lambda a: a["roles"])),
+    "affiliation": ("get_orgs", {"org_id": "O0024", "limit": 1}, lambda b: len(b["org"]["members"]) == 10),
+    "fact_source": ("get_member", {"person_id": "P0001"}, lambda b: _any(b["member"]["affiliations"], lambda a: a.get("facts"))),
+    "faction_vote": ("get_bill_votes", {"bill_id": "B000002"}, lambda b: _any(b["decisions"], lambda d: d["faction_votes"])),
+    "faction_stance": ("get_orgs", {"org_id": "O0027", "limit": 1}, lambda b: len(b["org"]["stances"]) == 7),
+    "person_vote": ("get_member_votes", {"person_id": "P0001", "divided_only": True, "limit": 50}, lambda b: _any(b["items"], lambda i: i["basis"] != "導出")),
+    "decision": ("get_bill_votes", {"bill_id": "B000002"}, lambda b: len(b["decisions"]) >= 1),
+    "bill": ("search_bills", {"limit": 1}, lambda b: b["paging"]["total"] == 798),
+    "session": ("get_sessions", {}, lambda b: b["paging"]["total"] == 44),
+    "meeting": ("get_meetings", {"limit": 1}, lambda b: b["paging"]["total"] == 927),
+    "meeting_attendance": ("get_meetings", {"meeting_id": "M0014"}, lambda b: len(b["meeting"]["attendance"]) == 9),
+    "committee": ("get_committees", {}, lambda b: b["paging"]["total"] == 35),
+    "committee_member": ("get_committees", {"committee_id": "CM0001", "limit": 1}, lambda b: b["paging"]["total"] == 45),
+    "speech": ("get_member_speeches", {"person_id": "P0001", "limit": 1}, lambda b: b["paging"]["total"] >= 1),
+    "speech_remark": ("get_speech", {"speech_id": "SP000001", "limit": 1}, lambda b: b["paging"]["total"] >= 1),
+    "speech_topic": ("get_speech", {"speech_id": "SP000001", "limit": 1}, lambda b: len(b["speech"]["topics"]) >= 1),
+    "petition": ("get_member_petitions", {"limit": 1}, lambda b: b["summary"]["petitions"] >= 1),
+    "petition_introducer": ("get_member_petitions", {"person_id": "P0008", "limit": 1}, lambda b: b["count"] >= 1),
+    "pledge_item": ("get_pledges", {"person_id": "P0001", "limit": 1}, lambda b: b["paging"]["total"] == 106),
+    "pledge_source": ("get_pledges", {"person_id": "P0001", "limit": 1}, lambda b: len(b["items"][0]["where"]) >= 1),
+    "pledge_text": ("get_pledges", {"person_id": "P0001", "limit": 1}, lambda b: bool(b["items"][0]["where"][0].get("text"))),
+    "pledge_followup": ("get_pledges", {"person_id": "P0001", "limit": 50}, lambda b: _any(b["items"], lambda i: i["followups"])),
+    "pledge_tag": ("get_rules", {"topic": "分類のタグ", "limit": 1}, lambda b: b["paging"]["total"] == 114),
+    "announced_candidate": ("get_candidates", {}, lambda b: b["counts"]["candidates"] >= 1),
+    "announced_endorsement": ("get_candidates", {}, lambda b: _any(b["items"], lambda i: i["endorsements"])),
+    "party_announcement": ("get_candidates", {}, lambda b: len(b["parties"]) >= 1),
+    "activity": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: b["paging"]["total"] == 1085),
+    "activity_judgment": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: b["items"][0]["verdict"] == "数える"),
+    "activity_participant": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: bool(b["items"][0].get("role"))),
+    "activity_report": ("get_member_activities", {"person_id": "P0003", "verdict": "すべて", "limit": 50},
+                        lambda b: _any(b["items"], lambda i: i["report_source_ids"])),
+    "media_account": ("get_media_stats", {"person_id": "P0002", "limit": 1}, lambda b: len(b["accounts"]) == 9),
+    "media_snapshot": ("get_media_stats", {"person_id": "P0001", "limit": 1}, lambda b: _any(b["accounts"], lambda a: a["snapshots"])),
+    "media_monthly": ("get_media_stats", {"person_id": "P0002", "limit": 1}, lambda b: b["paging"]["total"] == 308),
+    "media_collection": ("get_media_stats", {"person_id": "P0002", "limit": 1}, lambda b: _any(b["accounts"], lambda a: a["collections"])),
+    "career": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["career"]) >= 1),
+    "occupation_claim": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["occupation_claims"]) >= 1),
+    "contact": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["contacts"]) >= 1),
+    "external_id": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["external_ids"]) >= 1),
+    "sanction": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["sanctions"]) == 1),
+    "open_item": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["open_items"]) == 23),
+    "expense_report": ("get_expenses", {"limit": 1}, lambda b: b["paging"]["total"] == 126),
+    "expense_item": ("get_expenses", {"person_id": "P0001", "limit": 1}, lambda b: bool(b["items"][0]["items"])),
+    "rubric": ("get_rules", {"topic": "活動の数え方"}, lambda b: b["rubric"]["name"] == "活動の数え方"),
+    "rubric_version": ("get_rules", {"topic": "活動の数え方"}, lambda b: len(b["versions"]) >= 6),
+    "metric": ("get_rules", {"topic": "発言の数え方"}, lambda b: len(b["metrics"]) >= 1),
+    "column_license": ("get_rules", {"topic": "列のライセンス"}, lambda b: b["paging"]["total"] >= 1),
+    "correction": ("get_rules", {"topic": "訂正"}, lambda b: "items" in b),
+    "source": ("get_member", {"person_id": "P0001"}, lambda b: len(b["sources"]) >= 1),
+    "id_redirect": ("get_member", {"person_id": "P0045"}, None),          # 断りの文に行き先（P0035）を添える
+    "executive_statement": ("get_mayor", {}, lambda b: len(b["statements"]) == 8),
+    "mayor_expense_summary": ("get_mayor", {}, lambda b: len(b["expenses"]) == 8),
+    "mayor_trip": ("get_mayor", {}, lambda b: len(b["trips"]) == 1),
+    "stat_field": ("get_ward_stats", {}, lambda b: len(b["fields"]) == 9),
+    "stat_value": ("get_ward_stats", {"query": "人口", "area": "京橋 日本橋 月島", "latest_only": True, "limit": 6}, lambda b: len(b["items"]) >= 1),
+    "chocho": ("get_ward_stats", {"field": "昼夜間人口", "query": "昼間人口", "area": "銀座", "limit": 8}, lambda b: len(b["items"]) >= 1),
+    "stat_event": ("get_ward_stats", {"field": "交通", "catalog": True, "query": "BRT"}, lambda b: bool(b.get("events"))),
+    "facility": ("get_ward_facilities", {"field": "施設", "limit": 1}, lambda b: b["paging"]["total"] >= 1),
+}
+
+
+def coverage_tables(path: str) -> set[str]:
+    """COVERAGE.md の表の行のうち、状態が「MCP」の行の表の名前（1 列目の `名前`）"""
+    out = set()
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            if len(cells) >= 4 and cells[0].startswith("`") and cells[-1].startswith("MCP"):
+                out.add(cells[0].strip("`"))
+    return out
+
+
+async def check_coverage(client, cov_path: str | None, out: list) -> list:
+    bad = []
+    cache = {}
+    for t, (name, args, pred) in TABLE_PROBES.items():
+        k = (name, json.dumps(args, sort_keys=True, ensure_ascii=False))
+        if k not in cache:
+            r = await client.call_tool(name, args)
+            body = r.structured_content if r.structured_content is not None else {}
+            if isinstance(body, dict) and "result" in body and len(body) == 1:
+                body = body["result"]
+            cache[k] = (r, body)
+        r, body = cache[k]
+        if pred is None:      # 断りの文に行き先を添える
+            ok = r.is_error and "P0035" in " ".join(c.text for c in r.content if hasattr(c, "text"))
+        else:
+            try:
+                ok = not r.is_error and bool(pred(body))
+            except (KeyError, TypeError, IndexError):
+                ok = False
+        if not ok:
+            bad.append(("coverage", t, args))
+    out.append(f"\n### 表ごとに MCP で読めるか（{len(TABLE_PROBES)} 表）\n\n{'NG ' + str(bad) if bad else 'OK'}\n")
+    print(f"\n表ごとに MCP で読めるか: {len(TABLE_PROBES)} 表、{'NG ' + str(bad) if bad else 'OK'}")
+    if cov_path:
+        want = coverage_tables(cov_path)
+        miss, extra = sorted(want - set(TABLE_PROBES)), sorted(set(TABLE_PROBES) - want)
+        if miss or extra:
+            bad.append(("coverage_md", "COVERAGE.md と TABLE_PROBES が違う", {"確かめが無い": miss, "COVERAGE.md に無い": extra}))
+        print(f"COVERAGE.md の「MCP」の表 {len(want)}：{'一致' if not (miss or extra) else f'違う（確かめが無い {miss}・COVERAGE.md に無い {extra}）'}")
+    return bad
 
 
 def short(x, n=1500):
@@ -484,7 +698,7 @@ def short(x, n=1500):
     return s if len(s) <= n else s[:n] + "\n…（以下略）"
 
 
-async def main(url: str, md: str | None):
+async def main(url: str, md: str | None, cov: str | None = None):
     out = []
     bad = []
     async with Client(url) as client:
@@ -537,6 +751,7 @@ async def main(url: str, md: str | None):
                     if isinstance(ex.get(k), list) and len(ex[k]) > 2:
                         ex[k] = ex[k][:2] + [f"…ほか {len(ex[k]) - 2} 件"]
                 out.append("```json\n" + short(ex) + "\n```")
+        bad += await check_coverage(client, cov, out)
     if md:
         with open(md, "a", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(out) + "\n")
@@ -549,5 +764,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("url")
     ap.add_argument("--md", default=None)
+    ap.add_argument("--coverage", default=None, help="COVERAGE.md（表ごとの MCP の道具の一覧）。渡すと表の一覧が TABLE_PROBES と同じかも確かめる")
     a = ap.parse_args()
-    asyncio.run(main(a.url, a.md))
+    asyncio.run(main(a.url, a.md, a.coverage))
