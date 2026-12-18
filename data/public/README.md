@@ -34,7 +34,7 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 |---|---|---|
 | `priv.report_body` | 文章 | 9589 |
 | `site.person_photo` | 写真 | 27 |
-| `site.pledge_text` | 文章 | 475 |
+| `site.pledge_text` | 文章 | 488 |
 
 個人の情報（照会の相手の私的な連絡先・訂正を頼んだ人の名前と連絡先）は、サイトにもこのデータにも出しません。
 

@@ -157,10 +157,10 @@ def withheld_values(conn) -> tuple[set[str], set[str]]:
         # 10 字未満は見ない（「地域経済の活性化」のような短い公約は、会議録など公開の文にも普通に出てくるため。12/9 収集 E の統合で）
         secrets |= {str(v) for (v,) in conn.execute(q).fetchall() if len(str(v)) >= 10}
     # 会議録の質疑の原文（pub.speech_remark.text、40条1項で配る）にも同じ文がある時は見ない（12/9 収集D の統合で。
-    # 公約の短い項目「一時預かり保育のオンライン予約」などが、議員の質疑の中にそのまま出るため。会議録の文は公約の写しではない）
-    minutes = "\x00".join(t for (t,) in conn.execute("SELECT text FROM pub.speech_remark").fetchall())
-    in_minutes = {x for x in secrets if x in minutes}
-    return secrets - in_minutes, in_minutes
+    # 公約の短い項目「一時預かり保育のオンライン予約」などが、議員の質疑の中にそのまま出るため。会議録の文は公約の写しではない。12/18 B15：会派の態度表明の要旨〈区議会の記録・配る文〉にある値は、どちらでも探さない）
+    minutes, stance = ("\x00".join(t for (t,) in conn.execute(q).fetchall()) for q in ("SELECT text FROM pub.speech_remark", "SELECT summary FROM pub.faction_stance WHERE summary IS NOT NULL"))
+    in_minutes = {x for x in secrets if x in minutes and x not in stance}
+    return {x for x in secrets if x not in stance} - in_minutes, in_minutes
 
 
 def export_views(conn, out: Path, schema: str = "pub") -> list[Path]:

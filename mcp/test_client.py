@@ -184,10 +184,34 @@ CALLS = [
     ("get_member_activities", {"person_id": "P0030", "verdict": "数える", "year": 2023, "limit": 50}),
     ("get_member_activities", {"person_id": "P0027", "verdict": "数える", "year": 2024, "limit": 50}),
     ("get_member_activities", {"person_id": "P0027", "verdict": "数える", "year": 2024, "limit": 50, "offset": 150}),
+    # 12/18 B15（MAYOR：中央区長選挙と今の区長の任期の記録）：区長の道具・区長の絞り込み・区長は議員の道具に出ない（議員の数は r20261218rd と同じ）
+    ("get_mayor", {}),
+    ("get_mayor", {"term": "2期目"}),
+    ("get_mayor_elections", {}),
+    ("get_mayor_elections", {"year": 2023}),
+    ("get_mayor_elections", {"year": 2019}),
+    ("search_speeches", {"query": "築地", "speaker": "区長", "limit": 5}),
+    ("search_bills", {"submitter": "区長", "divided_only": True, "limit": 5}),
+    ("search_bills", {"submitter": "区長", "limit": 1}),
+    ("get_pledges", {"election_id": "E2023K", "limit": 20}),
+    ("get_candidates", {"election": "区長選", "party": ""}),
+    ("search_members", {"current_only": True, "limit": 50}),
+    ("search_members", {"query": "山本", "limit": 20}),
+    ("get_bill_votes", {"bill_id": "B000553"}),
+    ("get_member_votes", {"person_id": "P0001", "limit": 1}),
+    ("get_member", {"person_id": "P0089"}),
+    ("get_member_votes", {"person_id": "P0089"}),
+    ("get_member_speeches", {"person_id": "P0091"}),
+    ("search_speeches", {"query": "築地", "person_id": "P0089"}),
+    ("get_mayor", {"term": "3期目"}),
+    ("get_mayor_elections", {"year": 2020}),
 ]
 
 # 断るべき呼び出しのうち、断りの文に行き先の ID を添えるもの（12/16 R46K）。断らない・行き先が無いと NG
-MUST_REDIRECT = {("get_member_petitions", "P0045"): "P0035", ("get_pledges", "P0045"): "P0035", ("search_speeches", "P0045"): "P0035"}
+MUST_REDIRECT = {("get_member_petitions", "P0045"): "P0035", ("get_pledges", "P0045"): "P0035", ("search_speeches", "P0045"): "P0035",
+                 # 12/18 B15：区長・区長選の候補者は議員の道具で断り、区長の道具に案内する
+                 ("get_member", "P0089"): "get_mayor", ("get_member_votes", "P0089"): "get_mayor", ("get_member_speeches", "P0091"): "get_mayor",
+                 ("search_speeches", "P0089"): "区長"}
 
 # 数の確かめ（12/16 RBK）。合わなければ最後に NG を出して終わりのコードを 1 に
 # 12/17 B10 の新しい数える（P0027 20・P0030 の 2025 年 12）
@@ -225,6 +249,66 @@ def b12(i):
 
 def b13(i):
     return (i["reason"] or "").startswith((B13_G, B13_E))
+
+
+# 12/18 B15（区長）の確かめ
+MAYOR_ID = "P0089"
+MUST_OK = {("get_mayor", None), ("get_mayor", "1期目"), ("get_mayor", "2期目"), ("get_mayor_elections", None),
+           ("get_mayor_elections", 2023), ("get_mayor_elections", 2019), ("get_pledges", "E2023K")}
+
+
+def call_key(name, args):
+    """EXPECT・MUST_REDIRECT の鍵。前からの鍵（person_id か query）を先に、無ければ区長の道具の引数（12/18 B15）"""
+    for k in ("person_id", "query", "term", "year", "election", "election_id", "submitter", "bill_id"):
+        if args.get(k):
+            return (name, args[k])
+    if args.get("current_only") and set(args) <= {"current_only", "limit"}:
+        return (name, "current_only")
+    return (name, None)
+
+
+def no_birth(x):
+    s = json.dumps(x, ensure_ascii=False)
+    return "birth" not in s and "1948" not in s and "資産" not in s
+
+
+def mayor_all(b):
+    m, ts, pl = b["mayor"], b["terms"], b["pledges"]
+    fol = [f for g in pl for i in g["items"] for f in i["followups"]]
+    return (m["person_id"] == MAYOR_ID and [t["term"] for t in ts] == ["1期目", "2期目"] and ts[1]["is_ongoing"]
+            and ts[1]["term_expires"] == "2027-04-26" and ts[0]["end_exclusive"] == "2023-04-27"
+            and {g["election_id"]: len(g["items"]) for g in pl} == {"E2019K": 4, "E2023K": 9} and len(fol) == 49
+            and all(i["text"] for g in pl for i in g["items"]) and len(b["statements"]) == 8
+            and b["remarks_summary"]["speeches"] == 254 and b["remarks_summary"]["remarks"] == 270
+            and sum(x["bills"] for x in b["bills_summary"]) == 757 and sum(x["not_unanimous"] for x in b["bills_summary"]) == 166
+            and len(b["expenses"]) == 8 and all(len(y["by_category"]) == 8 for y in b["expenses"]) and len(b["trips"]) == 1
+            and len(b["endorsements"]) == 3 and no_birth(b))
+
+
+def mayor_t2(b):
+    pl = b["pledges"]
+    return (len(b["terms"]) == 1 and b["terms"][0]["term"] == "2期目" and [g["election_id"] for g in pl] == ["E2023K"]
+            and len(pl[0]["items"]) == 9 and [s["held_on"][:4] for s in b["statements"]] == ["2026", "2025", "2024"]
+            and [y["fiscal_year"] for y in b["expenses"]] == [2026, 2025, 2024, 2023] and b["endorsements"] == [] and no_birth(b))
+
+
+def mayor_el(b):
+    y = b["filter"]["year"]
+    els = b["elections"]
+    if y is None:
+        return [e["election_id"] for e in els] == ["E2027K", "E2023K", "E2019K", "E2015K", "E2011K"] and els[0]["status"] == "予定"
+    if y == 2023:
+        e = els[0]
+        return (len(els) == 1 and e["uncontested"] and len(e["candidates"]) == 1 and e["candidates"][0]["result"] == "無投票当選"
+                and e["candidates"][0]["person_id"] == MAYOR_ID and e["turnout_pct"] is None)
+    if y == 2019:
+        e = els[0]
+        c0 = e["candidates"][0]
+        return (len(e["candidates"]) == 5 and c0["person_id"] == MAYOR_ID and c0["votes"] == 25278 and c0["result"] == "当選"
+                and e["turnout_pct"] == 44.04 and e["total_candidate_votes"] == 52241
+                and {x["by_whom"] for x in c0["endorsements"] if x["kind"] == "推薦"} == {"自由民主党", "公明党"}
+                and all(x["basis"] == "選挙公報の記載" for c in e["candidates"] for x in c["endorsements"]))
+    return False
 
 EXPECT = {
     ("get_member_activities", "P0016"): lambda b: b["summary"]["total_counted"] == 224,
@@ -327,6 +411,27 @@ EXPECT = {
                                                         or (b["paging"]["total"] == 42 and all(i["verdict"] == "数える" for i in b["items"])
                                                             and P0030_B14_COUNTED_2023 <= {i["activity_id"] for i in b["items"]}
                                                             and any(i["activity_id"] in P0030_B14_COUNTED_2023 and b13(i) for i in b["items"])))),
+    # 12/18 B15：区長
+    ("get_mayor", None): mayor_all,
+    ("get_mayor", "2期目"): mayor_t2,
+    ("get_mayor_elections", None): mayor_el,
+    ("get_mayor_elections", 2023): mayor_el,
+    ("get_mayor_elections", 2019): mayor_el,
+    ("search_speeches", "築地"): lambda b: (b.get("speaker") != "区長"
+                                           or (b["paging"]["total"] > 0 and all(i["speaker_person_id"] == MAYOR_ID for i in b["items"]))),
+    ("search_bills", "区長"): lambda b: (b["paging"]["total"] in (166, 757) and all(i["submitter"] == "区長" for i in b["items"])),
+    ("get_pledges", "E2023K"): lambda b: (b["paging"]["total"] == 9 and all(i["person_id"] == MAYOR_ID for i in b["items"])
+                                          and all(w.get("text") for i in b["items"] for w in i["where"])),
+    ("get_candidates", "区長選"): lambda b: (b["election"]["election_id"] == "E2027K" and b["election"]["vote_date"] == "2027-04-25"
+                                            and [e["election_id"] for e in b["elections"]] == ["E2027K"]),
+    # 12/18 B15 の回帰：議員の数は r20261218rd と同じ（現職 27 人・区長は出ない・全会一致の導出 27 人・P0001 の賛否 791）
+    ("search_members", "current_only"): lambda b: (b["paging"]["total"] == 27 and MAYOR_ID not in {i["person_id"] for i in b["items"]}),
+    ("search_members", "山本"): lambda b: (not {f"P{n:04d}" for n in range(89, 101)} & {i["person_id"] for i in b["items"]}
+                                          and len(b["items"]) >= 1),
+    ("get_bill_votes", "B000553"): lambda b: (len(b["decisions"][0]["member_votes"]) == 27
+                                              and MAYOR_ID not in {v["person_id"] for d in b["decisions"] for v in d["member_votes"]}),
+    ("get_member_votes", "P0001"): lambda b: (b["paging"]["total"] == 791 if set(b["summary_by_display_text"]) != {"反対"}
+                                              else sum(b["summary_by_display_text"].values()) == b["paging"]["total"]),
     ("get_member", "P0016"): lambda b: (b["member"]["counts"]["activities_counted"] == 224
                                         and any(r.get("date_source_ids") for a in b["member"]["affiliations"] for r in a["roles"])
                                         and any(m.get("date_source_ids") for m in b["member"]["committees"])),
@@ -362,7 +467,7 @@ async def main(url: str, md: str | None):
                 pg = body.get("paging") if isinstance(body, dict) else None
                 head = (f"OK {ms:.0f} ms、{size:,} バイト、出典 {len(body.get('sources', []))} 件、"
                         f"注記 {'あり' if body.get('notice') else 'なし'}" + (f"、paging {pg}" if pg else ""))
-            key = (name, args.get("person_id") or args.get("query"))
+            key = call_key(name, args)
             if key in MUST_REDIRECT:
                 msg = " ".join(c.text for c in r.content if hasattr(c, "text"))
                 okr = r.is_error and MUST_REDIRECT[key] in msg
@@ -370,6 +475,9 @@ async def main(url: str, md: str | None):
                 if not okr:
                     bad.append((name, key[1], args))
             # 引数 5 つまで（12/17 B11 で 4 から 5 に。P0027 の 2025 年の offset つきの呼び出しが引数 5 つで、B10 で足した確かめが当たっていなかった）
+            if r.is_error and key in MUST_OK:  # 12/18 B15：断ってはいけない呼び出し（区長の道具）
+                head += "、断ってはいけない呼び出しが断られた NG"
+                bad.append((name, key[1], args))
             chk = EXPECT.get(key) if not r.is_error and len(args) <= 5 else None
             if chk and key not in [b[:2] for b in bad]:
                 try:

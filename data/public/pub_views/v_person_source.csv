@@ -15276,3 +15276,48 @@ P0086,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙�
 P0087,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,2,candidacy;person
 P0088,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,2,candidacy;person
 P0088,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,5,candidacy;person
+P0089,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,2,candidacy
+P0089,S000414,東京都選管 任期満了日（定数）一覧,東京都選挙管理委員会,一次,公的機関,https://www.senkyo.metro.tokyo.lg.jp/election/schedule/expiration,,2026-12-08,1,term
+P0089,S000922,会議録 令和元年第二回定例会会議録（第1日　6月19日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/teireikai201902-1.html,,2026-12-09,4,executive_statement;pledge_followup
+P0089,S000947,会議録 令和2年第一回定例会会議録（第1日　2月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r02/teireikai202001-1.html,,2026-12-09,4,executive_statement;pledge_followup;term
+P0089,S001007,会議録 令和3年第一回定例会会議録（第1日　2月26日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r03/teireikai202101-1.html,,2026-12-09,4,executive_statement;pledge_followup
+P0089,S001049,会議録 令和4年第一回定例会会議録（第1日　2月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r04/teireikai202201-1.html,,2026-12-09,4,executive_statement;pledge_followup
+P0089,S001118,会議録 令和5年第一回定例会会議録（第1日　2月20日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r05/teireikai202301-1.html,,2026-12-09,4,executive_statement;pledge_followup
+P0089,S001163,会議録 令和6年第一回定例会会議録（第1日　2月27日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r06/teireikai202401-1.html,,2026-12-09,12,executive_statement;pledge_followup
+P0089,S001221,会議録 令和7年第一回定例会会議録（第1日　2月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202501-1.html,,2026-12-09,12,executive_statement;pledge_followup
+P0089,S001277,会議録 令和8年第一回定例会会議録（第1日　2月24日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202601-1.html,,2026-12-09,12,executive_statement;person_name;pledge_followup
+P0089,S012568,平成31年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kuchoukaihyou.html,,2026-12-18,2,candidacy;person_name
+P0089,S012569,令和5年 中央区長選挙 結果（無投票）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/r05kugikaikuchou/kuchou.html,,2026-12-18,2,candidacy;term
+P0089,S012570,平成31年 中央区長選挙 選挙公報（保存記録）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,https://web.archive.org/web/20190922074226/https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,2026-12-18,5,candidacy;pledge_item
+P0089,S012571,区長のプロフィール,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/profile.html,,2026-12-18,5,person;person_name;term
+P0089,S012572,区長 就任あいさつ（令和5年4月27日）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/aisatsu/syuninaisatsu.html,,2026-12-18,13,pledge_followup;pledge_item;term
+P0089,S012573,区長 所信表明の一覧（令和元年〜令和8年）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/kusei/mayor/aisatsu/shoshinhyoumei/index.html,,2026-12-18,8,executive_statement
+P0089,S012574,区長交際費 令和2年3月分（令和元年度の累計）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/kousaihi/h3104kara/h31nenndo/r2-3.html,,2026-12-18,8,mayor_expense_summary
+P0089,S012575,区長交際費 令和3年3月分（令和2年度の累計）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/kousaihi/h3104kara/r2nendo/r3-3.html,,2026-12-18,8,mayor_expense_summary
+P0089,S012576,区長交際費 令和4年3月分（令和3年度の累計）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/kousaihi/h3104kara/r3nendo/r4_3.html,,2026-12-18,8,mayor_expense_summary
+P0089,S012577,区長交際費 令和5年3月分（令和4年度の累計）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/kousaihi/h3104kara/r4/r5-3.html,,2026-12-18,8,mayor_expense_summary
+P0089,S012578,区長交際費 令和6年3月分（令和5年度の累計）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/kousaihi/h3104kara/r5nend/r6-3.html,,2026-12-18,8,mayor_expense_summary
+P0089,S012579,区長交際費 令和7年3月分（令和6年度の累計）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/kousaihi/h3104kara/r6nend/r7-3.html,,2026-12-18,8,mayor_expense_summary
+P0089,S012580,区長交際費 令和8年3月分（令和7年度の累計）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/kousaihi/h3104kara/r7nend/r8-3.html,,2026-12-18,8,mayor_expense_summary
+P0089,S012581,区長交際費 令和8年11月分（令和8年度の11月までの累計）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0005/kusei/mayor/kousaihi/h3104kara/r8nend/r8-11.html,,2026-12-18,8,mayor_expense_summary
+P0089,S012584,区長の海外出張,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0045/kutyou_syuttyou.html,,2026-12-18,1,mayor_trip
+P0089,S012585,令和8年第一回中央区議会定例会 区長所信表明（区のページ）,中央区,一次,公的機関,https://www.city.chuo.lg.jp/a0001/kusei/mayor/aisatsu/shoshinhyoumei/r8syoshin.html,,2026-12-18,1,executive_statement
+P0090,S001221,会議録 令和7年第一回定例会会議録（第1日　2月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202501-1.html,,2026-12-09,1,person_name
+P0090,S012566,平成23年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kaihyoukuchou.html,,2026-12-18,3,candidacy;person;person_name
+P0090,S012567,平成27年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kuchoukaihyou.html,,2026-12-18,1,candidacy
+P0091,S012566,平成23年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kaihyoukuchou.html,,2026-12-18,2,candidacy;person
+P0092,S012566,平成23年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kaihyoukuchou.html,,2026-12-18,2,candidacy;person
+P0093,S012566,平成23年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kaihyoukuchou.html,,2026-12-18,2,candidacy;person
+P0094,S012566,平成23年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kaihyoukuchou.html,,2026-12-18,2,candidacy;person
+P0094,S012567,平成27年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kuchoukaihyou.html,,2026-12-18,1,candidacy
+P0095,S012567,平成27年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kuchoukaihyou.html,,2026-12-18,2,candidacy;person
+P0096,S012567,平成27年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kuchoukaihyou.html,,2026-12-18,2,candidacy;person
+P0097,S012567,平成27年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kuchoukaihyou.html,,2026-12-18,2,candidacy;person
+P0097,S012568,平成31年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kuchoukaihyou.html,,2026-12-18,1,candidacy
+P0097,S012570,平成31年 中央区長選挙 選挙公報（保存記録）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,https://web.archive.org/web/20190922074226/https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,2026-12-18,1,candidacy
+P0098,S012568,平成31年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kuchoukaihyou.html,,2026-12-18,2,candidacy;person
+P0098,S012570,平成31年 中央区長選挙 選挙公報（保存記録）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,https://web.archive.org/web/20190922074226/https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,2026-12-18,1,candidacy
+P0099,S012568,平成31年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kuchoukaihyou.html,,2026-12-18,2,candidacy;person
+P0099,S012570,平成31年 中央区長選挙 選挙公報（保存記録）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,https://web.archive.org/web/20190922074226/https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,2026-12-18,1,candidacy
+P0100,S012568,平成31年 中央区長選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kuchoukaihyou.html,,2026-12-18,2,candidacy;person
+P0100,S012570,平成31年 中央区長選挙 選挙公報（保存記録）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,https://web.archive.org/web/20190922074226/https://www.city.chuo.lg.jp/kurasi/senkyo/senkyokouhou.files/ko-ho-kutyou.pdf,2026-12-18,1,candidacy

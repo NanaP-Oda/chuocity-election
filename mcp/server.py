@@ -20,6 +20,7 @@
 """
 from __future__ import annotations
 
+import datetime
 import json
 import logging
 import os
@@ -86,9 +87,9 @@ ID_RE = {
     "person": re.compile(r"P[0-9]{4,6}"),
     "bill": re.compile(r"B[0-9]{6,8}"),
     "speech": re.compile(r"SP[0-9]{6,8}"),
-    "election": re.compile(r"E[0-9]{4}(B[0-9]{1,2})?"),
+    "election": re.compile(r"E[0-9]{4}K?(B[0-9]{1,2})?"),   # E2023K は区長選（12/18 B15）
 }
-BOOL_FIELDS = {"is_ongoing", "is_incumbent", "has_served", "is_unanimous", "is_excerpt", "birth_is_exact",
+BOOL_FIELDS = {"is_ongoing", "is_incumbent", "is_mayor_incumbent", "has_served", "is_unanimous", "is_excerpt", "birth_is_exact",
                "is_personal", "start_estimated", "end_estimated", "on_estimated", "decided_estimated", "in_kouhou",
                "vote_share_derived", "published_estimated"}
 
@@ -169,6 +170,33 @@ def no_person(c: sqlite3.Connection, pid: str, what: str = "議員") -> ToolErro
     if r:
         return ToolError(f"該当する{what}がありません: {pid}（同じ人の行を {r[0]} にまとめました。person_id={r[0]} で呼んでください）")
     return ToolError(f"該当する{what}がありません: {pid}")
+
+
+# 区長（12/18 B15）：区長選の立候補者（区議の立候補・任期の無い人）は議員の道具では返さず、区長の道具に案内する
+MAYOR_ONLY_SQL = "(o.mayor_candidacies > 0 AND o.candidacies = 0 AND NOT o.has_served)"
+MAYOR_PERSONS_SQL = ("SELECT t.person_id FROM term t JOIN candidacy ca ON ca.id = t.candidacy_id JOIN election e ON e.id = ca.election_id WHERE e.office = '区長'")
+NOTE_MAYOR_REMARK = ("speaker=\"区長\" は、区長本人の答弁（会議録の話し手が区長の発言）だけです。副区長・部長などの答弁は含みません。"
+                     "questioner は質問した議員です。区長の任期の記録は get_mayor で参照できます。")
+NOTE_MAYOR_PLEDGE = ("区長選挙（election_id が K で終わるもの）の約束：2019年は選挙公報の本文、2023年は無投票で選挙公報が作られていないため、"
+                     "就任あいさつ（区のページ）で区長が選挙中に約束したものとして挙げた分野です。その後の記録は get_mayor で参照できます。")
+
+
+def is_mayor_only(c: sqlite3.Connection, pid: str) -> bool:
+    r = c.execute(f"SELECT {MAYOR_ONLY_SQL} FROM v_person_overview o WHERE o.person_id = ?", [pid]).fetchone()
+    return bool(r and r[0])
+
+
+def not_member(pid: str) -> ToolError:
+    return ToolError(f"{pid} は区議会議員ではありません（中央区長、または中央区長選挙の立候補者です）。"
+                     "区長は get_mayor、区長選挙の結果は get_mayor_elections で参照してください。")
+
+
+def check_member(c: sqlite3.Connection, pid: str) -> None:
+    """議員の道具の入口：無い人・まとめた ID・区長選だけの人を断る"""
+    if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
+        raise no_person(c, pid)
+    if is_mayor_only(c, pid):
+        raise not_member(pid)
 
 
 def clean_text(v: str | None, name: str = "query") -> str:
@@ -310,6 +338,7 @@ INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です�
 2027年の選挙の立候補予定者は get_candidates（政党が公式に発表した公認・推薦・支持のみ。立候補の届出ではない。政党ごとの発表の状況つき）。
 中央区の統計は get_ward_stats（区・都・国の公式統計、出典と時点つき。分野は人口、暮らし、昼夜間人口（ページの見出しは「昼夜間人口・事業所」）、地価、交通、施設、安全・防災、財政、投票率。引数なしで分野の一覧、field を指定するとその分野の統計の一覧）。比べる際は時点と定義（区分 category・範囲 population_scope・単位 unit・出典の表）をそろえてください。
 施設・場所（学校・交番・避難場所・駅・駐輪場・投票所・地価の地点など）の一覧は get_ward_facilities（件数は一覧を数えた計算した値で、公式の施設数は get_ward_stats の統計）。
+区長は get_mayor（任期・約束とその後の記録・所信表明・答弁と議案の数・交際費）、区長選挙の結果は get_mayor_elections。区長本人の答弁は search_speeches（speaker="区長"）、区長が出した議案は search_bills（submitter="区長"）。区長は search_members・get_member には含みません。
 統計・一覧に条件に合う値が無い時は、推測や別の統計の値で補わず、確認できていない旨を回答してください。計算した値（computed・value_is_computed）を伝える際は、計算した値であることと式・材料（computed.note）を添えてください。
 回答を人に伝える際は、出典の URL と「AI で収集したデータであり、個々の内容は検証していない」ことを添えてください。
 basis が「導出」の賛否は導出値です。特定の候補者への投票を勧める用途には使わないでください。
@@ -397,10 +426,10 @@ def search_members(
     limit: Limit = 20,
     offset: Offset = 0,
 ) -> dict[str, Any]:
-    """議員（と過去の候補者）を名前・かな・会派で検索する。person_id を get_member・get_member_votes・get_pledges に使う"""
+    """議員（と過去の区議選の候補者）を名前・かな・会派で検索する。person_id を get_member・get_member_votes・get_pledges に使う。区長・区長選の候補者は含まない（get_mayor・get_mayor_elections）"""
     q = clean_text(query).replace(" ", "")
     fac = clean_text(faction, "faction")
-    where = ["1 = 1"]
+    where = [f"NOT {MAYOR_ONLY_SQL}"]   # 区長選だけの人（区長を含む）は返さない（12/18 B15）
     args: list = []
     if q:
         where.append("""(replace(replace(o.display_name, ' ', ''), '　', '') LIKE ? ESCAPE '\\'
@@ -425,7 +454,8 @@ def search_members(
              ORDER BY o.is_incumbent DESC, o.display_kana, o.person_id
              LIMIT ? OFFSET ?""", args + [limit, offset])
     return respond({"items": items, "paging": paging(limit, offset, len(items), total)},
-                   ["official_term_count は区議会の議員名簿に記載の当選回数（as_of の日現在）です。"])
+                   ["official_term_count は区議会の議員名簿に記載の当選回数（as_of の日現在）です。",
+                    "区長・区長選挙の候補者は含みません。区長は get_mayor、区長選挙は get_mayor_elections で参照してください。"])
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -436,6 +466,10 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
         ov = rows(c, "SELECT * FROM v_person_overview WHERE person_id = ?", [pid])
         if not ov:
             raise no_person(c, pid)
+        if is_mayor_only(c, pid):
+            raise not_member(pid)
+        for k in ("is_mayor_incumbent", "mayor_candidacies"):
+            ov[0].pop(k, None)
         ov[0]["current_faction"] = c.execute(f"SELECT {CURRENT_FACTION_SQL.format(pid='?')}", [pid]).fetchone()[0]
         person = rows(c, "SELECT id AS person_id, display_name, display_kana, birth_earliest, birth_latest, birth_text, "
                          "birth_estimated, source_id, note FROM person WHERE id = ?", [pid])[0]
@@ -611,8 +645,7 @@ def get_member_speeches(
     pid = check_id("person", person_id)
     d0, d1 = check_date(date_from, "date_from"), check_date(date_to, "date_to")
     with _Query() as c:
-        if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
-            raise no_person(c, pid)
+        check_member(c, pid)
         summary = speech_counts(c, pid)
         start = summary["current_term_start"]
         where, args = ["s.person_id = ?", f"s.kind NOT IN ({EXCLUDED_SQL})"], [pid, *EXCLUDED_KINDS]
@@ -674,8 +707,7 @@ def get_member_activities(
     """議員 1 人の議会の外の活動：運営者の暫定の数え方による件数（判定ごと・種類 × 年）と、活動の一覧（新しい順。判定と理由・出典つき）"""
     pid = check_id("person", person_id)
     with _Query() as c:
-        if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
-            raise no_person(c, pid)
+        check_member(c, pid)
         rv = rows(c, """SELECT rv.id, r.name, rv.version, rv.status, rv.body FROM rubric_version rv JOIN rubric r ON r.id = rv.rubric_id
                          WHERE rv.id = ?""", [ACTIVITY_RV])[0]
         head = rv["body"].splitlines()[0] if rv["body"] else ""
@@ -768,12 +800,16 @@ def search_bills(
     year: Annotated[int | None, Field(ge=2000, le=2100, description="会期の年")] = None,
     kind: Annotated[str, Field(max_length=10, description="議案・請願・陳情・発議・報告・諮問・その他")] = "",
     divided_only: Annotated[bool, Field(description="全会一致でなかった議決のみ")] = False,
+    submitter: Annotated[Literal["", "区長", "議員", "委員会"], Field(description="提出者で絞り込む（区長＝区長が出した議案。空ならすべて）")] = "",
     limit: Limit = 20,
     offset: Offset = 0,
 ) -> dict[str, Any]:
-    """議案・請願などを件名で検索する（新しい順）。bill_id を get_bill_votes に使う"""
+    """議案・請願などを件名で検索する（新しい順）。bill_id を get_bill_votes に使う。submitter="区長" で区長が出した議案だけ"""
     ts = terms(clean_text(query))
     where, args = ["1 = 1"], []
+    if submitter:
+        where.append("b.submitter = ?")
+        args.append(submitter)
     for t in ts:
         where.append("(b.title LIKE ? ESCAPE '\\' OR COALESCE(b.number, '') LIKE ? ESCAPE '\\')")
         args += [like(t), like(t)]
@@ -789,7 +825,7 @@ def search_bills(
     with _Query() as c:
         total = c.execute(f"SELECT count(*) FROM bill b JOIN session s ON s.id = b.session_id WHERE {w}", args).fetchone()[0]
         items = rows(c, f"""
-            SELECT b.id AS bill_id, b.number, b.kind, b.title, s.name AS session,
+            SELECT b.id AS bill_id, b.number, b.kind, b.submitter, b.title, s.name AS session,
                    (SELECT d.result FROM decision d WHERE d.bill_id = b.id ORDER BY d.decided_latest DESC LIMIT 1) AS result,
                    (SELECT d.decided_latest FROM decision d WHERE d.bill_id = b.id ORDER BY d.decided_latest DESC LIMIT 1) AS decided_on,
                    (SELECT min(d.is_unanimous) FROM decision d WHERE d.bill_id = b.id) AS is_unanimous,
@@ -849,8 +885,7 @@ def get_member_votes(
     pid = check_id("person", person_id)
     ch = clean_text(choice, "choice")
     with _Query() as c:
-        if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
-            raise no_person(c, pid)
+        check_member(c, pid)
         allv = rows(c, """SELECT v.decision_id, d.bill_id, b.title, b.kind AS bill_kind, d.result, d.is_unanimous,
                                  d.decided_latest AS decided_on, v.display_text, v.choice, v.basis, v.derived_from, v.certainty,
                                  COALESCE(v.source_id, d.source_id) AS source_id
@@ -876,10 +911,12 @@ def search_speeches(
     date_from: Annotated[str, Field(max_length=10, description="この日から（YYYY-MM-DD）")] = "",
     date_to: Annotated[str, Field(max_length=10, description="この日まで（YYYY-MM-DD）")] = "",
     include_procedural: Annotated[bool, Field(description="議事進行に関する定型の発言（動議・資料要求の申し出等）も含める（既定は除く）")] = False,
+    speaker: Annotated[Literal["", "区長"], Field(description="話し手で絞り込む（区長＝区長本人の答弁だけ。副区長・部長の答弁は含まない。空ならすべて）")] = "",
     limit: Limit = 20,
     offset: Offset = 0,
 ) -> dict[str, Any]:
-    """会議録の質疑の発言（質問・答弁）を語で検索する（新しい順）。返すのは発言の一部（前後の文）と speech_id。全体は get_speech で"""
+    """会議録の質疑の発言（質問・答弁）を語で検索する（新しい順）。返すのは発言の一部（前後の文）と speech_id。全体は get_speech で。
+    speaker="区長" で区長本人の答弁だけ"""
     ts = terms(clean_text(query))
     if not ts:
         raise ToolError("検索語を入力してください")
@@ -898,6 +935,8 @@ def search_speeches(
     if pid:
         where.append("s.person_id = ?")
         args.append(pid)
+    if speaker == "区長":
+        where.append(f"r.speaker_person_id IN ({MAYOR_PERSONS_SQL})")
     if not include_procedural:
         where.append(f"s.kind NOT IN ({EXCLUDED_SQL})")
         args += list(EXCLUDED_KINDS)
@@ -912,6 +951,8 @@ def search_speeches(
     with _Query() as c:
         if pid and not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
             raise no_person(c, pid)      # 無い人・まとめた ID は空の一覧でなく断る（12/16 R46K）
+        if pid and is_mayor_only(c, pid):
+            raise ToolError(f"person_id は質問した議員の ID です（{pid} は区議会議員ではありません）。区長本人の答弁は speaker=\"区長\" で検索してください。")
         total = c.execute(f"SELECT count(*) FROM {frm} WHERE {w}", args).fetchone()[0]
         hits = rows(c, f"""
             SELECT r.speech_id, r.seq, r.role, r.speaker_label, r.speaker_person_id, r.text,
@@ -927,9 +968,10 @@ def search_speeches(
         i = max(0, text.find(ts[0]))
         a, b = max(0, i - SNIPPET_CHARS // 2), min(len(text), i + len(ts[0]) + SNIPPET_CHARS)
         h["snippet"] = ("…" if a > 0 else "") + text[a:b] + ("…" if b < len(text) else "")
-    return respond({"query": " ".join(ts), "items": hits, "paging": paging(limit, offset, len(hits), total)},
+    return respond({"query": " ".join(ts), "speaker": speaker or None, "items": hits, "paging": paging(limit, offset, len(hits), total)},
                    [NOTE_SPEECH, "snippet は発言の一部です。文意は get_speech で質問と答弁を通して確認してください。",
-                    "議事進行に関する定型の発言（動議・資料要求の申し出等）も含めています。" if include_procedural else NOTE_PROCEDURAL])
+                    "議事進行に関する定型の発言（動議・資料要求の申し出等）も含めています。" if include_procedural else NOTE_PROCEDURAL]
+                   + ([NOTE_MAYOR_REMARK] if speaker == "区長" else []))
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -961,7 +1003,7 @@ def get_speech(
 @mcp.tool(annotations=READ_ONLY)
 def get_pledges(
     person_id: Annotated[str, Field(max_length=10, description="議員・候補者の ID（例 P0001）")] = "",
-    election_id: Annotated[str, Field(max_length=8, description="選挙の ID（例 E2023）")] = "",
+    election_id: Annotated[str, Field(max_length=8, description="選挙の ID（例 E2023。区長選は E2019K・E2023K）")] = "",
     query: Annotated[str, Field(max_length=MAX_QUERY_CHARS, description="分野・テーマのタグと文書の見出しで絞り込む（部分一致。例：子育て、教育、防災）")] = "",
     limit: Limit = 20,
     offset: Offset = 0,
@@ -1002,7 +1044,10 @@ def get_pledges(
         i["where"] = [{k: v for k, v in s.items() if k != "pledge_item_id"} for s in where_ if s["pledge_item_id"] == i["pledge_item_id"]]
         i["text_notice"] = pledge_text_notice(i["where"])
         i["license_note"] = PLEDGE_LICENSE_NOTE
-    return respond({"items": items, "paging": paging(limit, offset, len(items), total)}, [NOTE_PLEDGE])
+    notes = [NOTE_PLEDGE]
+    if any(str(i["election_id"]).endswith("K") for i in items):
+        notes.append(NOTE_MAYOR_PLEDGE)
+    return respond({"items": items, "paging": paging(limit, offset, len(items), total)}, notes)
 
 
 PLEDGE_LICENSE_NOTE = "原文は候補者の著作物であり、本サイトのデータのライセンスの対象外です。"
@@ -1096,8 +1141,7 @@ def get_member_petitions(
     with _Query() as c:
         if person_id:
             pid = check_id("person", person_id)
-            if not c.execute("SELECT 1 FROM person WHERE id = ?", [pid]).fetchone():
-                raise no_person(c, pid)
+            check_member(c, pid)
             allp = rows(c, f"""SELECT {pcols}, p.term_code, {ecols}, p.source_id AS petition_source_id
                                  FROM petition_introducer i JOIN petition p ON p.id = i.petition_id
                                 WHERE i.person_id = ? AND i.status = '紹介議員'
@@ -1179,7 +1223,7 @@ def get_candidates(
             args += [like(pt), like(pt)]
         w = " AND ".join(where)
         items = rows(c, f"""SELECT c.id AS candidate_id, c.election_kind, c.election_id, c.announced_name, c.announced_kana,
-                                   c.person_id, o.is_incumbent, c.incumbency, c.term_count, c.age, c.age_basis, c.occupation,
+                                   c.person_id, o.is_incumbent, o.is_mayor_incumbent, c.incumbency, c.term_count, c.age, c.age_basis, c.occupation,
                                    c.source_id, c.note
                               FROM announced_candidate c LEFT JOIN v_person_overview o ON o.person_id = c.person_id
                              WHERE {w} ORDER BY c.announced_kana, c.id""", args)
@@ -1202,7 +1246,9 @@ def get_candidates(
                                        WHERE e.org_id = pa.org_id AND c.status = '予定' AND c.election_kind = '区長選') AS kucho_count
                                 FROM party_announcement pa LEFT JOIN org og ON og.id = pa.org_id
                                WHERE {pwhere} ORDER BY pa.party_kana""", pargs)
-        e = rows(c, "SELECT id AS election_id, name, notice_date, vote_date, seats, source_id FROM election WHERE id = 'E2027'")
+        els = rows(c, "SELECT id AS election_id, name, office, notice_date, vote_date, seats, note, source_id FROM election "
+                      "WHERE id IN ('E2027', 'E2027K') ORDER BY id")
+        e = [x for x in els if x["election_id"] == ("E2027K" if election == "区長選" else "E2027")]
     more = {}
     for x in extra:
         more.setdefault((x["target_table"], x["target_id"]), []).append({"source_id": x["source_id"], "role": x["role"]})
@@ -1224,15 +1270,188 @@ def get_candidates(
             notes.append("条件に合う立候補予定者の政党の発表は見つかっていません。推測で補わず、その旨を回答してください。"
                          + (f"なお、{'・'.join(unknown)}は発表の一部を確認できていないため、中央区の立候補予定者の有無は確認できていません。"
                             if unknown else ""))
-    if election == "区長選":
-        # election の行は区議選（E2027）だけ。区長選の指定では区議選の情報を返さない（12/15 検証の直し）
-        e = []
-        notes.append("中央区長選挙の選挙の情報（告示日・投票日など）は収録していないため、election は null です。")
+    notes.append("告示日・投票日は統一地方選挙の期日による見込みです（正式な告示の前）。中央区長選挙と中央区議会議員選挙は同じ日に行われる見込みです。"
+                 "過去の中央区長選挙の結果は get_mayor_elections、今の区長の任期の記録は get_mayor で参照できます。")
     return respond({"election": e[0] if e else None,
+                    "elections": [x for x in els if not election or x["election_id"] == ("E2027K" if election == "区長選" else "E2027")],
                     "filter": {"election": election or None, "party": pt or None, "person_id": person_id or None},
                     "counts": {"candidates": len(items), "区議選": sum(1 for i in items if i["election_kind"] == "区議選"),
                                "区長選": sum(1 for i in items if i["election_kind"] == "区長選")},
                     "items": items, "parties": parties}, notes)
+
+
+# ---------------------------------------------------------------------------
+# 区長（12/18 B15）：今の区長の任期の記録と、中央区長選挙の結果
+#   区長は区議会議員の道具（search_members・get_member など）に含めない。評価・判定は返さない。
+#   生年月日・資産・政治団体は返さない（持っていない）
+# ---------------------------------------------------------------------------
+NOTE_MAYOR = ("評価・判定は返しません。約束の followups は、会議録（区長の所信表明）と区の発表の記録を日付の順に並べたものです。"
+              "2019年の約束は選挙公報の本文です。2023年の中央区長選挙は無投票で選挙公報が作られていないため、2023年の約束は"
+              "就任あいさつ（区のページ、2023年4月27日）で区長が選挙中に約束したものとして挙げた分野です。"
+              "約束の原文（text）は区長の著作物で、本サイトのデータのライセンスの対象外です。")
+NOTE_MAYOR_COUNTS = ("remarks_summary は会議録の質疑のうち区長本人が答弁したもの（話し手が区長の発言）の数で、副区長・部長などの答弁は数えていません"
+                     "（speeches は質疑の数、remarks は発言の数。2019年5月以降の会議録）。一覧は search_speeches（speaker=\"区長\"）で参照できます。"
+                     "bills_summary は区長が出した議案の数（会期の年ごと）と、そのうち全会一致でなかった議決のある議案の数です。一覧は search_bills（submitter=\"区長\"）。")
+NOTE_MAYOR_EXPENSE = ("expenses は区長交際費の区の公表の集計の値（年度・項目ごとの件数と金額。年度の途中は period_text の月まで）です。"
+                      "令和元年度は平成31年4月27日（今の区長の就任の日）からの値です。")
+NOTE_MAYOR_ELECTION = ("vote_share_pct は計算した値です：得票 ÷ 候補者の得票の合計 × 100（小数第2位まで）。"
+                       "2011年・2015年は区選管のページに有効投票数の記載が無いため、候補者の得票の合計を分母にしています（区議会議員選挙と同じ）。"
+                       "endorsements は2019年の選挙公報の候補者の欄の記載で、政党の発表ではありません。"
+                       "区長選挙の候補者は、同じ名前の区議会議員の候補者とはつないでいません。")
+MAYOR_TERM_NAMES = ("1期目", "2期目", "3期目", "4期目")
+
+
+def mayor_terms(c: sqlite3.Connection, pid: str) -> list[dict]:
+    ts = rows(c, """SELECT t.id AS term_id, t.start_earliest AS start, t.end_earliest AS end_exclusive, t.end_text, t.is_ongoing,
+                           t.end_reason, ca.id AS candidacy_id, ca.election_id, e.name AS election, e.vote_date, ca.result,
+                           ca.filed_name, ca.filed_party, ca.incumbency, ca.age, t.source_id
+                      FROM term t JOIN candidacy ca ON ca.id = t.candidacy_id JOIN election e ON e.id = ca.election_id
+                     WHERE t.person_id = ? AND e.office = '区長' ORDER BY t.start_earliest""", [pid])
+    for i, t in enumerate(ts):
+        t["term"] = MAYOR_TERM_NAMES[i] if i < len(MAYOR_TERM_NAMES) else f"{i + 1}期目"
+        y, m, d = (int(x) for x in t["start"].split("-"))
+        # 任期は 4 年（就任の日から 4 年後の前の日まで）
+        t["term_expires"] = (datetime.date(y + 4, m, d) - datetime.timedelta(days=1)).isoformat()
+    return ts
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_mayor(
+    term: Annotated[Literal["", "1期目", "2期目"], Field(description="今の区長の任期で絞り込む（1期目＝2019年〜、2期目＝2023年〜。空なら両方）")] = "",
+) -> dict[str, Any]:
+    """今の中央区長の任期の記録：氏名・任期・届出の党派・推薦（2019年の選挙公報の記載）・約束の原文と、その後の記録（所信表明・区の発表）・
+    所信表明（予算の総額・新規と充実の事業の数）・区長本人の答弁の数・区長が出した議案の数・区長交際費（年度・項目の集計）・海外出張。評価・判定は返さない"""
+    with _Query() as c:
+        p = rows(c, """SELECT o.person_id, o.display_name, o.display_kana, pe.source_id FROM v_person_overview o JOIN person pe ON pe.id = o.person_id
+                        WHERE o.is_mayor_incumbent ORDER BY o.person_id LIMIT 1""")
+        if not p:
+            raise ToolError("今の区長の行がありません")
+        pid = p[0]["person_id"]
+        p[0]["filed_names"] = [r["name"] for r in rows(c, "SELECT name FROM person_name WHERE person_id = ? AND kind = '届出の氏名' ORDER BY name", [pid])]
+        ts = mayor_terms(c, pid)
+        sel = [t for t in ts if not term or t["term"] == term]
+        if not sel:
+            raise ToolError(f"該当する任期がありません: {term}")
+        lo = min(t["start"] for t in sel)
+        hi = None if any(t["is_ongoing"] for t in sel) else max(t["end_exclusive"] for t in sel)
+        cids = [t["candidacy_id"] for t in sel]
+        qm = ",".join("?" * len(cids))
+
+        def in_range(col: str) -> tuple[str, list]:
+            return (f"{col} >= ?" + (f" AND {col} < ?" if hi else ""), [lo] + ([hi] if hi else []))
+
+        endorse = rows(c, f"""SELECT en.candidacy_id, en.kind, COALESCE(o.name, en.endorser_name) AS by_whom, en.on_text, en.note, en.source_id
+                                FROM endorsement en LEFT JOIN org o ON o.id = en.org_id WHERE en.candidacy_id IN ({qm}) ORDER BY en.id""", cids)
+        for en in endorse:
+            en["basis"] = "選挙公報の記載" if "公報" in (en.get("on_text") or "") else None
+        items = rows(c, f"""SELECT pi.id AS pledge_item_id, ca.election_id, pi.seq, pi.kind, pi.category_major, pi.field, pi.theme, pi.source_id
+                              FROM pledge_item pi JOIN candidacy ca ON ca.id = pi.candidacy_id
+                             WHERE pi.candidacy_id IN ({qm}) ORDER BY ca.election_id DESC, pi.id""", cids)
+        ids = [i["pledge_item_id"] for i in items]
+        qi = ",".join("?" * len(ids))
+        where_ = rows(c, f"""SELECT ps.pledge_item_id, s.title AS document, COALESCE(ps.url, s.url) AS url, ps.locator, ps.page, ps.is_excerpt,
+                                    ps.source_id, pt.text
+                               FROM pledge_source ps JOIN source s ON s.id = ps.source_id
+                               LEFT JOIN pledge_text pt ON pt.pledge_item_id = ps.pledge_item_id AND pt.source_id = ps.source_id
+                              WHERE ps.pledge_item_id IN ({qi}) ORDER BY ps.pledge_item_id""", ids) if ids else []
+        fol = rows(c, f"""SELECT pledge_item_id, on_earliest AS on_date, kind, what, speech_id, source_id
+                            FROM pledge_followup WHERE pledge_item_id IN ({qi}) ORDER BY pledge_item_id, on_earliest, id""", ids) if ids else []
+        w, a = in_range("x.held_on")
+        stm = rows(c, f"""SELECT x.title, x.held_on, m.name AS meeting, x.budget_fiscal_year, x.general_budget_text, x.general_budget_yen,
+                                 x.new_projects, x.enhanced_projects, x.budget_change_text, x.char_count, x.minutes_url, x.page_url, x.source_id
+                            FROM executive_statement x JOIN meeting m ON m.id = x.meeting_id
+                           WHERE x.person_id = ? AND {w} ORDER BY x.held_on DESC""", [pid] + a)
+        w, a = in_range("m.held_on")
+        rem = rows(c, f"""SELECT substr(m.held_on, 1, 4) AS year, s.kind, count(DISTINCT s.id) AS speeches, count(*) AS remarks
+                            FROM speech_remark r JOIN speech s ON s.id = r.speech_id JOIN meeting m ON m.id = s.meeting_id
+                           WHERE r.speaker_person_id = ? AND {w} GROUP BY 1, 2 ORDER BY 1 DESC, 2""", [pid] + a)
+        rem_total = c.execute(f"""SELECT count(DISTINCT s.id), count(*) FROM speech_remark r JOIN speech s ON s.id = r.speech_id
+                                    JOIN meeting m ON m.id = s.meeting_id WHERE r.speaker_person_id = ? AND {w}""", [pid] + a).fetchone()
+        w, a = in_range("se.start_date")
+        bills = rows(c, f"""SELECT se.year, count(*) AS bills, sum(x.divided) AS not_unanimous
+                              FROM (SELECT b.id, b.session_id,
+                                           max(CASE WHEN d.is_unanimous THEN 0 ELSE 1 END) AS divided
+                                      FROM bill b JOIN decision d ON d.bill_id = b.id WHERE b.submitter = '区長' GROUP BY b.id, b.session_id) x
+                              JOIN session se ON se.id = x.session_id
+                             WHERE {w} GROUP BY se.year ORDER BY se.year DESC""", a)
+        fy_lo, fy_hi = int(lo[:4]), (int(hi[:4]) - 1 if hi else 9999)
+        exp = rows(c, """SELECT fiscal_year, period_text, through_month, category, count, amount_yen, source_id
+                           FROM mayor_expense_summary WHERE person_id = ? AND fiscal_year BETWEEN ? AND ? ORDER BY fiscal_year DESC, id""",
+                   [pid, fy_lo, fy_hi])
+        w, a = in_range("start_on")
+        trips = rows(c, f"""SELECT start_on, end_on, destination, purpose, source_id FROM mayor_trip
+                             WHERE person_id = ? AND {w} ORDER BY start_on DESC""", [pid] + a)
+    for i in items:
+        wh = [{k: v for k, v in s.items() if k != "pledge_item_id"} for s in where_ if s["pledge_item_id"] == i["pledge_item_id"]]
+        i["text"] = next((s.pop("text") for s in wh if s.get("text")), None)
+        for s in wh:
+            s.pop("text", None)
+        i["where"] = wh
+        i["followups"] = [{k: v for k, v in f.items() if k != "pledge_item_id"} for f in fol if f["pledge_item_id"] == i["pledge_item_id"]]
+    pledges = []
+    for t in sel:
+        pledges.append({"term": t["term"], "election_id": t["election_id"],
+                        "basis": "選挙公報" if t["election_id"] != "E2023K" else "就任あいさつ（無投票のため選挙公報なし）",
+                        "items": [i for i in items if i["election_id"] == t["election_id"]]})
+    expenses: dict[int, dict] = {}
+    for e in exp:
+        y = expenses.setdefault(e["fiscal_year"], {"fiscal_year": e["fiscal_year"], "period_text": e["period_text"],
+                                                   "through_month": e["through_month"], "by_category": [], "source_id": e["source_id"]})
+        y["by_category"].append({"category": e["category"], "count": e["count"], "amount_yen": e["amount_yen"]})
+    for t in sel:
+        t.pop("candidacy_id", None)
+        if not t["is_ongoing"]:
+            t.pop("term_expires", None)
+    body = {"mayor": {**p[0], "office": "中央区長"},
+            "filter": {"term": term or None},
+            "terms": sel,
+            "endorsements": endorse,
+            "pledges": pledges,
+            "statements": stm,
+            "remarks_summary": {"speeches": rem_total[0], "remarks": rem_total[1], "by_year_kind": rem},
+            "bills_summary": bills,
+            "expenses": list(expenses.values()),
+            "trips": trips}
+    return respond(body, [NOTE_MAYOR, NOTE_MAYOR_COUNTS, NOTE_MAYOR_EXPENSE,
+                          "statements の予算の額は会議録の書き方（general_budget_text）と、その万円までの値（general_budget_yen）です。所信表明の本文は minutes_url（会議録）と page_url（区のページ）で参照できます。",
+                          "endorsements は2019年の選挙公報の候補者の欄の記載で、政党の発表ではありません。",
+                          "日付の end_exclusive はその日を含みません（任期満了が 4/26 の場合は 4/27）。term_expires は続いている任期の満了の日です。"])
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_mayor_elections(
+    year: Annotated[Literal[0, 2011, 2015, 2019, 2023, 2027], Field(description="選挙の年（2011・2015・2019・2023・2027。0 ならすべて）")] = 0,
+) -> dict[str, Any]:
+    """中央区長選挙の結果（2011年〜2023年。候補者・届出の党派・新現・得票・得票率〈計算した値〉・当落、有権者数・投票者数・投票率・有効・無効）と、
+    2027年の選挙の日程（見込み）。2023年は無投票。2027年の立候補予定者は get_candidates（election="区長選"）"""
+    with _Query() as c:
+        els = rows(c, """SELECT id AS election_id, name, kind, status, notice_date, vote_date, seats, electorate_total, voters_total, turnout_pct,
+                                valid_votes, total_candidate_votes, invalid_votes, concurrent_elections, note, source_id
+                           FROM election WHERE office = '区長'""" + (" AND substr(vote_date, 1, 4) = ?" if year else "") +
+                   " ORDER BY vote_date DESC", [str(year)] if year else [])
+        ids = [e["election_id"] for e in els]
+        cands = rows(c, f"""SELECT ca.id AS candidacy_id, ca.election_id, ca.person_id, ca.filed_name, ca.filed_party, ca.incumbency, ca.age,
+                                   ca.votes, ca.vote_share_pct, ca.vote_share_derived AS vote_share_is_computed, ca.rank, ca.result, ca.source_id
+                              FROM candidacy ca WHERE ca.election_id IN ({','.join('?' * len(ids))})
+                             ORDER BY ca.election_id, COALESCE(ca.rank, 99), ca.id""", ids) if ids else []
+        cids = [x["candidacy_id"] for x in cands]
+        endorse = rows(c, f"""SELECT en.candidacy_id, en.kind, COALESCE(o.name, en.endorser_name) AS by_whom, en.on_text, en.source_id
+                                FROM endorsement en LEFT JOIN org o ON o.id = en.org_id
+                               WHERE en.candidacy_id IN ({','.join('?' * len(cids))}) ORDER BY en.id""", cids) if cids else []
+    for en in endorse:
+        en["basis"] = "選挙公報の記載" if "公報" in (en.pop("on_text") or "") else None
+    for x in cands:
+        x["endorsements"] = [{k: v for k, v in en.items() if k != "candidacy_id"} for en in endorse if en["candidacy_id"] == x["candidacy_id"]]
+    notes = [NOTE_MAYOR_ELECTION]
+    for e in els:
+        e["candidates"] = [{k: v for k, v in x.items() if k != "election_id"} for x in cands if x["election_id"] == e["election_id"]]
+        e["uncontested"] = e["status"] == "終了" and any(x["result"] == "無投票当選" for x in e["candidates"])
+    if any(e["uncontested"] for e in els):
+        notes.append("2023年の中央区長選挙は、立候補の届出が1人で、投票は行われませんでした（無投票）。")
+    if any(e["status"] == "予定" for e in els):
+        notes.append("2027年の選挙の告示日・投票日は統一地方選挙の期日による見込みです（正式な告示の前。中央区議会議員選挙と同じ日の見込み）。"
+                     "立候補予定者（政党の公式の発表）は get_candidates（election=\"区長選\"）で参照できます。")
+    return respond({"filter": {"year": year or None}, "elections": els}, notes)
 
 
 NOTE_STAT = ("統計の値は、区・東京都・国などの公的な統計の出典の表に載っている値です（出典は sources の URL・取得日）。"
@@ -1362,7 +1581,7 @@ def kugi_src(sc: dict) -> str:
               "CAST(substr(e.vote_date, 6, 2) AS INTEGER) || '月' || CAST(substr(e.vote_date, 9, 2) AS INTEGER) || '日執行'")
     head = (f"SELECT e.id, '投票率', {fo}, '中央区議会議員選挙', NULL, ")
     tail = (", '中央区', '区', '13102', NULL, NULL, '総数', ")
-    kugi = "e.name LIKE '中央区議会議員選挙%' AND e.status = '終了'"
+    kugi = "e.office = '区議会議員' AND e.status = '終了'"
     out = []
     for m, col, unit in (("当日有権者数", "electorate_total", "人"), ("投票者数", "voters_total", "人"), ("投票率", "turnout_pct", "%")):
         out.append(f"""{head}'{m}', '総数'{tail}'全年齢', e.vote_date, NULL, NULL, {wareki}, e.{col}, '{unit}', NULL, e.source_id, 0, NULL

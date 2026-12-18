@@ -16,10 +16,12 @@
 | `get_member` | 議員 1 人の全体（任期・立候補と得票・会派と党籍・役職・経歴・委員会・連絡先（公表分）・発信媒体・未確認事項） | person_id |
 | `get_member_speeches` | 議員 1 人の一般質問・委員会での質疑の一覧。先頭に件数の集計（種類 × 任期。サイトの議員のページと同じ数え方） | person_id, kind, period, date_from, date_to, limit, offset |
 | `get_member_activities` | 議員 1 人の議会の外の活動：運営者の暫定の数え方による件数（判定ごと・種類 × 年）と、活動の一覧（判定と理由・出典つき） | person_id, verdict, year, limit, offset |
-| `search_bills` | 議案・請願などを件名で探す | query, year, kind, divided_only, limit, offset |
+| `search_bills` | 議案・請願などを件名で探す（submitter="区長" で区長が出した議案だけ。12/18 B15） | query, year, kind, divided_only, submitter, limit, offset |
 | `get_bill_votes` | 議案 1 件の議決・会派ごとの賛否・議員ごとの賛否（記録と導出） | bill_id |
 | `get_member_votes` | 議員 1 人の賛否の一覧と件数 | person_id, choice, divided_only, year, limit, offset |
-| `search_speeches` | 会議録の発言を語で探す（発言の一部と speech_id を返す） | query, person_id, date_from, date_to, limit, offset |
+| `search_speeches` | 会議録の発言を語で探す（発言の一部と speech_id を返す。speaker="区長" で区長本人の答弁だけ。12/18 B15） | query, person_id, speaker, date_from, date_to, limit, offset |
+| `get_mayor` | 今の中央区長の任期の記録：任期（1期目・2期目）・届出の党派・推薦（2019年の選挙公報の記載）・約束の原文とその後の記録（所信表明・区の発表。判定なし）・所信表明・区長本人の答弁の数・区長が出した議案の数・区長交際費（区の集計）・海外出張。区長は search_members・get_member には出ない（議員の道具は区長・区長選だけの候補者を断って get_mayor に案内する）。12/18 B15 | term（1期目・2期目） |
+| `get_mayor_elections` | 中央区長選挙の結果（2011〜2023年。候補者・党派・得票・得票率〈計算した値〉・当落・投票率。2023年は無投票）と2027年の日程 | year |
 | `get_speech` | 質疑 1 つ（質問と答弁のセット）を原文のまま | speech_id, limit, offset |
 | `get_pledges` | 公約の項目・分野とテーマのタグ・原文と出典（1 回 50 件まで） | person_id, election_id, query, limit, offset |
 | `get_member_petitions` | 請願と紹介議員。議員を指定すると、その議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧（件名・付託委員会・審査の結果・紹介議員） | person_id, query, term, limit, offset |

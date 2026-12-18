@@ -35,8 +35,11 @@ SELECT t.id AS term_id, t.person_id,
             ELSE COALESCE(t.end_latest, 'infinity'::date) END                AS e_poss,
        CASE WHEN t.is_ongoing THEN 'infinity'::date
             ELSE COALESCE(t.end_earliest, '-infinity'::date) END             AS e_sure
-FROM pub.term t;
-COMMENT ON VIEW pub.v_term_bounds IS '下ごしらえ：任期の境目';
+FROM pub.term t
+JOIN pub.candidacy c ON c.id = t.candidacy_id
+JOIN pub.election e ON e.id = c.election_id
+WHERE e.office = '区議会議員';                                               -- 区長の任期は入れない（2026-12-18 B15。区長に全会一致の導出を付けない）
+COMMENT ON VIEW pub.v_term_bounds IS '下ごしらえ：議員の任期の境目（区長の任期は入れない）';
 
 -- ---------------------------------------------------------------------
 -- 個人の賛否（全部）：記録・申告 ＋ 導出
@@ -178,18 +181,28 @@ SELECT p.id AS person_id, p.display_name, p.display_kana,
        p.birth_earliest AS birth_date_if_exact,       -- 幅のときは下の birth_is_exact が FALSE
        (p.birth_earliest IS NOT NULL AND p.birth_earliest = p.birth_latest)                          AS birth_is_exact,
        p.official_term_count, p.official_term_count_as_of,
-       (SELECT count(*) FROM pub.candidacy c WHERE c.person_id = p.id
-                                         AND c.result IN ('当選','繰上当選','無投票当選'))           AS times_elected_counted,
-       (SELECT count(*) FROM pub.term t WHERE t.person_id = p.id)                                   AS terms_counted,
-       (SELECT count(*) FROM pub.candidacy c WHERE c.person_id = p.id)                              AS candidacies,
-       EXISTS (SELECT 1 FROM pub.term t WHERE t.person_id = p.id AND t.is_ongoing)                  AS is_incumbent,
-       EXISTS (SELECT 1 FROM pub.term t WHERE t.person_id = p.id)                                   AS has_served,
-       (SELECT t.seat_number FROM pub.term t WHERE t.person_id = p.id AND t.is_ongoing LIMIT 1)     AS seat_number,
+       (SELECT count(*) FROM pub.candidacy c JOIN pub.election e ON e.id = c.election_id
+         WHERE c.person_id = p.id AND e.office = '区議会議員'
+           AND c.result IN ('当選','繰上当選','無投票当選'))                                         AS times_elected_counted,
+       (SELECT count(*) FROM pub.term t JOIN pub.candidacy c ON c.id = t.candidacy_id JOIN pub.election e ON e.id = c.election_id
+         WHERE t.person_id = p.id AND e.office = '区議会議員')                                       AS terms_counted,
+       (SELECT count(*) FROM pub.candidacy c JOIN pub.election e ON e.id = c.election_id
+         WHERE c.person_id = p.id AND e.office = '区議会議員')                                       AS candidacies,
+       EXISTS (SELECT 1 FROM pub.term t JOIN pub.candidacy c ON c.id = t.candidacy_id JOIN pub.election e ON e.id = c.election_id
+                WHERE t.person_id = p.id AND e.office = '区議会議員' AND t.is_ongoing)              AS is_incumbent,
+       EXISTS (SELECT 1 FROM pub.term t JOIN pub.candidacy c ON c.id = t.candidacy_id JOIN pub.election e ON e.id = c.election_id
+                WHERE t.person_id = p.id AND e.office = '区議会議員')                               AS has_served,
+       (SELECT t.seat_number FROM pub.term t JOIN pub.candidacy c ON c.id = t.candidacy_id JOIN pub.election e ON e.id = c.election_id
+         WHERE t.person_id = p.id AND e.office = '区議会議員' AND t.is_ongoing LIMIT 1)             AS seat_number,
        (SELECT string_agg(COALESCE(ca.org_short_name, ca.org_name), '・' ORDER BY ca.org_id)
           FROM pub.v_current_affiliation ca
-         WHERE ca.person_id = p.id AND ca.org_kind = '会派' AND ca.is_ongoing)                      AS current_faction
+         WHERE ca.person_id = p.id AND ca.org_kind = '会派' AND ca.is_ongoing)                      AS current_faction,
+       EXISTS (SELECT 1 FROM pub.term t JOIN pub.candidacy c ON c.id = t.candidacy_id JOIN pub.election e ON e.id = c.election_id
+                WHERE t.person_id = p.id AND e.office = '区長' AND t.is_ongoing)                    AS is_mayor_incumbent,
+       (SELECT count(*) FROM pub.candidacy c JOIN pub.election e ON e.id = c.election_id
+         WHERE c.person_id = p.id AND e.office = '区長')                                             AS mayor_candidacies
 FROM pub.person p;
-COMMENT ON VIEW pub.v_person_overview IS '人の要約。当選回数の表示は名簿の値（official_term_count）を使う';
+COMMENT ON VIEW pub.v_person_overview IS '人の要約。当選回数の表示は名簿の値（official_term_count）を使う。当選・任期・立候補・現職（is_incumbent）は区議会議員の分だけ。区長は is_mayor_incumbent・mayor_candidacies（2026-12-18 B15）';
 
 -- 名簿の当選回数と、DB で数えた当選回数の突き合わせ（04 §4-2）
 CREATE VIEW pub.v_term_count_check AS
@@ -381,6 +394,9 @@ WITH rows AS (
   UNION ALL SELECT 'pledge_item', pi.id, c.person_id, pi.source_id FROM pub.pledge_item pi JOIN pub.candidacy c ON c.id = pi.candidacy_id
   UNION ALL SELECT 'pledge_followup', f.id, c.person_id, f.source_id FROM pub.pledge_followup f JOIN pub.pledge_item pi ON pi.id = f.pledge_item_id JOIN pub.candidacy c ON c.id = pi.candidacy_id
   UNION ALL SELECT 'permission', id, person_id, source_id FROM pub.permission WHERE source_id IS NOT NULL
+  UNION ALL SELECT 'executive_statement', id, person_id, source_id FROM pub.executive_statement
+  UNION ALL SELECT 'mayor_expense_summary', id, person_id, source_id FROM pub.mayor_expense_summary
+  UNION ALL SELECT 'mayor_trip', id, person_id, source_id FROM pub.mayor_trip
 ),
 withfs AS (
   SELECT r.person_id, r.t, r.id, r.source_id, '原則'::text AS how, NULL::text AS target_column FROM rows r

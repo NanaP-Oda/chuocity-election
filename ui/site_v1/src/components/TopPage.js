@@ -14,22 +14,23 @@ import { KIHON_FIELDS } from "./KihonPage.js";
 export function TopPage({ site, members }) {
   const cfg = site.config;
   const ne = site.next_election;
+  const ups = site.elections_upcoming?.length ? site.elections_upcoming : ne ? [ne] : []; // 区長選 → 区議選（12/18 B15）
 
   // お断りはトップに出さない（「このサイトについて」と、最初に開いた時のモーダルに集める）
   const about = `<h1 class="page-title">${esc(SITE_NAME)}</h1>
 <p class="page-lead">中央区議会議員の経歴、議会での活動、選挙公約等を、出典を付けて掲載しています。</p>`;
 
-  const sched = ne ? `<section class="section" id="election">
+  const sched = ups.length ? `<section class="section" id="election">
   <div class="section__h"><h2>選挙の日程</h2></div>
   ${DataTable({
     columns: [{ label: "選挙" }, { label: "告示", cls: "nw" }, { label: "投票", cls: "nw" }, { label: "定数", cls: "r nw" }, { label: "出典", cls: "nw" }],
-    rows: [[
-      `${esc(ne.name.replace(/（.*）$/, ""))}<div class="cell-note">${esc(ne.status)}</div>`,
-      esc(jaDate(ne.notice_date)), esc(jaDate(ne.vote_date)), `${n(ne.seats)}人`,
-      `<a class="src" href="${esc(ne.source.url)}" target="_blank" rel="noopener" title="${esc(ne.source.title)}">${esc(ne.source.publisher)}</a>`,
-    ]],
+    rows: ups.map((e) => [
+      `${e.office === "区長" ? `<a href="${href("kucho/index.html")}">${esc(e.name.replace(/（.*）$/, ""))}</a>` : esc(e.name.replace(/（.*）$/, ""))}<div class="cell-note">${esc(e.status)}</div>`,
+      esc(jaDate(e.notice_date)), esc(jaDate(e.vote_date)), e.seats != null ? `${n(e.seats)}人` : "—",
+      `<a class="src" href="${esc(e.source.url)}" target="_blank" rel="noopener" title="${esc(e.source.title)}">${esc(e.source.publisher)}</a>`,
+    ]),
   })}
-  <p>同日に中央区長選挙も執行される見込みです。政党が公式に発表した立候補予定者（区長選挙・区議会議員選挙）は<a href="${href("senkyo2027.html")}">立候補予定者</a>のページに掲載しています。</p>
+  <p>中央区長選挙は<a href="${href("kucho/index.html")}">2027年 中央区長選挙</a>と<a href="${href("kucho/ninki.html")}">今の区長の任期の記録</a>、政党が公式に発表した立候補予定者（区長選挙・区議会議員選挙）は<a href="${href("senkyo2027.html")}">立候補予定者</a>のページに掲載しています。</p>
   <p class="small">選挙に関する正式なお知らせは、<a href="${esc(cfg.election_commission.url)}" target="_blank" rel="noopener">${esc(cfg.election_commission.label)}</a>でご確認ください。</p>
 </section>` : "";
 

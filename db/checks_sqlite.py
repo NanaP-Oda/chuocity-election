@@ -264,6 +264,16 @@ def run_checks(pg, path: Path) -> bool:
                 bad.append(f"{w} {a_}/{b_}")
         ok(f"全文検索（trigram）と LIKE の件数が同じ（{', '.join(FTS_PROBES)}）", not bad, f"{bad}")
 
+    # 7b. 区長（12/18 B15）：区長は現職の議員に入らない・区長の賛否の行は無い・区長選は office が区長
+    mayor = [r[0] for r in lite.execute("SELECT person_id FROM v_person_overview WHERE is_mayor_incumbent")]
+    inc = lite.execute("SELECT count(*) FROM v_person_overview WHERE is_incumbent").fetchone()[0]
+    mv = lite.execute("SELECT count(*) FROM v_person_vote WHERE person_id IN (SELECT person_id FROM v_person_overview "
+                      "WHERE mayor_candidacies > 0 AND candidacies = 0)").fetchone()[0]
+    bad_office = lite.execute("SELECT count(*) FROM election WHERE (id GLOB 'E[0-9][0-9][0-9][0-9]K*') <> (office = '区長')").fetchone()[0]
+    ok(f"区長（{','.join(mayor)}）は現職の議員に入らない（現職 {inc} 人）・区長と区長選だけの候補者の賛否の行 0・選挙の ID の K と office が合う",
+       len(mayor) == 1 and mayor[0] not in {r[0] for r in lite.execute("SELECT person_id FROM v_person_overview WHERE is_incumbent")}
+       and mv == 0 and bad_office == 0, f"現職 {inc}・賛否 {mv}・office {bad_office}")
+
     # 8. 読み取り専用
     try:
         lite.execute("CREATE TABLE _x (a)")

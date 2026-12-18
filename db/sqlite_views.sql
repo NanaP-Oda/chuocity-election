@@ -46,6 +46,9 @@ term_bounds AS (
          CASE WHEN t.is_ongoing THEN '9999-12-31' ELSE COALESCE(t.end_latest,   '9999-12-31') END AS e_poss,
          CASE WHEN t.is_ongoing THEN '9999-12-31' ELSE COALESCE(t.end_earliest, '0000-01-01') END AS e_sure
   FROM term t
+  JOIN candidacy c ON c.id = t.candidacy_id
+  JOIN election e ON e.id = c.election_id
+  WHERE e.office = '区議会議員'
 ),
 recusal AS (
   SELECT DISTINCT decision_id, person_id FROM sanction WHERE decision_id IS NOT NULL
@@ -165,18 +168,28 @@ SELECT p.id AS person_id, p.display_name, p.display_kana,
        p.birth_earliest AS birth_date_if_exact,
        (p.birth_earliest IS NOT NULL AND p.birth_earliest = p.birth_latest)                          AS birth_is_exact,
        p.official_term_count, p.official_term_count_as_of,
-       (SELECT count(*) FROM candidacy c WHERE c.person_id = p.id
-                                       AND c.result IN ('当選','繰上当選','無投票当選'))             AS times_elected_counted,
-       (SELECT count(*) FROM term t WHERE t.person_id = p.id)                                       AS terms_counted,
-       (SELECT count(*) FROM candidacy c WHERE c.person_id = p.id)                                  AS candidacies,
-       EXISTS (SELECT 1 FROM term t WHERE t.person_id = p.id AND t.is_ongoing)                      AS is_incumbent,
-       EXISTS (SELECT 1 FROM term t WHERE t.person_id = p.id)                                       AS has_served,
-       (SELECT t.seat_number FROM term t WHERE t.person_id = p.id AND t.is_ongoing LIMIT 1)         AS seat_number,
+       (SELECT count(*) FROM candidacy c JOIN election e ON e.id = c.election_id
+         WHERE c.person_id = p.id AND e.office = '区議会議員'
+           AND c.result IN ('当選','繰上当選','無投票当選'))                                         AS times_elected_counted,
+       (SELECT count(*) FROM term t JOIN candidacy c ON c.id = t.candidacy_id JOIN election e ON e.id = c.election_id
+         WHERE t.person_id = p.id AND e.office = '区議会議員')                                       AS terms_counted,
+       (SELECT count(*) FROM candidacy c JOIN election e ON e.id = c.election_id
+         WHERE c.person_id = p.id AND e.office = '区議会議員')                                       AS candidacies,
+       EXISTS (SELECT 1 FROM term t JOIN candidacy c ON c.id = t.candidacy_id JOIN election e ON e.id = c.election_id
+                WHERE t.person_id = p.id AND e.office = '区議会議員' AND t.is_ongoing)              AS is_incumbent,
+       EXISTS (SELECT 1 FROM term t JOIN candidacy c ON c.id = t.candidacy_id JOIN election e ON e.id = c.election_id
+                WHERE t.person_id = p.id AND e.office = '区議会議員')                               AS has_served,
+       (SELECT t.seat_number FROM term t JOIN candidacy c ON c.id = t.candidacy_id JOIN election e ON e.id = c.election_id
+         WHERE t.person_id = p.id AND e.office = '区議会議員' AND t.is_ongoing LIMIT 1)             AS seat_number,
        (SELECT group_concat(nm, '・') FROM (
           SELECT COALESCE(ca.org_short_name, ca.org_name) AS nm
             FROM v_current_affiliation ca
            WHERE ca.person_id = p.id AND ca.org_kind = '会派' AND ca.is_ongoing
-           ORDER BY ca.org_id))                                                                     AS current_faction
+           ORDER BY ca.org_id))                                                                     AS current_faction,
+       EXISTS (SELECT 1 FROM term t JOIN candidacy c ON c.id = t.candidacy_id JOIN election e ON e.id = c.election_id
+                WHERE t.person_id = p.id AND e.office = '区長' AND t.is_ongoing)                    AS is_mayor_incumbent,
+       (SELECT count(*) FROM candidacy c JOIN election e ON e.id = c.election_id
+         WHERE c.person_id = p.id AND e.office = '区長')                                             AS mayor_candidacies
 FROM person p;
 
 -- 名簿の当選回数 と DB の当選回数の突き合わせ
@@ -247,6 +260,9 @@ WITH r0 AS (
   UNION ALL SELECT 'pledge_item', pi.id, c.person_id, pi.source_id FROM pledge_item pi JOIN candidacy c ON c.id = pi.candidacy_id
   UNION ALL SELECT 'pledge_followup', f.id, c.person_id, f.source_id FROM pledge_followup f JOIN pledge_item pi ON pi.id = f.pledge_item_id JOIN candidacy c ON c.id = pi.candidacy_id
   UNION ALL SELECT 'permission', id, person_id, source_id FROM permission WHERE source_id IS NOT NULL
+  UNION ALL SELECT 'executive_statement', id, person_id, source_id FROM executive_statement
+  UNION ALL SELECT 'mayor_expense_summary', id, person_id, source_id FROM mayor_expense_summary
+  UNION ALL SELECT 'mayor_trip', id, person_id, source_id FROM mayor_trip
 ),
 withfs AS (
   SELECT r.person_id, r.t, r.id, r.source_id FROM r0 r

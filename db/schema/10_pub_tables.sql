@@ -147,9 +147,10 @@ COMMENT ON TABLE pub.org_lineage IS '所属団体の変遷';
 -- B. 選挙
 -- =====================================================================
 CREATE TABLE pub.election (
-  id                     TEXT PRIMARY KEY CHECK (id ~ '^E[0-9]{4}(B[0-9]+)?$'),   -- E2023, E2025B1
+  id                     TEXT PRIMARY KEY CHECK (id ~ '^E[0-9]{4}K?(B[0-9]+)?$'),   -- E2023, E2025B1, E2023K（区長選）
   name                   TEXT NOT NULL,
-  kind                   TEXT NOT NULL CHECK (kind IN ('一般','補欠','再選挙')),
+  office                 TEXT NOT NULL DEFAULT '区議会議員' CHECK (office IN ('区議会議員','区長')),   -- 2026-12-18 MAYOR（B15）
+  kind                   TEXT NOT NULL CHECK (kind IN ('一般','補欠','再選挙','任期満了')),   -- 区長選は「任期満了」
   status                 TEXT NOT NULL CHECK (status IN ('予定','終了')),
   notice_date            DATE,
   vote_date              DATE NOT NULL,
@@ -169,11 +170,12 @@ CREATE TABLE pub.election (
   concurrent_elections   TEXT,
   source_id              TEXT NOT NULL REFERENCES pub.source(id),
   note                   TEXT,
-  UNIQUE (vote_date, kind),
+  UNIQUE (vote_date, kind, office),
   CHECK (substr(id, 2, 4) = to_char(vote_date, 'YYYY')),
+  CHECK ((id ~ '^E[0-9]{4}K') = (office = '区長')),
   CHECK (notice_date IS NULL OR notice_date < vote_date)
 );
-COMMENT ON TABLE pub.election IS '選挙（中央区議会議員選挙だけ）';
+COMMENT ON TABLE pub.election IS '選挙（中央区議会議員選挙・中央区長選挙。office で分ける）';
 
 CREATE TABLE pub.election_precinct (
   id                 TEXT PRIMARY KEY CHECK (id ~ '^EP[0-9]{4,}$'),
@@ -208,7 +210,7 @@ CREATE TABLE pub.election_age_turnout (
 COMMENT ON TABLE pub.election_age_turnout IS '選挙の年代別投票率';
 
 CREATE TABLE pub.candidacy (
-  id                   TEXT PRIMARY KEY CHECK (id ~ '^C[0-9]{4}(B[0-9]+)?-[0-9]{4,}$'),  -- C2023-0001（DB に登録した順）
+  id                   TEXT PRIMARY KEY CHECK (id ~ '^C[0-9]{4}K?(B[0-9]+)?-[0-9]{4,}$'),  -- C2023-0001（DB に登録した順）・C2019K-0001（区長選）
   election_id          TEXT NOT NULL REFERENCES pub.election(id),
   person_id            TEXT NOT NULL REFERENCES pub.person(id),
   filed_name           TEXT,                        -- 届け出たときの姿（今の値で上書きしない）
@@ -275,7 +277,7 @@ CREATE TABLE pub.term (
   CHECK (end_earliest IS NULL OR end_latest IS NULL OR end_earliest <= end_latest),
   CHECK (is_ongoing IS NOT TRUE OR (end_earliest IS NULL AND end_latest IS NULL AND end_reason IS NULL))
 );
-COMMENT ON TABLE pub.term IS '任期（中央区議会議員だった期間）。終わりの日は含まない（任期満了 4/30 なら end は 5/1）';
+COMMENT ON TABLE pub.term IS '任期（中央区議会議員・中央区長だった期間。どちらかは candidacy→election.office）。終わりの日は含まない（議員は任期満了 4/30 なら end は 5/1、区長は 4/26 満了なら end は 4/27）';
 
 -- =====================================================================
 -- C. 所属と経歴
@@ -466,7 +468,7 @@ CREATE TABLE pub.speech_remark (                      -- 出典は質疑の行�
   seq                INT  NOT NULL CHECK (seq > 0),
   role               TEXT NOT NULL CHECK (role IN ('質問','答弁','再質問','再答弁','その他')),
   speaker_label      TEXT NOT NULL,                 -- 会議録の書き方（「○区長（○○君）」など）
-  speaker_person_id  TEXT REFERENCES pub.person(id),-- 議員なら
+  speaker_person_id  TEXT REFERENCES pub.person(id),-- 議員か区長なら（副区長・職員は空）
   remark_no          TEXT,                          -- 会議録の発言番号
   text               TEXT NOT NULL,                 -- 原文のまま。切り出しで意味を変えない
   UNIQUE (speech_id, seq)
@@ -816,6 +818,60 @@ CREATE TABLE pub.pledge_followup (
   CHECK (on_earliest IS NULL OR on_latest IS NULL OR on_earliest <= on_latest)
 );
 COMMENT ON TABLE pub.pledge_followup IS '公約の追跡記録（判定の材料）';
+
+-- 区長（2026-12-18 MAYOR・B15）：所信表明・交際費・海外出張。議員の質疑 speech とは分ける（数を狂わせない）
+-- 所信表明の本文は持たない（会議録の範囲と区のページへのリンクだけ）
+CREATE TABLE pub.executive_statement (
+  id                  TEXT PRIMARY KEY CHECK (id ~ '^ES[0-9]{4,}$'),
+  meeting_id          TEXT NOT NULL REFERENCES pub.meeting(id),
+  person_id           TEXT NOT NULL REFERENCES pub.person(id),
+  kind                TEXT NOT NULL CHECK (kind IN ('所信表明','招集あいさつ','その他')),
+  title               TEXT NOT NULL,
+  held_on             DATE NOT NULL,
+  minutes_url         TEXT NOT NULL,
+  range_start         TEXT NOT NULL,
+  range_end           TEXT NOT NULL,
+  char_count          INT CHECK (char_count >= 0),
+  page_url            TEXT,
+  budget_fiscal_year  INT,
+  general_budget_text TEXT,
+  general_budget_yen  BIGINT CHECK (general_budget_yen >= 0),
+  new_projects        INT CHECK (new_projects >= 0),
+  enhanced_projects   INT CHECK (enhanced_projects >= 0),
+  budget_change_text  TEXT,
+  source_id           TEXT NOT NULL REFERENCES pub.source(id),
+  note                TEXT,
+  CHECK ((general_budget_text IS NULL) = (general_budget_yen IS NULL))
+);
+COMMENT ON TABLE pub.executive_statement IS '区長の所信表明など（会議録の範囲・予算の書き方と数。本文は持たない）';
+
+CREATE TABLE pub.mayor_expense_summary (
+  id             TEXT PRIMARY KEY CHECK (id ~ '^KS[0-9]{4,}$'),
+  person_id      TEXT NOT NULL REFERENCES pub.person(id),
+  fiscal_year    INT NOT NULL,
+  through_month  TEXT NOT NULL CHECK (through_month ~ '^[0-9]{4}-[0-9]{2}$'),
+  period_text    TEXT NOT NULL,
+  category       TEXT NOT NULL CHECK (category IN ('儀礼','賛助','接遇','弔慰','慶祝','見舞い・餞別','その他','計')),
+  count          INT NOT NULL CHECK (count >= 0),
+  amount_yen     INT NOT NULL CHECK (amount_yen >= 0),
+  source_id      TEXT NOT NULL REFERENCES pub.source(id),
+  note           TEXT,
+  UNIQUE (person_id, fiscal_year, category)
+);
+COMMENT ON TABLE pub.mayor_expense_summary IS '区長交際費：年度・項目ごとの件数と金額（区の集計表の値だけ。明細は持たない）';
+
+CREATE TABLE pub.mayor_trip (
+  id           TEXT PRIMARY KEY CHECK (id ~ '^KT[0-9]{4,}$'),
+  person_id    TEXT NOT NULL REFERENCES pub.person(id),
+  destination  TEXT NOT NULL,
+  purpose      TEXT NOT NULL,
+  start_on     DATE NOT NULL,
+  end_on       DATE NOT NULL,
+  source_id    TEXT NOT NULL REFERENCES pub.source(id),
+  note         TEXT,
+  CHECK (start_on <= end_on)
+);
+COMMENT ON TABLE pub.mayor_trip IS '区長の海外出張（区のページ。目的はこちらの短い言い換え）';
 
 CREATE TABLE pub.rubric (
   id       TEXT PRIMARY KEY CHECK (id ~ '^RB[0-9]{4,}$'),
@@ -1176,7 +1232,7 @@ COMMENT ON COLUMN pub.petition_introducer.evidence_kind IS '本人の発言／�
 CREATE TABLE pub.announced_candidate (
   id               TEXT PRIMARY KEY CHECK (id ~ '^CP[0-9]{4,}$'),
   election_kind    TEXT NOT NULL CHECK (election_kind IN ('区議選','区長選')),
-  election_id      TEXT REFERENCES pub.election(id),       -- 区議選は E2027。区長選は pub.election に行が無いので空
+  election_id      TEXT REFERENCES pub.election(id),       -- 区議選は E2027、区長選は E2027K（office は checks.sql で突き合わせる）
   person_id        TEXT REFERENCES pub.person(id),         -- DB に既にいる人だけ（新人は空）
   announced_name   TEXT NOT NULL,                          -- 発表の表記
   announced_kana   TEXT NOT NULL,                          -- 発表のよみ（並びに使う）
@@ -1188,7 +1244,7 @@ CREATE TABLE pub.announced_candidate (
   status           TEXT NOT NULL DEFAULT '予定' CHECK (status IN ('予定','取消')),
   source_id        TEXT NOT NULL REFERENCES pub.source(id),
   note             TEXT,
-  CHECK ((election_kind = '区議選') = (election_id IS NOT NULL)),
+  CHECK (election_kind <> '区議選' OR election_id IS NOT NULL),
   CHECK ((age IS NULL) = (age_basis IS NULL))
 );
 COMMENT ON TABLE pub.announced_candidate IS '立候補予定者（政党が公式に発表した公認・推薦・支持。立候補の届出ではない）';
