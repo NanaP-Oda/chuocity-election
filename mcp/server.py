@@ -71,6 +71,16 @@ NOTICE = (
     "分野・テーマの分類と「導出」の値は、運営者が付与・算出したものです。"
     f"詳しくは {SITE_URL} の「このサイトについて」をご覧ください。"
 )
+# サイトの「ご利用にあたって」の文そのもの（Disclaimer.js の DISCLAIMER_LEAD・DISCLAIMER_ITEMS。get_rules の「このサイトについて」で返す。12/18 B18）
+SITE_DISCLAIMER = [
+    "本サイトは、2027年4月執行予定の中央区長選挙・中央区議会議員選挙に向けて、中央区在住の運営者が投票先を判断するため AI で収集した公開情報を掲載するものです。",
+    "情報は収集中であり、順次更新します。立候補予定者の情報も、判明次第掲載します。",
+    "AI による収集のため、個々の内容は検証していません。誤りは判明次第、またはご指摘を受け次第、訂正します。",
+    "掲載にあたり、議員本人の許諾・確認は得ていません。",
+    "本サイトは個人が運営する非公式のサイトであり、中央区・中央区議会および議員本人とは関係がありません。",
+    "本サイトは、特定の候補者・政党の支援を目的とするものではありません。ただし、運営者は X・note 等で特定の候補者を支援することがあります。",
+    "運営者は、チームみらいのレギュラー党員です。",
+]
 NOTE_SPEECH = ("会議録の発言は各発言者の著作物であり、著作権法第40条第1項により利用しています。原文のまま切り出しています。"
                "出典は中央区議会ホームページの会議録（minutes_url）です。前後の文脈は会議録で確認してください。")
 NOTE_VOTE = ("議案への賛否は区議会が会派単位でのみ公表しているため、議員個人の賛否は大半が導出値です。"
@@ -88,10 +98,15 @@ ID_RE = {
     "bill": re.compile(r"B[0-9]{6,8}"),
     "speech": re.compile(r"SP[0-9]{6,8}"),
     "election": re.compile(r"E[0-9]{4}K?(B[0-9]{1,2})?"),   # E2023K は区長選（12/18 B15）
+    # 12/18 B18：会派・政党・委員会・会議・会期
+    "org": re.compile(r"O[0-9]{4,6}"),
+    "committee": re.compile(r"CM[0-9]{4,6}"),
+    "meeting": re.compile(r"M[0-9]{4,6}"),
+    "session": re.compile(r"SS[0-9]{4,6}"),
 }
 BOOL_FIELDS = {"is_ongoing", "is_incumbent", "is_mayor_incumbent", "has_served", "is_unanimous", "is_excerpt", "birth_is_exact",
                "is_personal", "start_estimated", "end_estimated", "on_estimated", "decided_estimated", "in_kouhou",
-               "vote_share_derived", "published_estimated"}
+               "vote_share_derived", "published_estimated", "vote_share_is_computed", "last_post_estimated"}
 
 _local = threading.local()
 _gate = threading.BoundedSemaphore(MAX_CONCURRENT_QUERIES)
@@ -328,7 +343,7 @@ def respond(body: dict, notes: list[str] | None = None) -> dict:
 # ---------------------------------------------------------------------------
 # サーバー
 # ---------------------------------------------------------------------------
-INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です。東京都中央区の区議会議員・選挙・議案の賛否・請願・会議録の発言・公約・2027年の選挙の立候補予定者（政党の発表）と、中央区の統計を参照できます（読み取り専用）。
+INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です。東京都中央区の区議会議員・会派・委員会・会議と出欠・選挙・議案の賛否・請願・会議録の発言・公約・政務活動費・2027年の選挙の立候補予定者（政党の発表）・中央区長と、中央区の統計を参照できます（読み取り専用）。
 {NOTICE}
 使い方：議員は search_members → get_member。賛否は search_bills → get_bill_votes、議員ごとは get_member_votes。
 一般質問・委員会での質疑の件数と一覧は get_member_speeches（先頭に件数の集計。種類・任期で絞り込み）。
@@ -338,7 +353,11 @@ INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です�
 2027年の選挙の立候補予定者は get_candidates（政党が公式に発表した公認・推薦・支持のみ。立候補の届出ではない。政党ごとの発表の状況つき）。
 中央区の統計は get_ward_stats（区・都・国の公式統計、出典と時点つき。分野は人口、暮らし、昼夜間人口（ページの見出しは「昼夜間人口・事業所」）、地価、交通、施設、安全・防災、財政、投票率。引数なしで分野の一覧、field を指定するとその分野の統計の一覧）。比べる際は時点と定義（区分 category・範囲 population_scope・単位 unit・出典の表）をそろえてください。
 施設・場所（学校・交番・避難場所・駅・駐輪場・投票所・地価の地点など）の一覧は get_ward_facilities（件数は一覧を数えた計算した値で、公式の施設数は get_ward_stats の統計）。
-区長は get_mayor（任期・約束とその後の記録・所信表明・答弁と議案の数・交際費）、区長選挙の結果は get_mayor_elections。区長本人の答弁は search_speeches（speaker="区長"）、区長が出した議案は search_bills（submitter="区長"）。区長は search_members・get_member には含みません。
+区長は get_mayor（任期・約束とその後の記録・所信表明・答弁と議案の数・交際費）、区長選挙の結果は get_mayor_elections。区長本人の答弁は search_speeches（speaker="区長"。検索語なしで一覧）、区長が出した議案は search_bills（submitter="区長"）。区長は search_members・get_member には含みません。
+会派・政党は get_orgs（一覧。org_id で所属した議員と役職・前後の会派・予算と決算の態度表明・会派として反対した議決と理由）。委員会は get_committees（委員と役職の移り変わり）。
+会議と出欠は get_meetings（会議の一覧。meeting_id で出席・欠席の議員とその会議の質疑・議決、person_id でその議員の出欠と数）。会期は get_sessions（議決の結果の公開の状況つき）。
+政務活動費は get_expenses（収支報告の総括表の値。会派として一括して報告している会派の議員は会派の報告）。区議会議員選挙の結果は get_elections（全候補者の得票・投票区別と年代別の投票率）。
+議員の発信媒体のフォロワー数などの時点の値と X の月ごとの投稿の数は get_media_stats。数え方・掲載の方針・訂正の窓口などサイトの「このサイトについて」の中身は get_rules。
 統計・一覧に条件に合う値が無い時は、推測や別の統計の値で補わず、確認できていない旨を回答してください。計算した値（computed・value_is_computed）を伝える際は、計算した値であることと式・材料（computed.note）を添えてください。
 回答を人に伝える際は、出典の URL と「AI で収集したデータであり、個々の内容は検証していない」ことを添えてください。
 basis が「導出」の賛否は導出値です。特定の候補者への投票を勧める用途には使わないでください。
@@ -351,7 +370,8 @@ READ_ONLY = ToolAnnotations(readOnlyHint=True, destructiveHint=False, idempotent
 # 利用の数（道具の呼び出しごとに構造化ログを 1 行）
 # ---------------------------------------------------------------------------
 def _result_count(res: Any) -> int | None:
-    """返した行の数：items（無ければ statistics〈統計の一覧〉・decisions・kinds〈施設の種類の一覧〉・fields〈分野の一覧〉）の長さ。一覧の無い答え（get_member など）は 1"""
+    """返した行の数：items（無ければ statistics〈統計の一覧〉・decisions・kinds〈施設の種類の一覧〉・fields〈分野の一覧〉・elections・
+    sections〈get_rules のサイトの説明〉・topics〈get_rules の項目〉）の長さ。一覧の無い答え（get_member など）は 1"""
     body = getattr(res, "structured_content", None)
     if not isinstance(body, dict):
         try:
@@ -360,7 +380,7 @@ def _result_count(res: Any) -> int | None:
             return None
     if not isinstance(body, dict):
         return None
-    for k in ("items", "statistics", "decisions", "kinds", "fields"):
+    for k in ("items", "statistics", "decisions", "kinds", "fields", "elections", "sections", "topics"):
         if isinstance(body.get(k), list):
             return len(body[k])
     return 1
@@ -490,9 +510,14 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
         endorse = rows(c, """SELECT en.candidacy_id, en.kind, COALESCE(o.name, en.endorser_name) AS by_whom, en.source_id
                                FROM endorsement en JOIN candidacy ca ON ca.id = en.candidacy_id LEFT JOIN org o ON o.id = en.org_id
                               WHERE ca.person_id = ? ORDER BY en.candidacy_id, en.id""", [pid])
+        # 選挙ごとの状況（サイトの議員のページの選挙の表と同じ：定数・候補者の数・投票率・当選者の最少の得票・次点。12/18 B18）
+        ctx = {r["election_id"]: r for r in rows(c, """SELECT s.election_id, s.seats, s.candidates, s.lowest_winner_votes, s.runner_up_votes,
+                                                             e.turnout_pct, e.source_id FROM v_election_summary s JOIN election e ON e.id = s.election_id""")}
         for ca in cands:
             ca["endorsements"] = [{k: v for k, v in e.items() if k != "candidacy_id"} for e in endorse if e["candidacy_id"] == ca["candidacy_id"]]
-        affs = rows(c, """SELECT a.id AS affiliation_id, o.name AS org_name, o.kind AS org_kind, a.start_earliest, a.start_latest,
+            x = ctx.get(ca["election_id"])
+            ca["election_context"] = {k: v for k, v in x.items() if k != "election_id"} if x else None
+        affs = rows(c,"""SELECT a.id AS affiliation_id, o.name AS org_name, o.kind AS org_kind, a.start_earliest, a.start_latest,
                                  a.start_text, a.start_estimated, a.end_earliest, a.end_latest, a.end_text, a.end_estimated,
                                  a.is_ongoing, a.basis, a.certainty, a.member_type, a.source_id
                             FROM affiliation a JOIN org o ON o.id = a.org_id
@@ -507,8 +532,12 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
         add_date_sources(c, "org_role", roles, "role_id")
         for r in roles:
             r.pop("role_id", None)
+        # 党籍の根拠・反証・補足の注（サイトの議員のページの「党籍」と同じ。X の投稿の注は文を返さない。12/18 B18）
+        pfacts = fact_notes(c, "affiliation", [a["affiliation_id"] for a in affs if a["org_kind"] == "政党"], ("根拠", "反証", "補足"))
         for a in affs:
             a["roles"] = [{k: v for k, v in r.items() if k != "affiliation_id"} for r in roles if r["affiliation_id"] == a["affiliation_id"]]
+            if a["org_kind"] == "政党":
+                a["facts"] = pfacts.get(a["affiliation_id"], [])
         career = rows(c, """SELECT kind, organization, role, description, start_earliest, start_latest, start_text, start_estimated,
                                    end_earliest, end_latest, end_text, end_estimated, is_ongoing, source_id
                               FROM career WHERE person_id = ? ORDER BY start_earliest, id""", [pid])
@@ -528,8 +557,29 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
         for r in comms:
             r.pop("member_row_id", None)
         contacts = rows(c, "SELECT kind, value, published_by, as_of, source_id FROM contact WHERE person_id = ? ORDER BY kind", [pid])
-        media = rows(c, """SELECT platform, url, handle, display_name, is_personal, state, source_id
+        media = rows(c, """SELECT id AS account_id, platform, url, handle, display_name, is_personal, state, verified_how, source_id
                              FROM media_account WHERE person_id = ? ORDER BY platform, url""", [pid])
+        # フォロワー数などの時点の値（サイトの議員のページの「Web・SNS」の数と同じ。12/18 B18）
+        aids = [m["account_id"] for m in media]
+        snaps = rows(c, f"""SELECT media_account_id, as_of, followers, posts_count, source_id FROM media_snapshot
+                             WHERE media_account_id IN ({','.join('?' * len(aids))}) ORDER BY as_of, id""", aids) if aids else []
+        for m in media:
+            m["verified_how"] = old_ids_to_new(m["verified_how"])
+            m["latest"] = latest_metric(m["platform"], [s for s in snaps if s["media_account_id"] == m["account_id"]])
+            m.pop("account_id")
+        # 議会による処分（サイトの議員のページと同じ：議決の記録と、根拠・補足の出典の注。12/18 B18）
+        sanctions = rows(c, """SELECT sa.id AS sanction_id, sa.decided_on, sa.kind, sa.kind_detail, sa.reason_summary, sa.decision_id,
+                                      d.vote_text, COALESCE(d.source_id, sa.source_id) AS decision_source_id, sa.source_id
+                                 FROM sanction sa LEFT JOIN decision d ON d.id = sa.decision_id WHERE sa.person_id = ? ORDER BY sa.decided_on""", [pid])
+        sfacts = fact_notes(c, "sanction", [s["sanction_id"] for s in sanctions], ("根拠", "反証", "補足"))
+        for s in sanctions:
+            s["evidence"] = sfacts.get(s.pop("sanction_id"), [])
+        ext = rows(c, "SELECT system, value, url, source_id FROM external_id WHERE person_id = ? ORDER BY system, id", [pid])
+        # 議席の移り変わり（サイトと同じく任期の注の「8番（2019-05-28〜…）」から）
+        seat_hist = []
+        for (note,) in c.execute("SELECT note FROM term WHERE person_id = ? ORDER BY start_earliest", [pid]).fetchall():
+            for mm in re.finditer(r"(\d+)番（(\d{4}-\d\d-\d\d)〜([^）]*)）", note or ""):
+                seat_hist.append({"seat": int(mm.group(1)), "from": mm.group(2), "to": mm.group(3) or None})
         counts = {
             "speeches": c.execute(f"SELECT count(*) FROM speech WHERE person_id = ? AND kind NOT IN ({EXCLUDED_SQL})",
                                   [pid, *EXCLUDED_KINDS]).fetchone()[0],
@@ -540,20 +590,32 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
                                                  "WHERE i.person_id = ? AND i.status = '紹介議員'", [pid]).fetchone()[0],
             "activities_counted": c.execute("SELECT count(*) FROM activity_judgment WHERE person_id = ? AND rubric_version_id = ? AND verdict = '数える'",
                                             [pid, ACTIVITY_RV]).fetchone()[0],
+            "expense_reports": c.execute("SELECT count(*) FROM expense_report WHERE person_id = ?", [pid]).fetchone()[0],
+            "meetings_attended": c.execute("SELECT count(*) FROM meeting_attendance WHERE person_id = ? AND status = '出席'", [pid]).fetchone()[0],
+            "meetings_absent": c.execute("SELECT count(*) FROM meeting_attendance WHERE person_id = ? AND status = '欠席'", [pid]).fetchone()[0],
         }
-        open_items = rows(c, "SELECT id, question, reason FROM open_item WHERE person_id = ? AND status = '未解決' ORDER BY id LIMIT 20", [pid])
+        # 未確認事項はサイトの議員のページと同じく全部（12/18 B18 で 20 件までの上限を外した）
+        open_items = rows(c, "SELECT id, question, reason, opened_on FROM open_item WHERE person_id = ? AND status = '未解決' ORDER BY id", [pid])
         speech_summary = speech_counts(c, pid)
-    body = {"member": {**ov[0], **person, "names": names, "terms": terms_, "candidacies": cands, "affiliations": affs,
+    body = {"member": {**ov[0], **person, "names": names, "terms": terms_, "seat_history": seat_hist, "candidacies": cands, "affiliations": affs,
                        "career": career, "occupation_claims": occ, "committees": comms, "contacts": contacts,
-                       "media_accounts": media, "counts": counts, "speech_summary": speech_summary, "open_items": open_items}}
+                       "media_accounts": media, "external_ids": ext, "sanctions": sanctions,
+                       "counts": counts, "speech_summary": speech_summary, "open_items": open_items}}
     return respond(body, ["日付を幅でしか特定できないものは「最も早い日〜最も遅い日（元の表記）」で示します。終了日はその日を含みません（任期満了が 4/30 の場合は 5/1）。",
                           "open_items は、公開情報で確認できなかった事項（未確認事項）です。不明な事項は推測で補っていません。",
                           NOTE_SPEECH_COUNT, NOTE_PROCEDURAL,
                           "counts の petitions_as_introducer は、会議録で紹介議員として言及された請願の件数（平成23年5月以降）です。",
                           NOTE_ACTIVITY_COUNT,
                           "date_source_ids は、日付の幅の根拠とした出典（会派構成のページの前後の版の保存記録など）です。",
+                          "affiliations の政党（党籍）の facts は根拠・反証・補足の出典の注です。" + NOTE_X_NOTE,
+                          "candidacies の election_context はその選挙の定数・候補者の数・投票率・当選者の最少の得票・次点の得票です。"
+                          "media_accounts の latest はフォロワー数など（X・Instagram はフォロワー、YouTube は登録者、それ以外は投稿の数）の as_of の時点の値です。",
+                          "sanctions は議会による処分（議決の記録 vote_text と、理由などの出典の注 evidence）です。",
+                          "counts の meetings_attended・meetings_absent は会議録の出席者・欠席者の欄の記載の数（会議ごとの一覧は get_meetings）、"
+                          "expense_reports は本人の名前の政務活動費の報告の数です（会派として一括して報告している会派の議員は 0。get_expenses は会派の報告を返します）。",
                           "賛否は get_member_votes、質問・質疑の一覧は get_member_speeches、発言の検索は search_speeches、公約は get_pledges、"
-                          "紹介議員になった請願は get_member_petitions、議会の外の活動は get_member_activities、"
+                          "紹介議員になった請願は get_member_petitions、議会の外の活動は get_member_activities、政務活動費は get_expenses、"
+                          "会派の態度表明は get_orgs、出欠は get_meetings、SNS の数の移り変わりは get_media_stats、"
                           "2027年の選挙の立候補予定者（政党の発表）は get_candidates で参照できます。"])
 
 
@@ -749,6 +811,8 @@ def get_member_activities(
         total = c.execute(f"SELECT count(*) FROM {frm} WHERE {w}", args).fetchone()[0]
         items = rows(c, f"""
             SELECT a.id AS activity_id, a.start_earliest, a.start_latest, a.start_text, a.kind, a.title, a.place,
+                   (SELECT ap.role FROM activity_participant ap WHERE ap.activity_id = a.id AND ap.person_id = j.person_id
+                     ORDER BY ap.id LIMIT 1) AS role,
                    j.verdict, j.reason, a.source_id, s.publisher AS src_publisher, s.url AS src_url
               FROM {frm}
              WHERE {w}
@@ -788,7 +852,8 @@ def get_member_activities(
                     "collections は、発信を収集した媒体と期間です（completeness は 確認済み・一部・未確認）。収集した範囲の発信だけを数えており、発信の多い議員ほど件数が多くなります。"
                     "件数を比べる際はその旨を添えてください。",
                     "reason は判定の理由を運営者が書き直した文で、発信の本文の引用ではありません。本文は出典（sources の URL）で確認してください。",
-                    "date は活動の日（幅でしか分からないものは「最も早い日〜最も遅い日」）、date_note は日付の補足です。"])
+                    "date は活動の日（幅でしか分からないものは「最も早い日〜最も遅い日」）、date_note は日付の補足です。"
+                    "role は本人の関わり方（参加・来賓・主催・運営・観覧・相談への対応・不明）です。"])
 
 
 def is_x(publisher: str | None, url: str | None) -> bool:
@@ -847,6 +912,7 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
                             FROM bill b JOIN session s ON s.id = b.session_id WHERE b.id = ?""", [bid])
         if not bill:
             raise ToolError(f"該当する議案がありません: {bid}")
+        ss = c.execute("SELECT s.results_status, s.results_checked_on FROM bill b JOIN session s ON s.id = b.session_id WHERE b.id = ?", [bid]).fetchone()
         decs = rows(c, """SELECT d.id AS decision_id, m.name AS meeting, m.held_on, d.decided_earliest, d.decided_latest, d.decided_text,
                                  d.decided_estimated, d.result, d.is_unanimous, d.ballot, d.yes_count, d.no_count, d.vote_text,
                                  m.minutes_url, d.source_id
@@ -854,9 +920,24 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
                            WHERE d.bill_id = ? ORDER BY d.decided_earliest, d.id""", [bid])
         for d in decs:
             d["decided"] = span(d, "decided")
-            d["faction_votes"] = rows(c, """SELECT o.name AS faction, fv.label_at_time, fv.choice, fv.note, fv.source_id
+            d["faction_votes"] = rows(c, """SELECT fv.id AS fv_id, fv.org_id, o.name AS faction, fv.label_at_time, fv.choice, fv.note, fv.source_id
                                               FROM faction_vote fv JOIN org o ON o.id = fv.org_id
                                              WHERE fv.decision_id = ? ORDER BY fv.choice, o.name""", [d["decision_id"]])
+            # 反対の理由（サイトの議員のページの「会派として反対した議案」と同じ出典の注。12/18 B18）
+            why = fact_notes(c, "faction_vote", [f["fv_id"] for f in d["faction_votes"]], ("理由",))
+            for f in d["faction_votes"]:
+                rs = why.get(f.pop("fv_id"), [])
+                if rs:
+                    f["reasons"] = rs
+            # 議決の日などの根拠の出典（サイトの議案のページの出典と同じ）と、この議決への会派の態度表明
+            d["other_source_ids"] = [r["source_id"] for r in rows(c, """SELECT DISTINCT source_id FROM fact_source WHERE target_table = 'decision'
+                                                                      AND target_id = ? AND source_id <> COALESCE(?, '') ORDER BY source_id""",
+                                                                   [d["decision_id"], d["source_id"]])]
+            st = rows(c, """SELECT o.name AS faction, fs.org_id, fs.subject, fs.stance, fs.speaker_person_id, p.display_name AS speaker, fs.summary, fs.source_id
+                              FROM faction_stance fs JOIN org o ON o.id = fs.org_id LEFT JOIN person p ON p.id = fs.speaker_person_id
+                             WHERE fs.decision_id = ? ORDER BY o.name""", [d["decision_id"]])
+            if st:
+                d["faction_stances"] = st
             d["member_votes"] = rows(c, """SELECT v.person_id, p.display_name, v.display_text, v.choice, v.basis, v.derived_from,
                                                   v.certainty, v.source_id
                                              FROM v_person_vote v JOIN person p ON p.id = v.person_id
@@ -870,7 +951,14 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
     body = {"bill": bill[0], "decisions": decs}
     if pet:
         body["petition"] = pet
-    return respond(body, [NOTE_VOTE] + ([NOTE_PETITION, NOTE_PETITION_QUOTE] if pet else []))
+    notes = [NOTE_VOTE] + ([NOTE_PETITION, NOTE_PETITION_QUOTE] if pet else [])
+    if ss[0] != "取得済み":
+        notes.append(f"{bill[0]['session']}の議決は、区議会の議決結果のページが未公開のため、掲載していません（{ss[1] or ''} 時点）。")
+    if any(f.get("reasons") for d in decs for f in d["faction_votes"]):
+        notes.append("faction_votes の reasons は会派の反対の理由の記録（会議録・会派の議員の公式サイトなど）です。" + NOTE_X_NOTE)
+    if any(d.get("faction_stances") for d in decs):
+        notes.append(NOTE_ORG_STANCE)
+    return respond(body, notes)
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -919,8 +1007,8 @@ def search_speeches(
     """会議録の質疑の発言（質問・答弁）を語で検索する（新しい順）。返すのは発言の一部（前後の文）と speech_id。全体は get_speech で。
     speaker="区長" で区長本人の答弁だけ"""
     ts = terms(clean_text(query))
-    if not ts:
-        raise ToolError("検索語を入力してください")
+    if not ts and speaker != "区長":   # 区長本人の答弁は検索語なしで一覧にできる（サイトの区長のページの答弁の一覧。12/18 B18）
+        raise ToolError("検索語を入力してください（speaker=\"区長\" の時は空でも可）")
     pid = check_id("person", person_id) if person_id else None
     d0, d1 = check_date(date_from, "date_from"), check_date(date_to, "date_to")
     where, args = [], []
@@ -966,8 +1054,9 @@ def search_speeches(
     for h in hits:
         text = h.pop("text")
         h["text_chars"] = len(text)
-        i = max(0, text.find(ts[0]))
-        a, b = max(0, i - SNIPPET_CHARS // 2), min(len(text), i + len(ts[0]) + SNIPPET_CHARS)
+        t0 = ts[0] if ts else ""
+        i = max(0, text.find(t0)) if t0 else 0
+        a, b = max(0, i - SNIPPET_CHARS // 2), min(len(text), i + len(t0) + SNIPPET_CHARS)
         h["snippet"] = ("…" if a > 0 else "") + text[a:b] + ("…" if b < len(text) else "")
     return respond({"query": " ".join(ts), "speaker": speaker or None, "items": hits, "paging": paging(limit, offset, len(hits), total)},
                    [NOTE_SPEECH, "snippet は発言の一部です。文意は get_speech で質問と答弁を通して確認してください。",
@@ -1041,11 +1130,21 @@ def get_pledges(
                                LEFT JOIN pledge_text pt ON pt.pledge_item_id = ps.pledge_item_id AND pt.source_id = ps.source_id
                               WHERE ps.pledge_item_id IN ({','.join('?' * len(ids))})
                               ORDER BY ps.pledge_item_id, ps.source_id""", ids) if ids else []
+        # 関連する公開情報（サイトの議員のページの公約の「関連する公開情報」・区長の約束の「その後の記録」と同じ。12/18 B18）
+        fol = rows(c, f"""SELECT pledge_item_id, on_earliest, on_latest, on_text, on_estimated, kind, what, speech_id, decision_id, source_id
+                            FROM pledge_followup WHERE pledge_item_id IN ({','.join('?' * len(ids))})
+                           ORDER BY pledge_item_id, COALESCE(on_earliest, on_latest), id""", ids) if ids else []
+    for f in fol:
+        f["on"] = span(f, "on")
     for i in items:
         i["where"] = [{k: v for k, v in s.items() if k != "pledge_item_id"} for s in where_ if s["pledge_item_id"] == i["pledge_item_id"]]
         i["text_notice"] = pledge_text_notice(i["where"])
         i["license_note"] = PLEDGE_LICENSE_NOTE
-    notes = [NOTE_PLEDGE]
+        i["followups"] = [{k: v for k, v in f.items() if k != "pledge_item_id"} for f in fol if f["pledge_item_id"] == i["pledge_item_id"]]
+    notes = [NOTE_PLEDGE,
+             "followups は項目に関連する公開情報（会議録の質疑・区の発表など）を日付の順に並べたものです。評価・判定ではありません。"
+             "関連する公開情報が無い項目は、未調査であるか、該当する情報を確認できなかったものであり、取り組みが無いことを意味するものではありません。"
+             "what は本人・区の文の短い引用を含み、引用の部分は本サイトのデータのライセンスの対象外です。"]
     if any(str(i["election_id"]).endswith("K") for i in items):
         notes.append(NOTE_MAYOR_PLEDGE)
     return respond({"items": items, "paging": paging(limit, offset, len(items), total)}, notes)
@@ -1453,6 +1552,807 @@ def get_mayor_elections(
         notes.append("2027年の選挙の告示日・投票日は統一地方選挙の期日による見込みです（正式な告示の前。中央区議会議員選挙と同じ日の見込み）。"
                      "立候補予定者（政党の公式の発表）は get_candidates（election=\"区長選\"）で参照できます。")
     return respond({"filter": {"year": year or None}, "elections": els}, notes)
+
+
+# ---------------------------------------------------------------------------
+# 会派・政党、委員会、会議と出欠、会期、政務活動費、区議会議員選挙、発信媒体の数、数え方とサイトの説明（12/18 B18）
+#   サイトに出している中身（議員のページの政務活動費・処分・会派の態度表明・反対の理由・党籍の根拠・SNS の数、
+#   議案の一覧の未公開の会期、「このサイトについて」の文）と、配布データ（data/public）にある中身（会議・出欠・会期・
+#   会派の前後・選挙の投票区別と年代別・X の月ごとの投稿数・分類のタグ）を MCP からも読めるようにした。
+#   作業の注（note 列）は返さない。出典の注のうちサイトに出している文（反対の理由・党籍の根拠・処分の根拠）だけを返し、
+#   X の投稿が出典の注は返さない（サイトと同じ）。数え方はサイト（ui/site_v1/tools/person_json.py・build.py）と同じ
+# ---------------------------------------------------------------------------
+def no_row(c: sqlite3.Connection, oid: str, what: str) -> ToolError:
+    """該当する行が無い時の断りの文（まとめた ID は行き先を添える。no_person と同じ決まり）"""
+    r = c.execute("SELECT new_id FROM id_redirect WHERE old_id = ? AND kind = '統合'", [oid]).fetchone()
+    if r:
+        return ToolError(f"該当する{what}がありません: {oid}（{r[0]} にまとめました。{r[0]} で呼んでください）")
+    return ToolError(f"該当する{what}がありません: {oid}")
+
+
+def fact_notes(c: sqlite3.Connection, table: str, ids: list[str], roles: tuple[str, ...]) -> dict[str, list[dict]]:
+    """出典の注（fact_source）のうちサイトに出している文。X の投稿が出典の注は文を返さない（is_x_post だけ。サイトと同じ）"""
+    if not ids:
+        return {}
+    out: dict[str, list[dict]] = {}
+    for f in rows(c, f"""SELECT fs.target_id, fs.role, fs.note, fs.locator, fs.source_id, s.publisher, s.url
+                           FROM fact_source fs JOIN source s ON s.id = fs.source_id
+                          WHERE fs.target_table = ? AND fs.role IN ({','.join('?' * len(roles))})
+                            AND fs.target_id IN ({','.join('?' * len(ids))})
+                          ORDER BY CASE fs.role WHEN '根拠' THEN 0 WHEN '理由' THEN 0 WHEN '反証' THEN 1 ELSE 2 END, fs.id""",
+                     [table, *roles, *ids]):
+        x = is_x(f.pop("publisher"), f.pop("url"))
+        out.setdefault(f.pop("target_id"), []).append(
+            {"role": f["role"], "text": None if x else f["note"], "is_x_post": x, "source_id": f["source_id"]})
+    return out
+
+
+NOTE_X_NOTE = "is_x_post が true の注は、出典が本人などの X の投稿で、投稿の本文を載せないため text を返しません（出典の URL で確認してください）。"
+
+
+# ----------------------------------------------------------------- 会派・政党
+NOTE_ORG = ("会派は区議会の会派、政党は議員の党籍の記録です（届出の党派ではありません。届出の党派は get_member の candidacies の filed_party）。"
+            "会派は名前を変えると別の org_id になり、前後の会派は lineage（改称・合流）で示します。名前は正式名（name）で、略称は short_name、"
+            "出典ごとの書き方は aliases です。")
+NOTE_ORG_STANCE = ("stances は予算・決算特別委員会での会派の態度表明（会期・対象・賛否・読み上げた議員）で、summary は区議会の本会議の結果のページに載った"
+                   "態度表明の要旨（区議会の記載のまま。本サイトのデータのライセンスの対象外）です。")
+NOTE_ORG_OPPOSED = ("items は、この会派が会派として反対した議決（区議会の本会議の結果の会派別の賛否）の一覧（新しい順）です。"
+                    "reasons は反対の理由の記録（会議録・会派の議員の公式サイトなど）で、記録の無い議決は空です。賛否の全体は get_bill_votes で参照できます。")
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_orgs(
+    org_id: Annotated[str, Field(max_length=8, description="会派・政党の ID（例 O0024）。空なら一覧")] = "",
+    kind: Annotated[Literal["", "会派", "政党"], Field(description="会派・政党で絞り込む（一覧の時。空なら両方）")] = "",
+    current_only: Annotated[bool, Field(description="今の議員が所属している会派・政党のみ（一覧の時）")] = False,
+    query: Annotated[str, Field(max_length=30, description="名前・略称・出典ごとの書き方で絞り込む（部分一致。一覧の時）")] = "",
+    limit: Limit = 20,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """会派・政党。指定しないと一覧（正式名・略称・期間・今の所属議員）。org_id を指定すると 1 つの全体：所属した議員と期間・役職、
+    出典ごとの書き方、前後の会派（改称・合流）、予算・決算での態度表明（要旨つき）、会派別の賛否の数と、会派として反対した議決の一覧（理由つき。ページ送り）"""
+    q = clean_text(query, "query")
+    with _Query() as c:
+        if not org_id:
+            where, args = ["1 = 1"], []
+            if kind:
+                where.append("o.kind = ?")
+                args.append(kind)
+            if current_only:
+                where.append("EXISTS (SELECT 1 FROM v_current_affiliation ca WHERE ca.org_id = o.id AND (ca.is_ongoing OR ca.is_ongoing IS NULL))")
+            if q:
+                where.append("""(o.name LIKE ? ESCAPE '\\' OR COALESCE(o.short_name, '') LIKE ? ESCAPE '\\'
+                                 OR EXISTS (SELECT 1 FROM org_alias al WHERE al.org_id = o.id AND al.alias LIKE ? ESCAPE '\\'))""")
+                args += [like(q)] * 3
+            w = " AND ".join(where)
+            total = c.execute(f"SELECT count(*) FROM org o WHERE {w}", args).fetchone()[0]
+            items = rows(c, f"""
+                SELECT o.id AS org_id, o.name, o.short_name, o.kind, o.party_type,
+                       o.start_earliest, o.start_latest, o.start_text, o.start_estimated,
+                       o.end_earliest, o.end_latest, o.end_text, o.end_estimated, o.source_id,
+                       (SELECT count(*) FROM v_current_affiliation ca WHERE ca.org_id = o.id AND (ca.is_ongoing OR ca.is_ongoing IS NULL)) AS n_current
+                  FROM org o WHERE {w}
+                 ORDER BY CASE o.kind WHEN '会派' THEN 0 ELSE 1 END, n_current DESC, (o.end_earliest IS NULL AND o.end_text IS NULL) DESC,
+                          COALESCE(o.start_earliest, o.start_latest, '') DESC, o.id
+                 LIMIT ? OFFSET ?""", args + [limit, offset])
+            ids = [i["org_id"] for i in items]
+            cur = rows(c, f"""SELECT ca.org_id, ca.person_id, p.display_name, ca.status_text FROM v_current_affiliation ca
+                               JOIN person p ON p.id = ca.person_id
+                              WHERE (ca.is_ongoing OR ca.is_ongoing IS NULL) AND ca.org_id IN ({','.join('?' * len(ids))})
+                              ORDER BY p.display_kana""", ids) if ids else []
+            for i in items:
+                i["start"], i["end"] = span(i, "start"), span(i, "end")
+                i.pop("n_current")
+                i["current_members"] = [{k: v for k, v in m.items() if k != "org_id"} for m in cur if m["org_id"] == i["org_id"]]
+            return respond({"filter": {"kind": kind or None, "current_only": current_only, "query": q or None},
+                            "items": items, "paging": paging(limit, offset, len(items), total)},
+                           [NOTE_ORG, "current_members は今の議員（区議会議員）の所属で、政党の status_text が「続いているか未確認」のものを含みます。"
+                                      "org_id を指定すると、所属した議員の全体・態度表明・反対した議決を返します。"])
+        oid = check_id("org", org_id)
+        org = rows(c, """SELECT id AS org_id, name, short_name, kind, party_type, start_earliest, start_latest, start_text, start_estimated,
+                                end_earliest, end_latest, end_text, end_estimated, source_id FROM org WHERE id = ?""", [oid])
+        if not org:
+            raise no_row(c, oid, "会派・政党")
+        org = org[0]
+        org["start"], org["end"] = span(org, "start"), span(org, "end")
+        aliases = rows(c, "SELECT alias, where_seen, used_from, used_until, source_id FROM org_alias WHERE org_id = ? ORDER BY used_from, id", [oid])
+        lineage = rows(c, """SELECT l.kind, l.from_org_id, fo.name AS from_name, l.to_org_id, tg.name AS to_name,
+                                    l.on_earliest, l.on_latest, l.on_text, l.on_estimated, l.source_id
+                               FROM org_lineage l JOIN org fo ON fo.id = l.from_org_id JOIN org tg ON tg.id = l.to_org_id
+                              WHERE l.from_org_id = ? OR l.to_org_id = ? ORDER BY l.on_earliest, l.id""", [oid, oid])
+        for r in lineage:
+            r["on"] = span(r, "on")
+            r["direction"] = "この会派の前" if r["to_org_id"] == oid else "この会派の後"
+        mem = rows(c, """SELECT a.id AS affiliation_id, a.person_id, p.display_name, a.start_earliest, a.start_latest, a.start_text, a.start_estimated,
+                                a.end_earliest, a.end_latest, a.end_text, a.end_estimated, a.is_ongoing, a.basis, a.certainty, a.member_type, a.source_id
+                           FROM affiliation a JOIN person p ON p.id = a.person_id
+                          WHERE a.org_id = ? ORDER BY (a.is_ongoing = 1) DESC, COALESCE(a.start_earliest, a.start_latest, ''), p.display_kana""", [oid])
+        aids = [m["affiliation_id"] for m in mem]
+        roles = rows(c, f"""SELECT r.id AS role_id, r.affiliation_id, r.title, r.start_earliest, r.start_latest, r.start_text, r.start_estimated,
+                                   r.end_earliest, r.end_latest, r.end_text, r.end_estimated, r.is_ongoing, r.source_id
+                              FROM org_role r WHERE r.affiliation_id IN ({','.join('?' * len(aids))})
+                             ORDER BY COALESCE(r.start_earliest, r.start_latest, ''), r.id""", aids) if aids else []
+        for r in mem + roles:
+            r["start"], r["end"] = span(r, "start"), span(r, "end")
+        add_date_sources(c, "affiliation", mem, "affiliation_id")
+        add_date_sources(c, "org_role", roles, "role_id")
+        for r in roles:
+            r.pop("role_id", None)
+        for m in mem:
+            m["roles"] = [{k: v for k, v in r.items() if k != "affiliation_id"} for r in roles if r["affiliation_id"] == m["affiliation_id"]]
+            m.pop("affiliation_id")
+        stances = rows(c, """SELECT fs.session_id, ss.name AS session, fs.subject, fs.stance, fs.decision_id, fs.speaker_person_id,
+                                    p.display_name AS speaker, fs.summary, fs.source_id
+                               FROM faction_stance fs LEFT JOIN session ss ON ss.id = fs.session_id LEFT JOIN person p ON p.id = fs.speaker_person_id
+                              WHERE fs.org_id = ? ORDER BY ss.start_date, fs.id""", [oid])
+        votes = {r["choice"]: r["n"] for r in rows(c, "SELECT choice, count(*) AS n FROM faction_vote WHERE org_id = ? GROUP BY choice ORDER BY n DESC", [oid])}
+        total = c.execute("SELECT count(*) FROM v_faction_opposed WHERE org_id = ?", [oid]).fetchone()[0]
+        items = rows(c, """SELECT fo.decision_id, fo.bill_id, fo.title, fo.result, d.decided_latest AS decided_on, fo.label_at_time, fo.source_id,
+                                  (SELECT fv.id FROM faction_vote fv WHERE fv.decision_id = fo.decision_id AND fv.org_id = fo.org_id AND fv.choice = '反対' LIMIT 1) AS fv_id
+                             FROM v_faction_opposed fo JOIN decision d ON d.id = fo.decision_id
+                            WHERE fo.org_id = ? ORDER BY d.decided_latest DESC, fo.decision_id DESC LIMIT ? OFFSET ?""", [oid, limit, offset])
+        why = fact_notes(c, "faction_vote", [i["fv_id"] for i in items if i["fv_id"]], ("理由",))
+        for i in items:
+            i["reasons"] = why.get(i.pop("fv_id"), [])
+        n_exp = c.execute("SELECT count(*) FROM expense_report WHERE org_id = ?", [oid]).fetchone()[0]
+    body = {"org": {**org, "aliases": aliases, "lineage": lineage, "members": mem, "stances": stances,
+                    "faction_vote_counts": votes, "expense_reports": n_exp},
+            "items": items, "paging": paging(limit, offset, len(items), total)}
+    notes = [NOTE_ORG, NOTE_ORG_OPPOSED]
+    if stances:
+        notes.append(NOTE_ORG_STANCE)
+    if n_exp:
+        notes.append("expense_reports は会派として受け取った政務活動費の報告の数です。中身は get_expenses（org_id）で参照できます。")
+    notes.append("faction_vote_counts は、区議会の本会議の結果に会派別の賛否が載った議決（全会一致でなかった議決など）での、この会派の賛否の数です。"
+                 "members の basis・certainty は所属の根拠の種類と確かさ、"
+                 "date_source_ids は日付の幅の根拠とした出典です。")
+    if any(r["text"] is None for i in items for r in i["reasons"]):
+        notes.append(NOTE_X_NOTE)
+    return respond(body, notes)
+
+
+# ----------------------------------------------------------------- 委員会
+NOTE_COMMITTEE = ("委員会の委員と役職（委員長・副委員長・委員）の期間は、区議会の委員会の名簿・会議録の記載です。予算・決算特別委員会は年度ごとに別の committee_id です"
+                  "（fiscal_year は審査した予算・決算の年度）。is_ongoing が true の委員が今の委員です。")
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_committees(
+    committee_id: Annotated[str, Field(max_length=8, description="委員会の ID（例 CM0001）。空なら一覧")] = "",
+    kind: Annotated[Literal["", "常任", "特別", "議会運営", "予算特別", "決算特別"], Field(description="委員会の種類で絞り込む（一覧の時）")] = "",
+    current_only: Annotated[bool, Field(description="今の委員がいる委員会のみ（一覧の時）")] = False,
+    limit: Limit = 50,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """区議会の委員会。指定しないと一覧（種類・年度・設置と廃止の日・今の委員の数・会議の数）。committee_id を指定すると、
+    委員と役職の移り変わり（今の委員が先。ページ送り）と会議の数。会議の一覧は get_meetings（committee_id）で"""
+    with _Query() as c:
+        if not committee_id:
+            where, args = ["1 = 1"], []
+            if kind:
+                where.append("cm.kind = ?")
+                args.append(kind)
+            if current_only:
+                where.append("EXISTS (SELECT 1 FROM committee_member m WHERE m.committee_id = cm.id AND m.is_ongoing)")
+            w = " AND ".join(where)
+            total = c.execute(f"SELECT count(*) FROM committee cm WHERE {w}", args).fetchone()[0]
+            items = rows(c, f"""
+                SELECT cm.id AS committee_id, cm.name, cm.kind, cm.fiscal_year, cm.established_on, cm.abolished_on, cm.source_id,
+                       (SELECT count(*) FROM committee_member m WHERE m.committee_id = cm.id AND m.is_ongoing) AS current_members,
+                       (SELECT count(*) FROM committee_member m WHERE m.committee_id = cm.id) AS member_rows,
+                       (SELECT count(*) FROM meeting mt WHERE mt.committee_id = cm.id) AS meetings,
+                       (SELECT max(mt.held_on) FROM meeting mt WHERE mt.committee_id = cm.id) AS last_meeting_on
+                  FROM committee cm WHERE {w}
+                 ORDER BY current_members > 0 DESC, CASE cm.kind WHEN '常任' THEN 0 WHEN '議会運営' THEN 1 WHEN '特別' THEN 2 ELSE 3 END,
+                          COALESCE(cm.fiscal_year, 0) DESC, cm.id
+                 LIMIT ? OFFSET ?""", args + [limit, offset])
+            return respond({"filter": {"kind": kind or None, "current_only": current_only},
+                            "items": items, "paging": paging(limit, offset, len(items), total)},
+                           [NOTE_COMMITTEE, "member_rows は委員の記録の行の数（同じ人が役職を変えると別の行）、meetings は会議録を収集した会議の数です。"])
+        cid = check_id("committee", committee_id)
+        cm = rows(c, "SELECT id AS committee_id, name, kind, fiscal_year, established_on, abolished_on, source_id FROM committee WHERE id = ?", [cid])
+        if not cm:
+            raise no_row(c, cid, "委員会")
+        total = c.execute("SELECT count(*) FROM committee_member WHERE committee_id = ?", [cid]).fetchone()[0]
+        items = rows(c, """SELECT m.id AS member_row_id, m.person_id, p.display_name, m.role, m.start_earliest, m.start_latest, m.start_text,
+                                  m.start_estimated, m.end_earliest, m.end_latest, m.end_text, m.end_estimated, m.is_ongoing, m.source_id
+                             FROM committee_member m JOIN person p ON p.id = m.person_id
+                            WHERE m.committee_id = ?
+                            ORDER BY (m.is_ongoing = 1) DESC, COALESCE(m.start_earliest, m.start_latest, m.end_earliest, '') DESC,
+                                     CASE m.role WHEN '委員長' THEN 0 WHEN '副委員長' THEN 1 ELSE 2 END, p.display_kana
+                            LIMIT ? OFFSET ?""", [cid, limit, offset])
+        for r in items:
+            r["start"], r["end"] = span(r, "start"), span(r, "end")
+        add_date_sources(c, "committee_member", items, "member_row_id")
+        for r in items:
+            r.pop("member_row_id", None)
+        mt = c.execute("SELECT count(*), min(held_on), max(held_on) FROM meeting WHERE committee_id = ?", [cid]).fetchone()
+    return respond({"committee": {**cm[0], "meetings": mt[0], "first_meeting_on": mt[1], "last_meeting_on": mt[2]},
+                    "items": items, "paging": paging(limit, offset, len(items), total)},
+                   [NOTE_COMMITTEE, "date_source_ids は日付の幅の根拠とした出典（名簿の前後の版など）です。会議の一覧と出欠は get_meetings（committee_id）で参照できます。"])
+
+
+# ----------------------------------------------------------------- 会議と出欠・会期
+NOTE_MEETING = ("会議は、会議録を収集した本会議・委員会の会議です（2019年5月以降）。minutes_url は区議会の会議録です。"
+                "出欠（attendance）は会議録の出席者・欠席者の記載で、今の議員（区議会議員 27 人）について記録しています。"
+                "議員個人の賛否の導出（全会一致の議決で出席を確認できた議員を賛成とする）に使っています。")
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_meetings(
+    meeting_id: Annotated[str, Field(max_length=8, description="会議の ID（例 M0014）。指定するとその会議の出欠・質疑・議決")] = "",
+    person_id: Annotated[str, Field(max_length=10, description="議員の ID（例 P0001）。指定するとその議員の出欠（会議ごと）と件数")] = "",
+    committee_id: Annotated[str, Field(max_length=8, description="委員会の ID（例 CM0001）で絞り込む")] = "",
+    session_id: Annotated[str, Field(max_length=8, description="会期の ID（例 SS0001。get_sessions）で絞り込む")] = "",
+    body_kind: Annotated[Literal["", "本会議", "常任委員会", "特別委員会", "議会運営委員会", "予算特別委員会", "決算特別委員会"],
+                         Field(description="会議の種類で絞り込む")] = "",
+    status: Annotated[Literal["", "出席", "欠席"], Field(description="person_id の出欠で絞り込む（出席・欠席。空ならすべて）")] = "",
+    query: Annotated[str, Field(max_length=30, description="会議の名前で絞り込む（部分一致）")] = "",
+    date_from: Annotated[str, Field(max_length=10, description="この日から（YYYY-MM-DD）")] = "",
+    date_to: Annotated[str, Field(max_length=10, description="この日まで（YYYY-MM-DD）")] = "",
+    limit: Limit = 20,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """本会議・委員会の会議（新しい順）と出欠。meeting_id を指定すると 1 つの会議の出席・欠席の議員、その会議の質疑（speech_id）と議決。
+    person_id を指定すると、その議員の会議ごとの出欠と、出席・欠席の数（年・会議の種類ごと）"""
+    q = clean_text(query, "query")
+    d0, d1 = check_date(date_from, "date_from"), check_date(date_to, "date_to")
+    with _Query() as c:
+        if meeting_id:
+            mid = check_id("meeting", meeting_id)
+            m = rows(c, """SELECT m.id AS meeting_id, m.held_on, m.name, m.body_kind, m.committee_id, cm.name AS committee, m.session_id,
+                                  ss.name AS session, m.minutes_url, m.source_id
+                             FROM meeting m LEFT JOIN committee cm ON cm.id = m.committee_id LEFT JOIN session ss ON ss.id = m.session_id
+                            WHERE m.id = ?""", [mid])
+            if not m:
+                raise no_row(c, mid, "会議")
+            att = rows(c, """SELECT a.person_id, p.display_name, a.status, a.source_id FROM meeting_attendance a JOIN person p ON p.id = a.person_id
+                              WHERE a.meeting_id = ? ORDER BY CASE a.status WHEN '出席' THEN 0 ELSE 1 END, p.display_kana""", [mid])
+            sp = rows(c, f"""SELECT s.id AS speech_id, s.kind, s.person_id, p.display_name AS questioner,
+                                    COALESCE(o.name, s.org_label_at_time) AS faction_at_time, s.source_id
+                               FROM speech s JOIN person p ON p.id = s.person_id LEFT JOIN org o ON o.id = s.org_id
+                              WHERE s.meeting_id = ? AND s.kind NOT IN ({EXCLUDED_SQL}) ORDER BY s.order_in_day, s.id""", [mid, *EXCLUDED_KINDS])
+            dec = rows(c, """SELECT d.id AS decision_id, d.bill_id, b.number, b.title, d.result, d.is_unanimous, d.source_id
+                               FROM decision d JOIN bill b ON b.id = d.bill_id WHERE d.meeting_id = ? ORDER BY d.id""", [mid])
+            return respond({"meeting": {**m[0], "attendance_counts": {"出席": sum(1 for a in att if a["status"] == "出席"),
+                                                                       "欠席": sum(1 for a in att if a["status"] == "欠席")},
+                                        "attendance": att, "speeches": sp, "decisions": dec}},
+                           [NOTE_MEETING, NOTE_PROCEDURAL, "speeches の原文は get_speech、decisions の賛否は get_bill_votes で参照できます。"])
+        where, args = ["1 = 1"], []
+        pid = None
+        if person_id:
+            pid = check_id("person", person_id)
+            check_member(c, pid)
+            where.append("a.person_id = ?")
+            args.append(pid)
+            if status:
+                where.append("a.status = ?")
+                args.append(status)
+        elif status:
+            raise ToolError("status は person_id と一緒に指定してください")
+        if committee_id:
+            cid = check_id("committee", committee_id)
+            if not c.execute("SELECT 1 FROM committee WHERE id = ?", [cid]).fetchone():
+                raise no_row(c, cid, "委員会")
+            where.append("m.committee_id = ?")
+            args.append(cid)
+        if session_id:
+            sid = check_id("session", session_id)
+            if not c.execute("SELECT 1 FROM session WHERE id = ?", [sid]).fetchone():
+                raise no_row(c, sid, "会期")
+            where.append("m.session_id = ?")
+            args.append(sid)
+        if body_kind:
+            where.append("m.body_kind = ?")
+            args.append(body_kind)
+        if q:
+            where.append("m.name LIKE ? ESCAPE '\\'")
+            args.append(like(q))
+        if d0:
+            where.append("m.held_on >= ?")
+            args.append(d0)
+        if d1:
+            where.append("m.held_on <= ?")
+            args.append(d1 if len(d1) == 10 else d1 + "-99")
+        w = " AND ".join(where)
+        frm = "meeting m" + (" JOIN meeting_attendance a ON a.meeting_id = m.id" if pid else "")
+        att_cols = "a.status AS attendance, a.source_id AS attendance_source_id," if pid else ""
+        total = c.execute(f"SELECT count(*) FROM {frm} WHERE {w}", args).fetchone()[0]
+        items = rows(c, f"""
+            SELECT m.id AS meeting_id, m.held_on, m.name, m.body_kind, m.committee_id, m.session_id, m.minutes_url,
+                   {att_cols}
+                   (SELECT count(*) FROM meeting_attendance x WHERE x.meeting_id = m.id AND x.status = '出席') AS present,
+                   (SELECT count(*) FROM meeting_attendance x WHERE x.meeting_id = m.id AND x.status = '欠席') AS absent,
+                   (SELECT count(*) FROM speech s WHERE s.meeting_id = m.id AND s.kind NOT IN ({EXCLUDED_SQL})) AS speeches,
+                   (SELECT count(*) FROM decision d WHERE d.meeting_id = m.id) AS decisions, m.source_id
+              FROM {frm} WHERE {w}
+             ORDER BY m.held_on DESC, m.id DESC LIMIT ? OFFSET ?""", [*EXCLUDED_KINDS] + args + [limit, offset])
+        summary = None
+        if pid:
+            sm = rows(c, f"""SELECT substr(m.held_on, 1, 4) AS year, m.body_kind, a.status, count(*) AS n FROM {frm} WHERE {w}
+                              GROUP BY 1, 2, 3 ORDER BY 1 DESC, 2, 3""", args)
+            summary = {"出席": sum(r["n"] for r in sm if r["status"] == "出席"), "欠席": sum(r["n"] for r in sm if r["status"] == "欠席"),
+                       "by_year_body": sm}
+    body = {"filter": {"person_id": pid, "committee_id": committee_id or None, "session_id": session_id or None,
+                       "body_kind": body_kind or None, "status": status or None, "query": q or None, "date_from": d0, "date_to": d1}}
+    if summary is not None:
+        body["attendance_summary"] = summary
+    body.update({"items": items, "paging": paging(limit, offset, len(items), total)})
+    notes = [NOTE_MEETING, "present・absent は会議録の出席者・欠席者の欄の今の議員の数、speeches は質疑の数（議事進行の定型の発言を除く）、decisions はその会議の議決の数です。"]
+    if pid:
+        notes.append("attendance_summary は絞り込んだ会議のうち、この議員の出席・欠席の数です。会議録に名前の記載がない会議（委員でない委員会など）は含みません。")
+    return respond(body, notes)
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_sessions(
+    year: Annotated[int | None, Field(ge=2000, le=2100, description="会期の年（例 2025）")] = None,
+    limit: Limit = 50,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """区議会の会期（定例会・臨時会。新しい順）：期間・議決の結果の公開の状況・議案と議決・会議・態度表明の数。session_id は get_meetings の絞り込みに使う"""
+    where, args = ("ss.year = ?", [year]) if year else ("1 = 1", [])
+    with _Query() as c:
+        total = c.execute(f"SELECT count(*) FROM session ss WHERE {where}", args).fetchone()[0]
+        items = rows(c, f"""
+            SELECT ss.id AS session_id, ss.name, ss.year, ss.kind, ss.number, ss.start_date, ss.end_date,
+                   ss.results_status = '取得済み' AS results_published, ss.results_checked_on,
+                   (SELECT count(*) FROM bill b WHERE b.session_id = ss.id) AS bills,
+                   (SELECT count(*) FROM decision d JOIN bill b ON b.id = d.bill_id WHERE b.session_id = ss.id) AS decisions,
+                   (SELECT count(*) FROM meeting m WHERE m.session_id = ss.id) AS meetings,
+                   (SELECT count(*) FROM faction_stance fs WHERE fs.session_id = ss.id) AS faction_stances,
+                   ss.source_id
+              FROM session ss WHERE {where}
+             ORDER BY ss.start_date DESC, ss.id DESC LIMIT ? OFFSET ?""", args + [limit, offset])
+    notes = ["results_published が false の会期は、区議会の議決結果のページが未公開で、議決を掲載していません（results_checked_on の時点）。"
+             "bills・decisions はその会期の議案と議決の数（議案の一覧は search_bills の year）、meetings はその会期の会議の数（閉会中の委員会はその前の会期に数えています）、"
+             "faction_stances は予算・決算特別委員会での会派の態度表明の数（get_orgs）です。"]
+    for i in items:
+        i["results_published"] = bool(i["results_published"])
+    unpub = [i for i in items if not i["results_published"]]
+    for u in unpub:
+        notes.append(f"{u['name']}の議決は、区議会の議決結果のページが未公開のため、掲載していません（{u['results_checked_on'] or ''} 時点）。")
+    return respond({"filter": {"year": year}, "items": items, "paging": paging(limit, offset, len(items), total)}, notes)
+
+
+# ----------------------------------------------------------------- 政務活動費（サイトの議員のページと同じ。person_json.py の expenses）
+EXPENSE_CATS = ("広報広聴費", "研究研修費", "資料費", "事務費", "視察調査費", "人件費")
+NOTE_EXPENSE = ("政務活動費の値は、区議会が公開している収支報告書の総括表の値（年度ごと・円）です。granted は交付の決定額、confirmed は確定した交付額、"
+                "spent_total は支出の合計、remaining は confirmed − spent_total（負の値は支出が交付額を超えた分）、returned は返還した額です。"
+                "items は支出の項目ごとの額です。期間が年度の一部の行（period_label に月がある行）は、その月の分です。")
+NOTE_EXPENSE_FACTION = ("この議員の所属会派は、政務活動費を会派として一括して受領・報告しています（by_faction が true）。"
+                        "rows は会派の報告（会派の所属議員全員分）であり、この議員個人の額ではありません。")
+
+
+def expense_rows(c: sqlite3.Connection, where: str, args: list, limit: int | None = None, offset: int = 0) -> list[dict]:
+    lim = " LIMIT ? OFFSET ?" if limit else ""
+    reps = rows(c, f"""SELECT r.id AS report_id, r.person_id, p.display_name, r.org_id, o.name AS org_name, r.fiscal_year, r.period_label,
+                              r.granted, r.confirmed, r.spent_total, r.remaining, r.returned, r.source_id
+                         FROM expense_report r LEFT JOIN person p ON p.id = r.person_id LEFT JOIN org o ON o.id = r.org_id
+                        WHERE {where} ORDER BY r.fiscal_year DESC, r.period_label DESC, r.id{lim}""", args + ([limit, offset] if limit else []))
+    ids = [r["report_id"] for r in reps]
+    its = rows(c, f"SELECT report_id, category, amount FROM expense_item WHERE report_id IN ({','.join('?' * len(ids))})", ids) if ids else []
+    for r in reps:
+        got = {i["category"]: i["amount"] for i in its if i["report_id"] == r["report_id"]}
+        r["items"] = {k: got.get(k) for k in EXPENSE_CATS if k in got}
+        for k in ("person_id", "display_name", "org_id", "org_name"):
+            if r[k] is None:
+                r.pop(k)
+    return reps
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_expenses(
+    person_id: Annotated[str, Field(max_length=10, description="議員の ID（例 P0001）。会派として報告している会派の議員は会派の報告を返す")] = "",
+    org_id: Annotated[str, Field(max_length=8, description="会派の ID（例 O0027）。会派として受け取った報告")] = "",
+    fiscal_year: Annotated[int | None, Field(ge=2000, le=2100, description="年度（例 2024）")] = None,
+    limit: Limit = 20,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """政務活動費の収支報告（年度ごとの総括表：交付額・支出の合計・残り・返還・項目ごとの額）。person_id を指定するとその議員の報告
+    （会派として一括して報告している会派の議員は、所属した会派の報告。サイトの議員のページと同じ）。どちらも指定しないと全部の報告の一覧"""
+    if person_id and org_id:
+        raise ToolError("person_id と org_id はどちらか一方を指定してください")
+    fy = (" AND r.fiscal_year = ?", [fiscal_year]) if fiscal_year else ("", [])
+    with _Query() as c:
+        by_faction = False
+        if person_id:
+            pid = check_id("person", person_id)
+            check_member(c, pid)
+            reps = expense_rows(c, "r.person_id = ?" + fy[0], [pid] + fy[1])
+            if not reps and not c.execute("SELECT 1 FROM expense_report WHERE person_id = ?", [pid]).fetchone():
+                orgs = [r["org_id"] for r in rows(c, """SELECT DISTINCT a.org_id FROM affiliation a JOIN org o ON o.id = a.org_id
+                                                         WHERE a.person_id = ? AND o.kind = '会派'""", [pid])]
+                if orgs:
+                    reps = expense_rows(c, f"r.org_id IN ({','.join('?' * len(orgs))})" + fy[0], orgs + fy[1])
+                    by_faction = bool(reps) or bool(c.execute(f"SELECT 1 FROM expense_report WHERE org_id IN ({','.join('?' * len(orgs))})", orgs).fetchone())
+            total = len(reps)
+            reps = reps[offset:offset + limit]
+            used = [k for k in EXPENSE_CATS if any(r["items"].get(k) for r in reps)]
+            body = {"person_id": pid, "by_faction": by_faction, "categories": used, "zero_categories": [k for k in EXPENSE_CATS if k not in used]}
+        else:
+            where, args = "1 = 1", []
+            if org_id:
+                oid = check_id("org", org_id)
+                if not c.execute("SELECT 1 FROM org WHERE id = ?", [oid]).fetchone():
+                    raise no_row(c, oid, "会派・政党")
+                where, args = "r.org_id = ?", [oid]
+            total = c.execute(f"SELECT count(*) FROM expense_report r WHERE {where}{fy[0]}", args + fy[1]).fetchone()[0]
+            reps = expense_rows(c, where + fy[0], args + fy[1], limit, offset)
+            body = {"org_id": org_id or None}
+    body.update({"fiscal_year": fiscal_year, "items": reps, "paging": paging(limit, offset, len(reps), total)})
+    notes = [NOTE_EXPENSE]
+    if by_faction:
+        notes.append(NOTE_EXPENSE_FACTION)
+    if person_id and not reps:
+        notes.append("条件に合う政務活動費の報告は確認できていません。推測で補わず、その旨を回答してください。")
+    if person_id:
+        notes.append("zero_categories は、返した行のどれにも支出の無い項目です（サイトの議員のページの表に出さない項目）。")
+    return respond(body, notes)
+
+
+# ----------------------------------------------------------------- 区議会議員選挙（区長選は get_mayor_elections）
+NOTE_ELECTION = ("区議会議員選挙の結果は、中央区選挙管理委員会の選挙の記録・選挙結果の値です。vote_share_pct は計算した値です"
+                 "（得票 ÷ 候補者の得票の合計 × 100。vote_share_is_computed が true）。得票の小数は同じ名前の候補者の按分票です。"
+                 "summary の lowest_winner_votes は当選者の最少の得票、runner_up_votes は次点の得票です。")
+NOTE_ELECTION_DETAIL = ("precincts は投票区ごとの当日有権者数・投票者数・投票率、age_turnout は年代ごとの投票率（区の年代別投票状況の表）です。"
+                        "表の無い選挙は空です。endorsements は選挙の記録・選挙公報などに載った推薦・支持の記載です。")
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_elections(
+    election_id: Annotated[str, Field(max_length=8, description="選挙の ID（例 E2023）。区長選（E2023K など）は get_mayor_elections")] = "",
+    year: Annotated[Literal[0, 2011, 2015, 2019, 2023, 2027], Field(description="選挙の年（2011・2015・2019・2023・2027。0 ならすべて）")] = 0,
+) -> dict[str, Any]:
+    """中央区議会議員選挙。指定しないと一覧（日程・定数・候補者の数・投票率・当選者の最少の得票と次点）。election_id か year を指定すると 1 つの選挙の全体：
+    有権者数（男女）・投票者数・投票率・有効と無効・期日前投票、全候補者（届出の名前・党派・職業・年齢・新現・得票・得票率〈計算した値〉・順位・当落・推薦）、
+    投票区別と年代別の投票率"""
+    with _Query() as c:
+        if election_id:
+            eid = check_id("election", election_id)
+            if eid.endswith("K"):
+                raise ToolError(f"{eid} は中央区長選挙です。区長選挙の結果は get_mayor_elections で参照してください。")
+            where, args = "e.id = ?", [eid]
+        elif year:
+            where, args = "substr(e.vote_date, 1, 4) = ?", [str(year)]
+        else:
+            where, args = "1 = 1", []
+        els = rows(c, f"""SELECT e.id AS election_id, e.name, e.kind, e.status, e.notice_date, e.vote_date, e.seats,
+                                 e.electorate_male, e.electorate_female, e.electorate_total, e.voters_total, e.turnout_pct,
+                                 e.valid_votes, e.total_candidate_votes, e.invalid_votes, e.early_voters, e.absentee_voters,
+                                 e.legal_threshold, e.deposit_threshold, e.concurrent_elections, e.note, e.source_id,
+                                 s.candidates, s.winners, s.lowest_winner_votes, s.runner_up_votes
+                            FROM election e LEFT JOIN v_election_summary s ON s.election_id = e.id
+                           WHERE e.office = '区議会議員' AND {where} ORDER BY e.vote_date DESC""", args)
+        if election_id and not els:
+            raise no_row(c, eid, "区議会議員選挙")
+        detail = bool(election_id or year)
+        if detail:
+            ids = [e["election_id"] for e in els]
+            qm = ",".join("?" * len(ids))
+            cands = rows(c, f"""SELECT ca.id AS candidacy_id, ca.election_id, ca.person_id, ca.filed_name, ca.filed_kana, ca.filed_gender, ca.age,
+                                       ca.filed_occupation, ca.filed_party, ca.incumbency, ca.ballot_no, ca.votes, ca.vote_share_pct,
+                                       ca.vote_share_derived AS vote_share_is_computed, ca.rank, ca.result, o.is_incumbent, ca.source_id
+                                  FROM candidacy ca LEFT JOIN v_person_overview o ON o.person_id = ca.person_id
+                                 WHERE ca.election_id IN ({qm}) ORDER BY ca.election_id, COALESCE(ca.rank, 999), ca.id""", ids) if ids else []
+            cids = [x["candidacy_id"] for x in cands]
+            ends = rows(c, f"""SELECT en.candidacy_id, en.kind, COALESCE(o.name, en.endorser_name) AS by_whom, en.source_id
+                                 FROM endorsement en LEFT JOIN org o ON o.id = en.org_id
+                                WHERE en.candidacy_id IN ({','.join('?' * len(cids))}) ORDER BY en.id""", cids) if cids else []
+            cst = rows(c, f"""SELECT candidacy_id, status, on_earliest, on_latest, on_text, on_estimated, source_id FROM candidacy_status
+                               WHERE candidacy_id IN ({','.join('?' * len(cids))}) ORDER BY on_earliest""", cids) if cids else []
+            prec = rows(c, f"""SELECT election_id, precinct_no, polling_place, electorate_male, electorate_female, electorate_total,
+                                      voters_male, voters_female, voters_total, turnout_pct, early_voters, source_id
+                                 FROM election_precinct WHERE election_id IN ({qm}) ORDER BY election_id, precinct_no""", ids) if ids else []
+            age = rows(c, f"""SELECT election_id, age_band, electorate_male, electorate_female, electorate_total, voters_male, voters_female,
+                                     voters_total, turnout_male_pct, turnout_female_pct, turnout_pct, source_id
+                                FROM election_age_turnout WHERE election_id IN ({qm}) ORDER BY election_id, band_order""", ids) if ids else []
+            for x in cands:
+                x["endorsements"] = [{k: v for k, v in e.items() if k != "candidacy_id"} for e in ends if e["candidacy_id"] == x["candidacy_id"]]
+                sts = [{k: v for k, v in s.items() if k != "candidacy_id"} for s in cst if s["candidacy_id"] == x["candidacy_id"]]
+                for s in sts:
+                    s["on"] = span(s, "on")
+                if sts:
+                    x["announcements"] = sts
+            for e in els:
+                e["candidates_list"] = [{k: v for k, v in x.items() if k != "election_id"} for x in cands if x["election_id"] == e["election_id"]]
+                e["precincts"] = [{k: v for k, v in p.items() if k != "election_id"} for p in prec if p["election_id"] == e["election_id"]]
+                e["age_turnout"] = [{k: v for k, v in a.items() if k != "election_id"} for a in age if a["election_id"] == e["election_id"]]
+    notes = [NOTE_ELECTION]
+    if detail:
+        notes.append(NOTE_ELECTION_DETAIL)
+        notes.append("candidates_list の is_incumbent は今の議員かどうかで、person_id を get_member に使えます。announcements は選挙の前に公認候補予定者として発表された記録です。")
+    else:
+        notes.append("候補者・投票区別・年代別の投票率は election_id（または year）を指定すると返します。")
+    if any(e["status"] == "予定" for e in els):
+        notes.append("2027年の選挙の告示日・投票日は統一地方選挙の期日による見込みです（正式な告示の前）。立候補予定者（政党の公式の発表）は get_candidates で参照できます。")
+    notes.append("中央区長選挙の結果は get_mayor_elections で参照できます。")
+    return respond({"filter": {"election_id": election_id or None, "year": year or None}, "elections": els}, notes)
+
+
+# ----------------------------------------------------------------- 発信媒体の数（サイトの議員のページの「Web・SNS」と同じ値を含む）
+FOLLOWER_LABEL = {"x": "フォロワー", "youtube": "登録者", "instagram": "フォロワー"}   # サイトと同じ（person_json.py）
+PLATFORM_LABEL = {"web": "公式サイト", "x": "X", "youtube": "YouTube", "instagram": "Instagram", "facebook": "Facebook", "line": "LINE",
+                  "blog": "ブログ", "note": "note", "tiktok": "TikTok"}
+
+
+def old_ids_to_new(text: str | None) -> str | None:
+    """文の中の旧い出典 ID（S26 など）を今の ID（S000026）に直す（サイトと同じ。media_account.verified_how）"""
+    return re.sub(r"\bS(\d{1,3})\b", lambda m: "S" + m.group(1).zfill(6), text) if text else text
+
+
+def latest_metric(platform: str, snaps: list[dict]) -> dict | None:
+    """サイトの議員のページの数（フォロワー・登録者は対応する媒体だけ、それ以外は投稿の数）。いちばん新しい時点の値"""
+    ss = [s for s in snaps if s["followers"] is not None or s["posts_count"] is not None]
+    if not ss:
+        return None
+    last = ss[-1]
+    if last["followers"] is not None and platform in FOLLOWER_LABEL:
+        return {"label": FOLLOWER_LABEL[platform], "value": last["followers"], "as_of": last["as_of"], "source_id": last["source_id"]}
+    if last["posts_count"] is not None:
+        return {"label": "投稿", "value": last["posts_count"], "as_of": last["as_of"], "source_id": last["source_id"]}
+    return None
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_media_stats(
+    person_id: Annotated[str, Field(max_length=10, description="議員の ID（例 P0002）")],
+    platform: Annotated[Literal["", "x", "web", "blog", "note", "youtube", "instagram", "facebook", "line", "tiktok"],
+                        Field(description="媒体で絞り込む（空ならすべて）")] = "",
+    month_from: Annotated[str, Field(max_length=7, description="月ごとの投稿数をこの月から（YYYY-MM）")] = "",
+    month_to: Annotated[str, Field(max_length=7, description="月ごとの投稿数をこの月まで（YYYY-MM）")] = "",
+    limit: Limit = 20,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """議員 1 人の発信媒体（公式サイト・ブログ・X・YouTube など）：アカウント・本人のものと判断した根拠・フォロワー数などの時点の値（snapshots）・
+    確認した期間、X の月ごとの投稿の数（items。種類〈本人の投稿・引用・返信・リポストなど〉ごと。新しい月から、ページ送り）"""
+    pid = check_id("person", person_id)
+    for v, n in ((month_from, "month_from"), (month_to, "month_to")):
+        if v and not re.fullmatch(r"[0-9]{4}-[0-9]{2}", v):
+            raise ToolError(f"{n} は YYYY-MM の形式で入力してください")
+    with _Query() as c:
+        check_member(c, pid)
+        pw, pa = (" AND ma.platform = ?", [platform]) if platform else ("", [])
+        accs = rows(c, f"""SELECT ma.id AS account_id, ma.platform, ma.url, ma.handle, ma.display_name, ma.is_personal, ma.state, ma.opened_on,
+                                  ma.verified_how, ma.source_id
+                             FROM media_account ma WHERE ma.person_id = ?{pw} ORDER BY ma.is_personal DESC, ma.id""", [pid] + pa)
+        aids = [a["account_id"] for a in accs]
+        qa = ",".join("?" * len(aids))
+        snaps = rows(c, f"""SELECT media_account_id, as_of, followers, posts_count, last_post_earliest, last_post_latest, last_post_text,
+                                   last_post_estimated, source_id
+                              FROM media_snapshot WHERE media_account_id IN ({qa}) ORDER BY as_of, id""", aids) if aids else []
+        colls = rows(c, f"""SELECT media_account_id, from_date, to_date, completeness, source_id FROM media_collection
+                             WHERE media_account_id IN ({qa}) ORDER BY from_date""", aids) if aids else []
+        where, args = [f"mm.media_account_id IN ({qa or 'NULL'})"], list(aids)
+        if month_from:
+            where.append("mm.month >= ?")
+            args.append(month_from)
+        if month_to:
+            where.append("mm.month <= ?")
+            args.append(month_to)
+        w = " AND ".join(where)
+        total = c.execute(f"SELECT count(*) FROM media_monthly mm WHERE {w}", args).fetchone()[0]
+        items = rows(c, f"""SELECT mm.media_account_id AS account_id, ma.platform, mm.month, mm.post_type, mm.count, mm.is_partial, mm.source_id
+                              FROM media_monthly mm JOIN media_account ma ON ma.id = mm.media_account_id
+                             WHERE {w} ORDER BY mm.month DESC, mm.media_account_id, mm.id LIMIT ? OFFSET ?""", args + [limit, offset])
+    for i in items:
+        i["is_partial"] = bool(i["is_partial"]) if i["is_partial"] is not None else None
+    for a in accs:
+        a["label"] = PLATFORM_LABEL.get(a["platform"], a["platform"])
+        a["verified_how"] = old_ids_to_new(a["verified_how"])
+        ss = [{k: v for k, v in s.items() if k != "media_account_id"} for s in snaps if s["media_account_id"] == a["account_id"]]
+        for s in ss:
+            s["last_post"] = span(s, "last_post")
+        a["latest"] = latest_metric(a["platform"], ss)
+        a["snapshots"] = ss
+        a["collections"] = [{**{k: v for k, v in cl.items() if k != "media_account_id"},
+                             "completeness": COMPLETENESS_LABEL.get(cl["completeness"], cl["completeness"])}
+                            for cl in colls if cl["media_account_id"] == a["account_id"]]
+    return respond({"person_id": pid, "filter": {"platform": platform or None, "month_from": month_from or None, "month_to": month_to or None},
+                    "accounts": accs, "items": items, "paging": paging(limit, offset, len(items), total)},
+                   ["latest はサイトの議員のページに出している数（X・Instagram はフォロワー、YouTube は登録者、それ以外は投稿の数。as_of の時点）です。"
+                    "snapshots はその時点ごとの値で、数の無い媒体（LINE など）は空です。verified_how は本人のアカウントと判断した根拠です。",
+                    "items は X の月ごとの投稿の数（post_type ごと。全部＝すべての投稿）で、is_partial が true の月は月の一部の数です。"
+                    "収集した範囲の数で、議員の比較に使う際は collections（確認した期間。確認済み・一部・未確認）を添えてください。",
+                    "投稿の本文は返しません（出典の URL で確認してください）。"])
+
+
+# ----------------------------------------------------------------- 数え方・掲載の方針（サイトの「このサイトについて」）
+# サイトの「このサイトについて」（ui/site_v1/src/components/AboutPage.js）の文。サイトの文を変えたらここも合わせる。
+# ご利用にあたっては NOTICE、議会の外の活動の数え方は DB の rubric_version（今の版）、出典を確認できた範囲は media_collection から作る（サイトと同じ）
+ABOUT_SECTIONS: list[tuple[str, list[str]]] = [
+    ("運営", ["運営者：NanaP Oda（note・X）",
+              "訂正・削除の申し出：当面、X のダイレクトメッセージ（@NanapOda1989）でお受けします。"]),
+    ("掲載の方針", [
+        "掲載する事実には出典へのリンクを付けています。",
+        "公式記録から算出・推定した値は「導出値」、本人の記載によるものは「本人の申告」と表示します。",
+        "不明な事項は「未確認」とし、推測では補いません。各議員のページの「未確認事項」に掲載しています。",
+        "分野・テーマの分類と、議会外の活動の数え方は本サイト独自の暫定の基準です。全議員に同じ基準を適用し、変更時は版を改めて前の版の結果も残します。",
+        "公約の達成度の評価は、基準を検討中のため行っていません。",
+        "議案の要旨等、区議会の記載をそのまま用いた部分は、本サイトのデータのライセンスの対象外です。",
+        "会議録の原文（発言の文章）は各発言者の著作物であり、著作権法第40条第1項により利用しています。本サイトのデータのライセンスは及びません。",
+        "議員の一覧は議席番号順です。",
+        "中央区の基本情報の23区を比べる表とグラフでは、区の名前の末尾の「区」を省いています（港区・北区を除く）。「区部」は特別区（23区）の区域全体の値で、出典の統計の表記です。"]),
+    ("公約・X の投稿・会議録・写真の扱い", [
+        "公約：本人の文書の原文のまま掲載し、要約・加筆・再構成はしません。選挙公報からは、候補者ごとの掲載のうち公約の部分を抜粋して掲載しています。抜粋の場合はその旨を記し、全文の出典にリンクします。本人から削除の申し出があった場合は、原文を外して出典へのリンクのみとします。",
+        "X の投稿：活動等の確認に用い、投稿へのリンクのみ掲載します。本文は掲載しません。",
+        "質問・答弁の原文：中央区議会の会議録から引用しています。各発言者の著作物であり、著作権法第40条第1項により利用しています。会議録は埋め込まず、中央区議会ホームページにリンクしています。本サイトのデータのライセンスの対象外であり、配布データには含めません。",
+        "写真：中央区議会ホームページの議員名簿に掲載されている写真を、出所を明記して表示しています。写真には手を加えていません。配布データには含めません。削除のご依頼があれば速やかに取り下げます。写真は MCP では返しません（サイトの議員のページで参照できます）。"]),
+    ("発言の数え方", [
+        "一般質問：本会議での一般質問・代表質問を、区議会の質問事項一覧に載った回ごとに1件（再質問と答弁を含む）として数えています。",
+        "委員会での質疑：委員会（予算・決算特別委員会を含む）での質疑・意見と本会議での討論を、本人の発言から他の議員が発言するまでを1件として数えています。議事進行に関する定型の発言（動議、資料要求の申し出等）は含みません。",
+        "「前の任期」は、現在の任期より前の任期の合計です。前の任期に区議会議員として在職していない議員は、0件ではなく「—」と表示します。"]),
+    ("議案への賛否の導出", [
+        "区議会は、議案ごとの賛否を会派単位で公表しています。議員個人の賛否は、議決日の所属会派の賛否と、会議録の出席の記録から導いた値（導出値）です。",
+        "全会一致の議決は、会議録で出席を確認できた議員を「賛成」、欠席を確認できた議員を「欠席」とします。出席を確認できない場合は「全会一致（出席未確認）」と表示します。",
+        "会議録に個人名の記録がある場合（退席・除斥等）や本人の申告がある場合は、その記録を優先します。",
+        "議決日の所属会派を特定できない場合は「会派は不確定」と表示します。"]),
+    ("請願の紹介議員", [
+        "区議会の請願の一覧には、紹介議員が記載されていません。本サイトでは、会議録で紹介議員として言及された議員を紹介議員として掲載しています。",
+        "言及には、本人の発言（「紹介議員として」等）、他の発言者が名前を挙げたもの、委員長の報告による紹介議員の追加を含みます。委員長が紹介議員に趣旨の説明を求め、その議員が説明した記録（議事の流れ）も含みます。",
+        "紹介議員を取り消した旨の委員長の報告がある議員は、掲載しません。件数にも含めません。",
+        "会議録に紹介議員の言及を確認できない請願は「確認できていない」と表示します。紹介議員がいないという意味ではありません。",
+        "会議録では「紹介議員を代表して」等として一部の議員の名前しか出ないことがあり、掲載の議員が紹介議員の全員とは限りません。議員ごとの件数は実際より少ないことがあります。",
+        "議員ごとの件数は請願の受理日の任期で数えます。2つの委員会に付託された請願は1件と数えます。在職していない任期は「—」と表示します。",
+        "対象は平成23年5月以降に受理された請願です。"]),
+    ("立候補予定者", [
+        "政党が公式に発表した公認・推薦・支持のみを掲載しています。報道・SNS・本人の発信は掲載の根拠としていません。",
+        "立候補の届出ではありません。届出は告示日に行われます。",
+        "政党の機関紙（公明新聞など）に掲載された公認の発表も、政党の公式の発表として扱います。",
+        "政党ごとの発表の状況には、中央区の立候補予定者の発表が見つかっていない政党も掲載しています。",
+        "年齢・職業・現新の別は、発表の記載のとおりです。写真・生年月日・経歴は掲載しません。"]),
+    ("区長の記録", [
+        "約束：1期目は2019年の中央区長選挙の選挙公報の本文です。2023年の中央区長選挙は無投票だったため、2期目は就任あいさつ（2023年4月27日、区のページ）で選挙中の約束として挙げた分野としています。",
+        "約束の「その後の記録」は、区長の所信表明（会議録）と区の発表から、約束の分野に触れた記録を日付の順に並べたものです。評価・判定はしていません。",
+        "議会での答弁：会議録で話し手が区長の発言のある質疑を数えています。副区長・部長などの答弁は数えていません。対象は2019年5月以降の会議です。",
+        "区長が出した議案：会期の年ごとに数えています。全会一致でなかった議決が1つでもある議案を「全会一致でなかった」としています。",
+        "区長交際費：区が公表している集計表の件数と金額です。令和元年度は2019年4月27日（就任の日）から、年度の途中の年は集計表の月までの値です。",
+        "得票率：得票 ÷ 候補者の得票の合計 × 100 で計算した値です（小数第2位まで）。",
+        "推薦：2019年の選挙公報の候補者の欄の記載です。政党の発表ではありません。",
+        "区長と区長選挙の候補者は、議員の一覧・人数には含めていません。"]),
+    ("データの収集（収集元と主な内容）", [
+        "中央区議会ホームページ（会議録を含む）：議員名簿、会派、委員会、議決結果と会派別の賛否、請願の件名と審査結果、一般質問、会議録（質問・答弁の原文、出欠、請願の紹介議員）、政務活動費の収支報告書",
+        "中央区議会ホームページ（議員名簿）：議員の写真",
+        "中央区選挙管理委員会（中央区ホームページ）：選挙結果、選挙の記録、選挙公報（公約の原文）",
+        "議員本人の公式サイト・ブログ：経歴、連絡先、活動記録、公約、写真",
+        "議員本人の X（旧 Twitter）：活動の日付・種類",
+        "インターネットアーカイブ（Wayback Machine）：現在は削除されている過去のページ",
+        "総務省・東京都選挙管理委員会：選挙の期日・定数",
+        "各政党の公式サイト（本部・都連・地域の支部）・機関紙の電子版：立候補予定者（公認・推薦・支持）の発表",
+        "年齢は、基準日時点の満年齢を生年月日から計算しています。"]),
+    ("訂正・削除の申し出", [
+        "訂正・削除のお申し出は、当面、X のダイレクトメッセージ（@NanapOda1989）でお受けします。訂正した場合は、その内容と理由を各議員のページの「訂正」の欄に記録します。選挙期間中（告示日から投票日の前日まで）の削除のお申し出には、24時間以内に対応します。"]),
+    ("選挙期間中の取り扱い", [
+        "投票日には候補者の情報を更新しません（前日までの情報はそのまま表示します）。",
+        "本サイトは、特定の候補者への投票を依頼するものではありません。",
+        "選挙に関する正式なお知らせは、中央区選挙管理委員会（中央区ホームページの「選挙」）でご確認ください。https://www.city.chuo.lg.jp/kusei/senkyo/index.html"]),
+    ("データの提供", [
+        "配布可能な部分のみを書き出したデータを提供する予定です（提供場所とライセンスは公開時に決定します）。公約の原文・会議録の原文（発言の文章）・写真・X の投稿本文は含めず、取得先（URL・ページ・番号）を記載します。"]),
+]
+RULE_TOPICS = {
+    "活動の数え方": "議会の外の活動の数え方の本文（今の版。version で前の版）と版の一覧",
+    "発言の数え方": "一般質問・委員会での質疑の数え方と、会議録の対象の期間",
+    "このサイトについて": "ご利用にあたって・運営・掲載の方針・公約などの扱い・賛否の導出・請願・立候補予定者・区長の記録・データの収集・訂正・選挙期間中の取り扱い",
+    "出典を確認できた範囲": "議会の外の活動の確認に用いた本人の発信を、議員・媒体ごとに確認できた期間（今の議員。議席の順）",
+    "分類のタグ": "公約の分野・テーマのタグの一覧と定義（get_pledges の field・theme）",
+    "列のライセンス": "データのライセンスの対象外の列と、配り方",
+    "訂正": "訂正の記録",
+}
+COVER_COLS = (("web", "公式サイト"), ("blog", "ブログ"), ("x", "X"), ("other", "その他"))
+
+
+def rubric_lines(body: str | None) -> list[str]:
+    return [ln for ln in (body or "").splitlines() if ln.strip()]
+
+
+def rubric_label(body: str | None, version: str) -> str:
+    head = (body or "").splitlines()[0] if body else ""
+    m = re.search(r"（([^）]*)）\s*$", head)
+    return m.group(1) if m else version
+
+
+def cover_spans(rs: list[dict]) -> list[dict]:
+    """確認できた期間（未確認は除く）。続いている期間で、確認の仕方が同じものはつなぐ（サイトの「このサイトについて」と同じ）"""
+    out: list[dict] = []
+    for r in sorted((r for r in rs if r["completeness"] != "未取得"), key=lambda r: (r["from_date"], r["to_date"])):
+        part = r["completeness"] != "取り切った"
+        if out and out[-1]["partial"] == part and \
+                (datetime.date.fromisoformat(r["from_date"]) - datetime.date.fromisoformat(out[-1]["to"])).days <= 1:
+            out[-1]["to"] = max(out[-1]["to"], r["to_date"])
+        else:
+            out.append({"from": r["from_date"], "to": r["to_date"], "partial": part})
+    return out
+
+
+@mcp.tool(annotations=READ_ONLY)
+def get_rules(
+    topic: Annotated[Literal["", "活動の数え方", "発言の数え方", "このサイトについて", "出典を確認できた範囲", "分類のタグ", "列のライセンス", "訂正"],
+                     Field(description="説明の項目（空なら項目の一覧）")] = "",
+    version: Annotated[str, Field(max_length=8, description="活動の数え方の版の ID（例 RV0007）。空なら今の版")] = "",
+    limit: Limit = 50,
+    offset: Offset = 0,
+) -> dict[str, Any]:
+    """サイトの説明と数え方：議会の外の活動の数え方（今の版と前の版）・発言の数え方・「このサイトについて」の文（掲載の方針・賛否の導出・請願・
+    立候補予定者・区長の記録・訂正の窓口など）・出典を確認できた範囲・公約の分類のタグ・列のライセンス・訂正の記録。一覧の項目はページ送り"""
+    if version and topic != "活動の数え方":
+        raise ToolError("version は topic=\"活動の数え方\" と一緒に指定してください")
+    with _Query() as c:
+        if not topic:
+            return respond({"topics": [{"topic": k, "about": v} for k, v in RULE_TOPICS.items()]},
+                           ["topic を指定すると、その項目の本文・一覧を返します。"])
+        if topic == "活動の数え方":
+            vs = rows(c, """SELECT rv.id, rv.version, rv.status, rv.supersedes_id, rv.body FROM rubric_version rv
+                             WHERE rv.rubric_id = (SELECT rubric_id FROM rubric_version WHERE id = ?) ORDER BY rv.id""", [ACTIVITY_RV])
+            vid = version or ACTIVITY_RV
+            if vid not in {v["id"] for v in vs}:
+                raise ToolError(f"該当する活動の数え方の版がありません: {vid[:10]}（版の ID は versions を参照）")
+            cur = next(v for v in vs if v["id"] == vid)
+            r = rows(c, "SELECT r.name, r.purpose FROM rubric r JOIN rubric_version rv ON rv.rubric_id = r.id WHERE rv.id = ?", [vid])[0]
+            counts = {x["verdict"]: x["n"] for x in rows(c, "SELECT verdict, count(*) AS n FROM activity_judgment WHERE rubric_version_id = ? GROUP BY verdict", [vid])}
+            body = {"topic": topic, "rubric": {"id": vid, "name": r["name"], "purpose": r["purpose"], "label": rubric_label(cur["body"], cur["version"]),
+                                               "status": cur["status"], "is_current": vid == ACTIVITY_RV, "supersedes_id": cur["supersedes_id"],
+                                               "verdict_counts": counts, "lines": rubric_lines(cur["body"])},
+                    "versions": [{"id": v["id"], "label": rubric_label(v["body"], v["version"]), "status": v["status"],
+                                  "supersedes_id": v["supersedes_id"], "is_current": v["id"] == ACTIVITY_RV} for v in vs]}
+            return respond(body, ["数え方は運営者が定めた暫定の基準で、全議員に同じ基準を当てています。版を改めた時は前の版の判定も残しています（get_member_activities は今の版）。",
+                                  "verdict_counts はその版の判定の数（全員）です。status の「案」は暫定の版であることを示します。"])
+        if topic == "発言の数え方":
+            rv = rows(c, "SELECT rv.id, rv.version, rv.status, rv.body FROM rubric_version rv WHERE rv.id = 'RV0003'")
+            mt = rows(c, "SELECT name, unit, definition FROM metric ORDER BY id")
+            sp = c.execute("SELECT min(m.held_on), max(m.held_on) FROM speech s JOIN meeting m ON m.id = s.meeting_id").fetchone()
+            lines = list(dict(ABOUT_SECTIONS)["発言の数え方"])
+            if sp[0]:
+                lines.append(f"対象は{int(sp[0][:4])}年{int(sp[0][5:7])}月以降の会議です。")
+            return respond({"topic": topic, "lines": lines, "minutes_from": sp[0], "minutes_to": sp[1],
+                            "rubric": ({"id": rv[0]["id"], "label": rubric_label(rv[0]["body"], rv[0]["version"]), "status": rv[0]["status"],
+                                        "lines": rubric_lines(rv[0]["body"])} if rv else None),
+                            "metrics": mt},
+                           [NOTE_SPEECH_COUNT, NOTE_PROCEDURAL])
+        if topic == "このサイトについて":
+            secs = [{"heading": "ご利用にあたって", "lines": SITE_DISCLAIMER}] + [{"heading": h, "lines": ls} for h, ls in ABOUT_SECTIONS]
+            sp = c.execute("SELECT min(m.held_on) FROM speech s JOIN meeting m ON m.id = s.meeting_id").fetchone()[0]
+            return respond({"topic": topic, "sections": secs, "site": SITE_URL + "/about.html", "minutes_from": sp},
+                           ["サイトの「このサイトについて」の文です（議会の外の活動の数え方は topic=\"活動の数え方\"、出典を確認できた範囲は topic=\"出典を確認できた範囲\"）。"
+                            "データの時点は data_version・data_built_at です。"])
+        if topic == "出典を確認できた範囲":
+            mem = rows(c, """SELECT o.person_id, o.display_name, o.seat_number FROM v_person_overview o WHERE o.is_incumbent
+                              ORDER BY COALESCE(o.seat_number, 99), o.person_id""")
+            rs = rows(c, """SELECT ma.person_id, ma.platform, mc.from_date, mc.to_date, mc.completeness
+                              FROM media_collection mc JOIN media_account ma ON ma.id = mc.media_account_id
+                             ORDER BY ma.person_id, ma.platform, mc.from_date, mc.to_date""")
+            sp = c.execute("SELECT min(m.held_on) FROM speech s JOIN meeting m ON m.id = s.meeting_id").fetchone()[0]
+            items = []
+            for m in mem[offset:offset + limit]:
+                mine = [r for r in rs if r["person_id"] == m["person_id"]]
+                cols = {}
+                for k, label in COVER_COLS:
+                    sel = [r for r in mine if (r["platform"] == k if k != "other" else r["platform"] not in ("web", "blog", "x"))]
+                    cols[label] = cover_spans(sel)
+                items.append({**m, "spans": cols})
+            return respond({"topic": topic, "items": items, "paging": paging(limit, offset, len(items), len(mem))},
+                           [f"議会の外の活動の確認に用いた本人の発信について、確認できた期間を媒体ごとに示します。partial が true は期間内の一部の記事・投稿のみを確認したもの、"
+                            f"空の一覧は確認していないもの（未確認）です。会議録・区議会の記録は、全議員について{sp[:7] if sp else ''}以降を対象としています。",
+                            "件数は本人の発信量と確認できた範囲に左右されるため、議員間の比較には適しません。媒体ごとの期間の詳細は get_media_stats で参照できます。"])
+        if topic == "分類のタグ":
+            total = c.execute("SELECT count(*) FROM pledge_tag").fetchone()[0]
+            items = rows(c, "SELECT name, kind, field, definition FROM pledge_tag ORDER BY CASE kind WHEN '分野' THEN 0 ELSE 1 END, seq, name LIMIT ? OFFSET ?",
+                         [limit, offset])
+            return respond({"topic": topic, "items": items, "paging": paging(limit, offset, len(items), total)},
+                           ["公約の項目の分野（field）・テーマ（theme）は、運営者がこのタグの定義で付けた分類です（get_pledges の query で絞り込めます）。"
+                            "kind がテーマのタグの field は、そのテーマの属する分野です。"])
+        if topic == "列のライセンス":
+            total = c.execute("SELECT count(*) FROM column_license WHERE schema_name <> 'priv'").fetchone()[0]
+            items = rows(c, """SELECT table_name, column_name, distribution, permission_kind, license_note, pointer FROM column_license
+                                WHERE schema_name <> 'priv' ORDER BY table_name, column_name LIMIT ? OFFSET ?""", [limit, offset])
+            return respond({"topic": topic, "items": items, "paging": paging(limit, offset, len(items), total)},
+                           ["データのライセンスの対象外の列（著作物・区議会の記載のままの文など）と、配り方・取れる場所です。ここに無い列はデータのライセンスの対象です"
+                            "（データ全体のライセンスは公開の時に決めます）。個人の情報（訂正を頼んだ人の名前・連絡先など）は、サイトにもデータにも出しません。"])
+        total = c.execute("SELECT count(*) FROM correction").fetchone()[0]
+        items = rows(c, """SELECT corrected_at, target_table, target_id, target_column, old_value, new_value, reason, source_id
+                             FROM correction ORDER BY corrected_at DESC, id DESC LIMIT ? OFFSET ?""", [limit, offset])
+        return respond({"topic": topic, "items": items, "paging": paging(limit, offset, len(items), total)},
+                       ["訂正の記録（訂正した日・対象・内容・理由）です。訂正を頼んだ人の名前・連絡先は返しません。"]
+                       + ([] if total else ["訂正の記録はまだありません。"]))
 
 
 NOTE_STAT = ("統計の値は、区・東京都・国などの公的な統計の出典の表に載っている値です（出典は sources の URL・取得日）。"
