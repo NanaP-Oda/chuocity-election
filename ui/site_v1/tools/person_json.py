@@ -720,6 +720,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         preface = [text_row(t) for p in its if p["kind"] != "公約" for t in ptexts[p["id"]]]
         main_items = [p for p in its if p["kind"] == "公約"]
         doc_count = Counter(t["source_id"] for p in main_items for t in ptexts[p["id"]])
+        if not main_items:  # 公約の項目が無く前文だけの選挙（12/19 B20：P0019 の 2023 年）は、前文の文書を 0 項目で載せる
+            doc_count = Counter({t["source_id"]: 0 for p in its for t in ptexts[p["id"]]})
         docs = [{"source_id": S(sid)[0], "title": pdocs[sid]["title"], "publisher": pdocs[sid]["publisher_short"] or pdocs[sid]["publisher"],
                  "items": n} for sid, n in sorted(doc_count.items(), key=lambda x: -x[1])]
         groups = {}  # 文書の見出しごと（初めて出た順）。分野・テーマのタグは項目の field・theme
