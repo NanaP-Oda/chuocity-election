@@ -178,6 +178,12 @@ CALLS = [
     ("get_member_activities", {"person_id": "P0025", "verdict": "数える", "year": 2024, "limit": 50, "offset": 100}),
     ("get_member", {"person_id": "P0013"}),
     ("get_member_activities", {"person_id": "P0013", "verdict": "数える", "year": 2025, "limit": 50}),
+    # 12/18 B14（X の 12/18 の取得を統合。P0030 2023-05-01〜2024-07-10・P0027 2023-10-26〜2025-02-14。第5版）：P0027 258→493・P0030 142→151。
+    # P0030 は今の任期の X を読み終えた（X の範囲はどれも 確認済み）。P0030 の 2023 年の数える 42 件に B14 の 5、2024 年は 60→64。
+    # P0027 の 2024 年の数える 173 件はどれも B14 の活動。2025 年は 113→129（新しい 16 は 2025-01-03〜02-08 で 114〜129 件目）
+    ("get_member_activities", {"person_id": "P0030", "verdict": "数える", "year": 2023, "limit": 50}),
+    ("get_member_activities", {"person_id": "P0027", "verdict": "数える", "year": 2024, "limit": 50}),
+    ("get_member_activities", {"person_id": "P0027", "verdict": "数える", "year": 2024, "limit": 50, "offset": 150}),
 ]
 
 # 断るべき呼び出しのうち、断りの文に行き先の ID を添えるもの（12/16 R46K）。断らない・行き先が無いと NG
@@ -201,9 +207,15 @@ P0014_B12_COUNTED = {"AC005790", "AC005819", "AC005821"}
 # 12/18 B13 の第5版で数えるにしたもの（理由は「集まりへの出席」か「催し・集まりへの参加・来場」で始まる）
 B13_G = "地域や団体の総会・懇親会などの集まりへの出席のため、件数に含めています。"
 B13_E = "地域や団体の催し・集まりへの参加・来場のため、件数に含めています。"
-# P0027 の 2025 年の数える 113 件のうち 101〜113 件目（offset 100。2025-02-14〜03-06 ごろ。B10 の古い 5・B11 の 5・B12 の 3）
+# P0027 の 2025 年の数える 113 件のうち 101〜113 件目（offset 100。2025-02-14〜03-06 ごろ。B10 の古い 5・B11 の 5・B12 の 3）。
+# 12/18 B14 で 129 件になり、offset 100 の一覧はこの 13 と P0027_B14_COUNTED_2025 の 16
 P0027_2025_TAIL = {"AC007342", "AC007333", "AC007332", "AC007330", "AC007328", "AC007429", "AC007428", "AC007426",
                    "AC007425", "AC007424", "AC007423", "AC007422", "AC007421"}
+# 12/18 B14 の新しい数える（P0030 の 2023 年 5・2024 年 4。P0027 の 2025 年 16〈2025-01-03〜02-08。2025 年の 114〜129 件目〉）
+P0030_B14_COUNTED_2023 = {"AC007770", "AC007771", "AC007774", "AC007776", "AC007777"}
+P0030_B14_COUNTED_2024 = {"AC007783", "AC007785", "AC007789", "AC007791"}
+P0027_B14_COUNTED_2025 = {"AC007746", "AC007747", "AC007748", "AC007750", "AC007751", "AC007753", "AC007754", "AC007757",
+                          "AC007758", "AC007759", "AC007760", "AC007761", "AC007764", "AC007765", "AC007766", "AC007767"}
 RUBRIC_ID, RUBRIC_LABEL = "RV0007", "暫定版 第5版・2026年12月"
 
 
@@ -218,16 +230,20 @@ EXPECT = {
     ("get_member_activities", "P0016"): lambda b: b["summary"]["total_counted"] == 224,
     ("get_member_activities", "P0020"): lambda b: (b["summary"]["total_counted"] == 4 and b["summary"]["total_judged"] == 10
                                                    and b["paging"]["total"] == 10),
-    # P0027 は 5 回呼ぶ（保留 2022・参考（公務）・数える 2026・数える 2025 の 2 ページ）。どれも数えた計は 224（12/16 R49 で 50→54、12/16 B8 で 178、12/16 B8K で 194、12/17 B10 で 214、12/17 B11 で 219、12/18 B12 で 224、12/18 B13 で 258）、一覧は絞った判定だけ。
+    # P0027 は 5 回呼ぶ（保留 2022・参考（公務）・数える 2026・数える 2025 の 2 ページ）。どれも数えた計は 224（12/16 R49 で 50→54、12/16 B8 で 178、12/16 B8K で 194、12/17 B10 で 214、12/17 B11 で 219、12/18 B12 で 224、12/18 B13 で 258、12/18 B14 で 493）、一覧は絞った判定だけ。
     # 参考（公務）は 12/16 B8 の 5 件（副議長の時の 1 と、議長の在任中の委員会の視察など 4。議長として行った公務ではない）、
     # 数える 2026 には議長の公務 4 件（理由に「議長として」）。数え方は第5版（RV0007。12/16 R49K で第3版、12/18 B12 で第4版、12/18 B13 で第5版に版を改めた）
     ("get_member_activities", "P0027"): lambda b: (
-        b["summary"]["total_counted"] == 258 and all(i["verdict"] == b["filter"]["verdict"] for i in b["items"])
+        b["summary"]["total_counted"] == 493 and all(i["verdict"] == b["filter"]["verdict"] for i in b["items"])
+        # 12/18 B14：X の範囲に 2023-10-26 より前の 未確認 が残る
+        and {c["completeness"] for c in b["collections"] if c["platform"] == "x"} >= {"確認済み", "未確認"}
         and b["summary"]["rubric"]["id"] == RUBRIC_ID and b["summary"]["rubric"]["label"] == RUBRIC_LABEL
         and any("招かれて、または議員として訪れた催し" in n for n in b["notes"])
         and any("出向いたこと自体" in n for n in b["notes"])
         and (b["filter"]["verdict"] != "参考（公務）"
-             or {i["activity_id"] for i in b["items"]} == {"AC006840", "AC007051", "AC007052", "AC007053", "AC007054"})
+             # 12/18 B14：2024 年の委員会の視察 3（AC007653・AC007656・AC007699）を足して 8
+             or {i["activity_id"] for i in b["items"]} == {"AC006840", "AC007051", "AC007052", "AC007053", "AC007054",
+                                                         "AC007653", "AC007656", "AC007699"})
         and (b["filter"]["verdict"] != "数える" or b["filter"].get("year") != 2026
              or {i["activity_id"] for i in b["items"] if "議長として" in (i["reason"] or "")}
              == {"AC006391", "AC006394", "AC006406", "AC006422"})
@@ -237,12 +253,18 @@ EXPECT = {
         # 51〜100 件目に B10 の 20・B11 の 3（03-02・03-01・02-22）・B12 の AC007360、101〜105 件目（offset 100）は 2025-02-14〜02-21 の 5 件
         # 12/18 B13：2025 年は 113 件（第5版で 8 を数えるに）。51〜100 件目に B10 の 15 と B12 の AC007360、101〜113 件目は P0027_2025_TAIL
         and (b["filter"].get("year") != 2025
-             or (b["paging"]["total"] == 113 and not any("議長として" in (i["reason"] or "") for i in b["items"])
+             # 12/18 B14：2025 年は 129 件。101〜129 件目は P0027_2025_TAIL と B14 の 16
+             or (b["paging"]["total"] == 129 and not any("議長として" in (i["reason"] or "") for i in b["items"])
                  and (b["paging"]["offset"] != 50
                       or ((P0027_B10_COUNTED - P0027_2025_TAIL) | {"AC007360"}) <= {i["activity_id"] for i in b["items"]})
                  and (b["paging"]["offset"] != 100
-                      or {i["activity_id"] for i in b["items"]} == P0027_2025_TAIL)))),
-    ("get_member", "P0027"): lambda b: b["member"]["counts"]["activities_counted"] == 258,
+                      or {i["activity_id"] for i in b["items"]} == P0027_2025_TAIL | P0027_B14_COUNTED_2025)))
+        # 12/18 B14：2024 年の数える 173 件はどれも B14 の活動（AC007466〜AC007769）。151〜173 件目は 2024 年の初めの 23 件
+        and (b["filter"].get("year") != 2024
+             or (b["paging"]["total"] == 173
+                 and all("AC007466" <= i["activity_id"] <= "AC007769" for i in b["items"])
+                 and len(b["items"]) == {0: 50, 150: 23}[b["paging"]["offset"]]))),
+    ("get_member", "P0027"): lambda b: b["member"]["counts"]["activities_counted"] == 493,
     ("get_member_activities", "P0001"): lambda b: b["paging"]["total"] == 132 and all(i["place"] is None for i in b["items"]),
     ("get_member_petitions", "P0035"): lambda b: b["counts"]["前の任期"] == 1,
     ("get_member", "P0035"): lambda b: len(b["member"]["candidacies"]) == 2,
@@ -275,7 +297,7 @@ EXPECT = {
     ("get_member", "P0025"): lambda b: b["member"]["counts"]["activities_counted"] == 299,
     ("get_member", "P0026"): lambda b: b["member"]["counts"]["activities_counted"] == 33,
     ("get_member", "P0029"): lambda b: b["member"]["counts"]["activities_counted"] == 110,
-    ("get_member", "P0030"): lambda b: b["member"]["counts"]["activities_counted"] == 142,
+    ("get_member", "P0030"): lambda b: b["member"]["counts"]["activities_counted"] == 151,
     ("get_member", "P0013"): lambda b: b["member"]["counts"]["activities_counted"] == 483,
     ("get_member_activities", "P0013"): lambda b: (b["summary"]["total_counted"] == 483 and b["summary"]["rubric"]["id"] == RUBRIC_ID
                                                    and all(i["verdict"] == "数える" for i in b["items"]) and any(b13(i) for i in b["items"])),
@@ -287,8 +309,9 @@ EXPECT = {
     # 12/17 B9 で 90→95。数える 2026 の一覧（16 件）に B9 の 5 件。12/17 B10 で 110（2026 年は 19 件に B10 の 3 件、2025 年は 16 件に B10 の 12 件）
     # 12/17 B11 で 118（2024 年は 50 件に B11 の 8 件。2025・2026 年は変わらない）
     # 12/18 B13 で 142（2026 年 20→28〈月島の上映会 AC007267 を含む〉・2025 年 16→17・2024 年 50→60）
-    ("get_member_activities", "P0030"): lambda b: (b["summary"]["total_counted"] == 142
-                                                   and {c["completeness"] for c in b["collections"] if c["platform"] == "x"} >= {"確認済み", "未確認"}
+    # 12/18 B14 で 151（2023 年 42 件に B14 の 5・2024 年 60→64）。今の任期の X を読み終えたので X の範囲はどれも 確認済み
+    ("get_member_activities", "P0030"): lambda b: (b["summary"]["total_counted"] == 151
+                                                   and {c["completeness"] for c in b["collections"] if c["platform"] == "x"} == {"確認済み"}
                                                    and (b["filter"].get("year") != 2026
                                                         or (b["paging"]["total"] == 28 and all(i["verdict"] == "数える" for i in b["items"])
                                                             and {"AC007294", "AC007304", "AC007311", "AC007319", "AC007322",
@@ -298,8 +321,12 @@ EXPECT = {
                                                         or (b["paging"]["total"] == 17 and all(i["verdict"] == "数える" for i in b["items"])
                                                             and P0030_B10_COUNTED_2025 <= {i["activity_id"] for i in b["items"]}))
                                                    and (b["filter"].get("year") != 2024
-                                                        or (b["paging"]["total"] == 60 and all(i["verdict"] == "数える" for i in b["items"])
-                                                            and P0030_B11_COUNTED_2024 <= {i["activity_id"] for i in b["items"]}))),
+                                                        or (b["paging"]["total"] == 64 and all(i["verdict"] == "数える" for i in b["items"])
+                                                            and (P0030_B11_COUNTED_2024 | P0030_B14_COUNTED_2024) <= {i["activity_id"] for i in b["items"]}))
+                                                   and (b["filter"].get("year") != 2023
+                                                        or (b["paging"]["total"] == 42 and all(i["verdict"] == "数える" for i in b["items"])
+                                                            and P0030_B14_COUNTED_2023 <= {i["activity_id"] for i in b["items"]}
+                                                            and any(i["activity_id"] in P0030_B14_COUNTED_2023 and b13(i) for i in b["items"])))),
     ("get_member", "P0016"): lambda b: (b["member"]["counts"]["activities_counted"] == 224
                                         and any(r.get("date_source_ids") for a in b["member"]["affiliations"] for r in a["roles"])
                                         and any(m.get("date_source_ids") for m in b["member"]["committees"])),
