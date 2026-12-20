@@ -207,6 +207,14 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         birth_text = None
     if birth_text and person["birth_estimated"] and "推定" not in birth_text:
         birth_text += "（推定）"
+    # 生年月日を、本人が書いた日付と年齢などから論理的に確定した時（12/20 B22。fact_source の birth・根拠 で注に「論理的に確定」）：
+    # その根拠を出典の先頭に、確定の事情（person.birth_text の括弧の中）を年齢のバルーンに出す。ほかの人の出典の並びは変えない
+    birth_fs = [f for f in fs_person if f["target_column"] == "birth"]
+    confirmed = [f["source_id"] for f in birth_fs if f["role"] == "根拠" and "論理的に確定" in (f["note"] or "")] if bd else []
+    birth_ids = ([*confirmed, person["source_id"], *[f["source_id"] for f in birth_fs]] if confirmed
+                 else [person["source_id"], *[f["source_id"] for f in birth_fs]])
+    m_basis = re.search(r"（([^（）]*確定[^（）]*)）$", person["birth_text"] or "") if confirmed else None
+    birth_basis = m_basis.group(1) if m_basis else None
 
     terms = db.q("select * from pub.term where person_id=%s order by start_earliest", (pid,))
     cur_term = next((t for t in terms if t["is_ongoing"]), terms[-1])
@@ -278,7 +286,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "name": ov["display_name"],
             "name_kana": ov["display_kana"],
             "birth_date": iso(bd),
-            "birth_source_ids": S(person["source_id"], *[f["source_id"] for f in fs_person if f["target_column"] == "birth"]),
+            "birth_source_ids": S(*birth_ids),
+            "birth_basis": birth_basis,
             "age": age,
             "age_range": age_range,
             "birth_text": birth_text,

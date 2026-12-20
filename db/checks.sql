@@ -606,7 +606,7 @@ UNION ALL SELECT '政党の行（あたらしい党＋収集F の 9）・届出�
      FROM candidacy c)
 UNION ALL SELECT '届出党派の行と、つないだ政党の名前が同じ', '0',
   (SELECT count(*)::text FROM candidacy c JOIN org o ON o.id = c.filed_party_org_id WHERE o.name <> c.filed_party)
-UNION ALL SELECT '生年月日が日まで分かる人は、どの届出の年齢とも合う（P0001・収集E の分・収集F の 4人・H の 2人・12/10 I の P0020〈政党のページ〉で 14人）', '14|0',
+UNION ALL SELECT '生年月日が日まで分かる人は、どの届出の年齢とも合う（P0001・収集E の分・収集F の 4人・H の 2人・12/10 I の P0020〈政党のページ〉で 14人。12/20 B22 の P0006〈本人のブログの日付と年齢から確定〉で 15人）', '15|0',
   (SELECT count(DISTINCT p.id) || '|' || count(*) FILTER (WHERE date_part('year', age(e.vote_date, p.birth_earliest)) <> c.age)
      FROM person p JOIN candidacy c ON c.person_id = p.id JOIN election e ON e.id = c.election_id
     WHERE p.birth_earliest = p.birth_latest AND c.age IS NOT NULL)
@@ -661,12 +661,12 @@ UNION ALL SELECT 'OI0038（X の未取得）は残りの範囲（12/10 B3 の後
 --   月日まで出すのは本人か公的な資料が月日まで公開している人だけ。ほかは年・月までの幅（年齢から数えた幅は推定）
 -- =====================================================================
 INSERT INTO chk (name, expected, actual)
-SELECT '現職の生年：日まで・幅・空の人数（空は 0 人以下。12/10 I で P0020 が幅から日まで）', '14|13|0',
+SELECT '現職の生年：日まで・幅・空の人数（空は 0 人以下。12/10 I で P0020 が幅から日まで。12/20 B22 で P0006 が幅から日まで）', '15|12|0',
   (SELECT count(*) FILTER (WHERE p.birth_earliest = p.birth_latest) || '|' ||
           count(*) FILTER (WHERE p.birth_earliest < p.birth_latest) || '|' ||
           count(*) FILTER (WHERE p.birth_earliest IS NULL OR p.birth_latest IS NULL)
      FROM person p WHERE EXISTS (SELECT 1 FROM council_term t WHERE t.person_id = p.id AND t.is_ongoing))
-UNION ALL SELECT '現職の生年の幅は、どれも月の1日から月の末日まで・birth_text あり・どの届出の年齢とも食い違わない', '13|0',
+UNION ALL SELECT '現職の生年の幅は、どれも月の1日から月の末日まで・birth_text あり・どの届出の年齢とも食い違わない（12/20 B22 で P0006 が日まで）', '12|0',
   (SELECT count(DISTINCT p.id) || '|' || count(*) FILTER (WHERE
             date_part('day', p.birth_earliest) <> 1 OR p.birth_latest <> (date_trunc('month', p.birth_latest) + interval '1 month - 1 day')::date
             OR p.birth_text IS NULL
@@ -674,14 +674,14 @@ UNION ALL SELECT '現職の生年の幅は、どれも月の1日から月の末�
      FROM person p JOIN candidacy c ON c.person_id = p.id JOIN election e ON e.id = c.election_id
     WHERE p.birth_earliest < p.birth_latest AND c.age IS NOT NULL
       AND EXISTS (SELECT 1 FROM council_term t WHERE t.person_id = p.id AND t.is_ongoing))
-UNION ALL SELECT '推定の生年（年齢から数えた幅）：人数・選挙の記録の年齢の根拠が無い・note に「推定」が無い・日まで', '10|0|0|0',
+UNION ALL SELECT '推定の生年（年齢から数えた幅）：人数・選挙の記録の年齢の根拠が無い・note に「推定」が無い・日まで（12/20 B22 で P0006 が確定）', '9|0|0|0',
   (SELECT count(*) || '|' ||
           count(*) FILTER (WHERE NOT EXISTS (SELECT 1 FROM fact_source f WHERE f.target_table = 'person' AND f.target_id = p.id
                                               AND f.target_column = 'birth' AND f.source_id = 'S000026' AND f.role = '根拠')) || '|' ||
           count(*) FILTER (WHERE p.note NOT LIKE '%生まれの幅は推定%') || '|' ||
           count(*) FILTER (WHERE p.birth_earliest = p.birth_latest)
      FROM person p WHERE p.birth_estimated)
-UNION ALL SELECT '日まで出す人の出典：本人か公的機関の出典（根拠・補足）が月日を書いている（無い人の ID。P0016・P0020 は政党のページ。選挙の候補者一覧の年齢の文の日付は数えない）', '14|P0016,P0020',
+UNION ALL SELECT '日まで出す人の出典：本人か公的機関の出典（根拠・補足）が月日を書いている（無い人の ID。P0016・P0020 は政党のページ。選挙の候補者一覧の年齢の文の日付は数えない。12/20 B22 で P0006〈本人のブログ〉）', '15|P0016,P0020',
   (SELECT count(*) || '|' || coalesce(string_agg(p.id, ',' ORDER BY p.id) FILTER (WHERE NOT EXISTS (
             SELECT 1 FROM fact_source f JOIN source s ON s.id = f.source_id
              WHERE f.target_table = 'person' AND f.target_id = p.id AND f.target_column = 'birth' AND f.role IN ('根拠', '補足')
@@ -2807,6 +2807,22 @@ UNION ALL SELECT 'B21：要旨は短い中立の文（80 字以内・「」な�
   'true|0',
   (SELECT bool_and(length(summary) <= 80 AND summary NOT LIKE '%「%') FROM candidacy_intent)::text || '|' ||
   (SELECT count(*) FROM candidacy_intent WHERE summary || COALESCE(note, '') LIKE '%民間も65歳で退職%' OR summary || COALESCE(note, '') LIKE '%後継の若い方々%');
+-- =====================================================================
+-- 2-48. B22（12/20：運営者「青木さんの年齢は決めていいよ」。P0006 の生年月日を本人のブログ S013112 の「今日12月20日65歳になりました」から確定。MERGE_REPORT §66）の確かめ。
+-- =====================================================================
+INSERT INTO chk (name, expected, actual)
+SELECT 'B22：P0006 の生年月日は 1961-12-20（推定ではない・確定の注）、根拠は本人のブログ S013112（論理的に確定）、前の推定の幅の根拠 S000026 は補足に',
+  '1961-12-20|1961-12-20|false|true|S013112:根拠,S000026:補足',
+  (SELECT birth_earliest || '|' || birth_latest || '|' || birth_estimated || '|' || (birth_text LIKE '%確定%') FROM person WHERE id = 'P0006') || '|' ||
+  (SELECT string_agg(source_id || ':' || role, ',' ORDER BY role <> '根拠', id) FROM fact_source
+    WHERE target_table = 'person' AND target_id = 'P0006' AND target_column = 'birth')
+UNION ALL SELECT 'B22：確定した日は前の推定の幅（1961-04-01〜1962-04-30）の中・2026-12-20 に満 65 歳・立候補の年齢（投票日の満年齢）4 回とも合う',
+  'true|65|4|4',
+  ('1961-12-20'::date BETWEEN '1961-04-01' AND '1962-04-30')::text || '|' ||
+  extract(year FROM age('2026-12-20'::date, '1961-12-20'::date))::int || '|' ||
+  (SELECT count(*) FROM candidacy WHERE person_id = 'P0006') || '|' ||
+  (SELECT count(*) FROM candidacy c JOIN election e ON e.id = c.election_id JOIN person p ON p.id = c.person_id
+    WHERE c.person_id = 'P0006' AND c.age = extract(year FROM age(e.vote_date, p.birth_earliest))::int);
 -- =====================================================================
 -- 3. 試しの行で確かめる（最後に ROLLBACK）
 -- =====================================================================

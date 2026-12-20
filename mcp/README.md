@@ -13,7 +13,7 @@
 | 道具 | すること | 主な入力 |
 |---|---|---|
 | `search_members` | 議員（と過去の候補者）を名前・かな・会派で探す | query, current_only, faction, limit, offset |
-| `get_member` | 議員 1 人の全体（任期・立候補と得票〈その選挙の定数・候補者数・最下位当選と次点の票・投票率 election_context〉・次の選挙への本人の表明〈立候補しない旨など。政党の発表ではない candidacy_intents〉・会派と党籍〈党籍の根拠・反証・補足 facts〉・役職・経歴・委員会・連絡先（公表分）・発信媒体〈確かめ方・最新の値〉・処分〈議決と根拠〉・外部の ID・議席の番号の移り変わり・未確認事項）。counts に政務活動費の報告の数・会議の出席と欠席の数 | person_id |
+| `get_member` | 議員 1 人の全体（生年月日と根拠・補足の出典 birth_sources・任期・立候補と得票〈その選挙の定数・候補者数・最下位当選と次点の票・投票率 election_context〉・次の選挙への本人の表明〈立候補しない旨など。政党の発表ではない candidacy_intents〉・会派と党籍〈党籍の根拠・反証・補足 facts〉・役職・経歴・委員会・連絡先（公表分）・発信媒体〈確かめ方・最新の値〉・処分〈議決と根拠〉・外部の ID・議席の番号の移り変わり・未確認事項）。counts に政務活動費の報告の数・会議の出席と欠席の数 | person_id |
 | `get_member_speeches` | 議員 1 人の一般質問・委員会での質疑の一覧。先頭に件数の集計（種類 × 任期。サイトの議員のページと同じ数え方） | person_id, kind, period, date_from, date_to, limit, offset |
 | `get_member_activities` | 議員 1 人の議会の外の活動：運営者の暫定の数え方による件数（判定ごと・種類 × 年）と、活動の一覧（判定と理由・出典つき） | person_id, verdict, year, limit, offset |
 | `search_bills` | 議案・請願などを件名で探す（submitter="区長" で区長が出した議案だけ。12/18 B15） | query, year, kind, divided_only, submitter, limit, offset |

@@ -494,6 +494,9 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
         person = rows(c, "SELECT id AS person_id, display_name, display_kana, birth_earliest, birth_latest, birth_text, "
                          "birth_estimated, source_id, note FROM person WHERE id = ?", [pid])[0]
         person["birth"] = span(person, "birth")
+        # 生年月日の根拠と補足（サイトの年齢のバルーンと同じ fact_source の birth。根拠を先に。12/20 B22）
+        person["birth_sources"] = rows(c, "SELECT source_id, role, note FROM fact_source WHERE target_table = 'person' AND target_id = ? "
+                                          "AND target_column = 'birth' ORDER BY role <> '根拠', id", [pid])
         names = rows(c, "SELECT name, kind, where_seen, source_id FROM person_name WHERE person_id = ? ORDER BY kind, name", [pid])
         terms_ = rows(c, """SELECT t.id AS term_id, e.name AS election, t.start_earliest, t.start_latest, t.start_text,
                                    t.start_estimated, t.end_earliest, t.end_latest, t.end_text, t.end_estimated,
@@ -604,6 +607,7 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
                        "media_accounts": media, "external_ids": ext, "sanctions": sanctions,
                        "counts": counts, "speech_summary": speech_summary, "open_items": open_items}}
     return respond(body, ["日付を幅でしか特定できないものは「最も早い日〜最も遅い日（元の表記）」で示します。終了日はその日を含みません（任期満了が 4/30 の場合は 5/1）。",
+                          "birth は生年月日（幅でしか分からない時は幅）、birth_sources はその根拠・補足の出典と注です。",
                           "open_items は、公開情報で確認できなかった事項（未確認事項）です。不明な事項は推測で補っていません。",
                           NOTE_SPEECH_COUNT, NOTE_PROCEDURAL,
                           "counts の petitions_as_introducer は、会議録で紹介議員として言及された請願の件数（平成23年5月以降）です。",
