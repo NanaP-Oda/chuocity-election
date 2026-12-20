@@ -32,7 +32,7 @@ export function ProfileHeader(data) {
   const asOf = jaDate(data.meta?.as_of ?? "");
   const ageTip = (how) => Tip("説明", `<span class="tip__title">計算した値</span>${esc(how)}`, { wide: true });
   const age = p.age != null
-    ? `${p.age}歳 <span class="muted">（${y}年${m}月${d}日生）</span>${ageTip(`年齢＝基準日（${asOf}）時点の満年齢。生年月日（${y}年${m}月${d}日。出典の記載）から計算`)}${S(p.birth_source_ids.slice(0, 2))}`
+    ? `${p.age}歳 <span class="muted">（${y}年${m}月${d}日生）</span>${ageTip(`年齢＝基準日（${asOf}）時点の満年齢。生年月日（${y}年${m}月${d}日。${p.birth_basis ?? "出典の記載"}）から計算`)}${S(p.birth_source_ids.slice(0, 2))}`
     : p.age_range
       ? `${p.age_range.min === p.age_range.max ? p.age_range.min : `${p.age_range.min}〜${p.age_range.max}`}歳 <span class="muted">（${esc(p.age_range.birth_text ?? "")}生）</span>${ageTip(`年齢＝基準日（${asOf}）時点の満年齢。生年月日が日まで分からないため、${p.age_range.birth_text ?? "出典の記載"}のうち最も早い日と最も遅い日のそれぞれから計算した幅`)}${S(p.birth_source_ids.slice(0, 2))}`
       : Unknown();

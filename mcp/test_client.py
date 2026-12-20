@@ -569,7 +569,10 @@ EXPECT = {
     ("get_member", "P0006"): lambda b: ([(i["election_id"], i["intent"], i["status"], i["source_id"], i["stated"],
                                           [o["source_id"] for o in i["other_sources"]]) for i in b["member"]["candidacy_intents"]]
                                         == [("E2027", "立候補しない", "表明", "S013112", "2026-12-19〜2026-12-20", ["S013113"])]
-                                        and {"S013112", "S013113"} <= {s["source_id"] for s in b["sources"]}),
+                                        and {"S013112", "S013113"} <= {s["source_id"] for s in b["sources"]}
+                                        # 12/20 B22：生年月日は 1961-12-20 に確定（本人のブログ S013112 が根拠。前の推定の幅の根拠 S000026 は補足）
+                                        and b["member"]["birth"].startswith("1961-12-20（") and "確定" in b["member"]["birth"]
+                                        and [(x["source_id"], x["role"]) for x in b["member"]["birth_sources"]] == [("S013112", "根拠"), ("S000026", "補足")]),
     ("get_candidates", "P0006"): lambda b: (b["counts"]["candidates"] == 0
                                             and any("candidacy_intents" in n and "立候補しない" in n for n in b["notes"])),
     ("get_member", "P0016"): lambda b: (b["member"]["counts"]["activities_counted"] == 224
