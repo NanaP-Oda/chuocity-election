@@ -1278,3 +1278,24 @@ CREATE TABLE pub.party_announcement (
   note                    TEXT
 );
 COMMENT ON TABLE pub.party_announcement IS '政党ごとの立候補予定者の発表の状況（中央区の区議選・区長選。「発表は見つかっていない」は公認が無いという意味ではない）';
+
+-- =====================================================================
+-- N. 次の選挙への本人の表明（2026-12-20 B21）
+-- =====================================================================
+-- 議員・候補者本人が、自分のブログ・SNS・会見などで表明した「次の選挙に立候補する・しない」。
+-- 政党の発表（announced_candidate）とも、立候補の届出・結果（candidacy・candidacy_status）とも分ける。
+-- summary はこちらで書いた要旨（本人の文を長く写さない）。表明を取り消したら行を消さず status を「撤回」に
+CREATE TABLE pub.candidacy_intent (
+  id                TEXT PRIMARY KEY CHECK (id ~ '^CI[0-9]{4,}$'),
+  person_id         TEXT NOT NULL REFERENCES pub.person(id),
+  election_id       TEXT NOT NULL REFERENCES pub.election(id),   -- 表明が指す選挙（区議選 E2027 など。office は checks.sql で突き合わせる）
+  intent            TEXT NOT NULL CHECK (intent IN ('立候補しない','立候補する')),
+  stated_earliest   DATE, stated_latest DATE, stated_text TEXT, stated_estimated BOOLEAN NOT NULL DEFAULT FALSE,   -- 表明した日（〔幅〕）
+  summary           TEXT NOT NULL,                              -- 表明の要旨（こちらで書いた中立の文）
+  status            TEXT NOT NULL DEFAULT '表明' CHECK (status IN ('表明','撤回')),
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),    -- 本人の表明そのもの（ほかの出典は fact_source）
+  note              TEXT,
+  UNIQUE (person_id, election_id, intent, source_id),
+  CHECK (stated_earliest IS NULL OR stated_latest IS NULL OR stated_earliest <= stated_latest)
+);
+COMMENT ON TABLE pub.candidacy_intent IS '次の選挙への本人の表明（立候補する・しない。本人のブログ・SNS など。政党の発表・立候補の届出ではない）';

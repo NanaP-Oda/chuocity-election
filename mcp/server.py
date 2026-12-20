@@ -350,7 +350,7 @@ INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です�
 議会の外の活動（議員本人の発信から運営者の暫定の数え方で判定した件数と一覧）は get_member_activities（判定・年で絞り込み）。
 会議録は search_speeches（発言の一部と speech_id）→ get_speech（質問と答弁のセット）。公約は get_pledges（項目の原文と出典。原文は候補者の著作物）。
 請願と紹介議員は get_member_petitions（議員を指定するとその議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧）。
-2027年の選挙の立候補予定者は get_candidates（政党が公式に発表した公認・推薦・支持のみ。立候補の届出ではない。政党ごとの発表の状況つき）。
+2027年の選挙の立候補予定者は get_candidates（政党が公式に発表した公認・推薦・支持のみ。立候補の届出ではない。政党ごとの発表の状況つき）。議員本人が次の選挙に立候補しない旨などを表明したものは get_member の candidacy_intents（政党の発表とは別）。
 中央区の統計は get_ward_stats（区・都・国の公式統計、出典と時点つき。分野は人口、暮らし、昼夜間人口（ページの見出しは「昼夜間人口・事業所」）、地価、交通、施設、安全・防災、財政、投票率。引数なしで分野の一覧、field を指定するとその分野の統計の一覧）。比べる際は時点と定義（区分 category・範囲 population_scope・単位 unit・出典の表）をそろえてください。
 施設・場所（学校・交番・避難場所・駅・駐輪場・投票所・地価の地点など）の一覧は get_ward_facilities（件数は一覧を数えた計算した値で、公式の施設数は get_ward_stats の統計）。
 区長は get_mayor（任期・約束とその後の記録・所信表明・答弁と議案の数・交際費）、区長選挙の結果は get_mayor_elections。区長本人の答弁は search_speeches（speaker="区長"。検索語なしで一覧）、区長が出した議案は search_bills（submitter="区長"）。区長は search_members・get_member には含みません。
@@ -480,7 +480,7 @@ def search_members(
 
 @mcp.tool(annotations=READ_ONLY)
 def get_member(person_id: Annotated[str, Field(max_length=10, description="議員の ID（例 P0001）")]) -> dict[str, Any]:
-    """議員 1 人の全体：名前・任期・立候補と得票・会派と党籍・役職・経歴・職業の名乗り・委員会・連絡先（公表分）・発信媒体・未確認事項"""
+    """議員 1 人の全体：名前・任期・立候補と得票・次の選挙への本人の表明（立候補しない旨など）・会派と党籍・役職・経歴・職業の名乗り・委員会・連絡先（公表分）・発信媒体・未確認事項"""
     pid = check_id("person", person_id)
     with _Query() as c:
         ov = rows(c, "SELECT * FROM v_person_overview WHERE person_id = ?", [pid])
@@ -517,6 +517,7 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
             ca["endorsements"] = [{k: v for k, v in e.items() if k != "candidacy_id"} for e in endorse if e["candidacy_id"] == ca["candidacy_id"]]
             x = ctx.get(ca["election_id"])
             ca["election_context"] = {k: v for k, v in x.items() if k != "election_id"} if x else None
+        intents = candidacy_intents(c, pid)
         affs = rows(c,"""SELECT a.id AS affiliation_id, o.name AS org_name, o.kind AS org_kind, a.start_earliest, a.start_latest,
                                  a.start_text, a.start_estimated, a.end_earliest, a.end_latest, a.end_text, a.end_estimated,
                                  a.is_ongoing, a.basis, a.certainty, a.member_type, a.source_id
@@ -597,7 +598,8 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
         # 未確認事項はサイトの議員のページと同じく全部（12/18 B18 で 20 件までの上限を外した）
         open_items = rows(c, "SELECT id, question, reason, opened_on FROM open_item WHERE person_id = ? AND status = '未解決' ORDER BY id", [pid])
         speech_summary = speech_counts(c, pid)
-    body = {"member": {**ov[0], **person, "names": names, "terms": terms_, "seat_history": seat_hist, "candidacies": cands, "affiliations": affs,
+    body = {"member": {**ov[0], **person, "names": names, "terms": terms_, "seat_history": seat_hist, "candidacies": cands,
+                       "candidacy_intents": intents, "affiliations": affs,
                        "career": career, "occupation_claims": occ, "committees": comms, "contacts": contacts,
                        "media_accounts": media, "external_ids": ext, "sanctions": sanctions,
                        "counts": counts, "speech_summary": speech_summary, "open_items": open_items}}
@@ -608,7 +610,8 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
                           NOTE_ACTIVITY_COUNT,
                           "date_source_ids は、日付の幅の根拠とした出典（会派構成のページの前後の版の保存記録など）です。",
                           "affiliations の政党（党籍）の facts は根拠・反証・補足の出典の注です。" + NOTE_X_NOTE,
-                          "candidacies の election_context はその選挙の定数・候補者の数・投票率・当選者の最少の得票・次点の得票です。"
+                          "candidacies の election_context はその選挙の定数・候補者の数・投票率・当選者の最少の得票・次点の得票です。",
+                          NOTE_INTENT,
                           "media_accounts の latest はフォロワー数など（X・Instagram はフォロワー、YouTube は登録者、それ以外は投稿の数）の as_of の時点の値です。",
                           "sanctions は議会による処分（議決の記録 vote_text と、理由などの出典の注 evidence）です。",
                           "counts の meetings_attended・meetings_absent は会議録の出席者・欠席者の欄の記載の数（会議ごとの一覧は get_meetings）、"
@@ -617,6 +620,25 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
                           "紹介議員になった請願は get_member_petitions、議会の外の活動は get_member_activities、政務活動費は get_expenses、"
                           "会派の態度表明は get_orgs、出欠は get_meetings、SNS の数の移り変わりは get_media_stats、"
                           "2027年の選挙の立候補予定者（政党の発表）は get_candidates で参照できます。"])
+
+
+# 次の選挙への本人の表明（12/20 B21。サイトの議員のページの「任期」の行と同じ。政党の発表 get_candidates・立候補の届出 candidacies とは別）
+NOTE_INTENT = ("candidacy_intents は、議員本人がブログ・SNS などで表明した次の選挙への立候補の意向（intent が「立候補しない」など）です。"
+               "summary は運営者が書いた要旨で、本人の文ではありません。政党の発表（get_candidates）・立候補の届出ではありません。"
+               "stated は表明の日（幅は「最も早い日〜最も遅い日」）、source_id が本人の表明、other_sources はほかの出典（本人の X での告知など）です。")
+
+
+def candidacy_intents(c: sqlite3.Connection, pid: str) -> list[dict]:
+    """次の選挙への本人の表明（撤回したものも status つきで返す）"""
+    items = rows(c, """SELECT ci.id AS intent_id, ci.election_id, e.name AS election, e.vote_date, ci.intent, ci.status,
+                              ci.stated_earliest, ci.stated_latest, ci.stated_text, ci.stated_estimated, ci.summary, ci.note, ci.source_id
+                         FROM candidacy_intent ci JOIN election e ON e.id = ci.election_id
+                        WHERE ci.person_id = ? ORDER BY ci.stated_earliest, ci.id""", [pid])
+    for i in items:
+        i["stated"] = span(i, "stated")
+        i["other_sources"] = rows(c, "SELECT source_id, role, note FROM fact_source WHERE target_table = 'candidacy_intent' AND target_id = ? "
+                                     "ORDER BY id", [i.pop("intent_id")])
+    return items
 
 
 def add_date_sources(c: sqlite3.Connection, table: str, items: list[dict], key: str) -> None:
@@ -1293,6 +1315,7 @@ NOTE_CANDIDATE = ("2027年の中央区長選挙・中央区議会議員選挙に
                   "立候補を届け出た人の一覧ではありません（届出は告示日）。"
                   "parties の kugi_status・kucho_status が「発表は見つかっていない」の政党は、公式の発表を確認できなかったという意味で、公認・推薦が無いという意味ではありません。"
                   "ここに載っていない現職の議員について、立候補するかどうかは確認できていません（立候補しないという意味ではありません）。"
+                  "議員本人が次の選挙に立候補しない旨などを表明したもの（政党の発表ではない）は、ここには含めず、get_member の candidacy_intents で返します。"
                   "年齢・職業・現新の別は発表の記載のとおりです（年齢の時点は age_basis）。"
                   "人の並びはよみの五十音順で、政党ごとの順位ではありません。特定の候補者への投票を勧める用途には使わないでください。")
 
@@ -1359,6 +1382,12 @@ def get_candidates(
     for p in parties:
         p["other_sources"] = more.get(("party_announcement", p.pop("party_row_id")), [])
     notes = [NOTE_CANDIDATE]
+    if person_id:   # 本人の表明があれば注記で知らせる（政党の発表ではないので items には入れない。12/20 B21）
+        with _Query() as c:
+            for x in candidacy_intents(c, pid):
+                if x["status"] == "表明":
+                    notes.append(f"この人には本人の表明（政党の発表ではない）があります：{x['election']}について、{x['summary']}"
+                                 f"（{x['stated']}。get_member の candidacy_intents。出典 {x['source_id']}）。")
     # 「確認できていない」政党（発表の一部を確認できていない）。絞り込んだ選挙の状況で見る（12/15 検証の直し）
     st_cols = {"区議選": ("kugi_status",), "区長選": ("kucho_status",)}.get(election, ("kugi_status", "kucho_status"))
     unknown = [p["party_name"] for p in parties if any(p[s] == "確認できていない" for s in st_cols)]
