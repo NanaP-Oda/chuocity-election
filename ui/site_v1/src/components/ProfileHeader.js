@@ -1,4 +1,4 @@
-import { esc, href, jaDate } from "./util.js";
+import { esc, href, jaDate, join } from "./util.js";
 import { Tip } from "./Tip.js";
 import { SourceLink } from "./SourceLink.js";
 import { Unknown } from "./DerivedBadge.js";
@@ -46,8 +46,21 @@ export function ProfileHeader(data) {
     : Unknown();
 
 
+  // 次の選挙への本人の表明（12/20 B21。政党の発表・立候補の届出ではない）。本文は要旨と月まで。日時の詳しい事情と出典はバルーンに
+  const CHANNEL = { "本人ブログ": "本人のブログで、", "本人X": "本人の X で、", "本人HP": "本人のホームページで、" };
+  const intents = join(p.intents, (it) => {
+    const first = data.sources[it.source_ids[0]];
+    const [y, m] = (it.stated_latest || it.stated_earliest || "").split("-").map(Number);
+    const when = it.stated_text || (y ? `${y}年${m}月` : "");
+    const rows = it.source_ids.filter((id) => data.sources[id]).map((id) =>
+      `<span class="tip__row">${SourceLink(data.sources, [id])}<span class="cell-note">${esc(data.sources[id].title)}</span></span>`).join("");
+    const tip = Tip("出典", `<span class="tip__title">出典（本人の表明。政党の発表ではありません）</span>` +
+      (it.note ? `<span class="tip__row">${esc(it.note)}</span>` : "") + rows, { wide: true });
+    return `<div class="profile__note">${esc(CHANNEL[first?.short] ?? "本人が、")}${esc(it.summary)}${when ? `（${esc(when)}）` : ""}${tip}</div>`;
+  });
+
   const term = `${esc(p.term.start)} から${S(p.term.source_ids)}${p.next_election
-    ? `<div class="profile__note">次回の区議会議員選挙は ${esc(jaDate(p.next_election.vote_date))}投票（${esc(p.next_election.status)}）</div>` : ""}`;
+    ? `<div class="profile__note">次回の区議会議員選挙は ${esc(jaDate(p.next_election.vote_date))}投票（${esc(p.next_election.status)}）</div>` : ""}${intents}`;
 
   const seat = p.seat.current != null
     ? `${esc(p.seat.current)}番 <a class="profile__more" href="#seat">変遷</a>`

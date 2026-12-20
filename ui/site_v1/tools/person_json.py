@@ -258,6 +258,14 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
 
     photo = db.q("select * from site.v_person_photo where person_id=%s", (pid,))
 
+    # 次の選挙への本人の表明（12/20 B21。pub.candidacy_intent。政党の発表・立候補の届出とは別）。撤回したものは出さない
+    intents = db.q("""select ci.*, e.office, e.vote_date from pub.candidacy_intent ci join pub.election e on e.id = ci.election_id
+                      where ci.person_id=%s and ci.status='表明' order by ci.stated_earliest, ci.id""", (pid,))
+    fs_intent = defaultdict(list)
+    for f in db.q("""select target_id, source_id, role, note from pub.fact_source
+                     where target_table='candidacy_intent' and target_id = any(%s) order by id""", ([i["id"] for i in intents],)):
+        fs_intent[f["target_id"]].append(f)
+
     out = {
         "meta": {
             "schema": "person_page/v1",
@@ -291,6 +299,12 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             },
             "next_election": ({"id": nxt["id"], "notice_date": iso(nxt["notice_date"]), "vote_date": iso(nxt["vote_date"]),
                                "status": nxt["status"], "source_ids": S(nxt["source_id"])} if nxt else None),
+            "intents": [{
+                "election": i["election_id"], "office": i["office"], "vote_date": iso(i["vote_date"]), "intent": i["intent"],
+                "stated_earliest": iso(i["stated_earliest"]), "stated_latest": iso(i["stated_latest"]), "stated_text": i["stated_text"],
+                "summary": i["summary"], "note": i["note"],
+                "source_ids": S(i["source_id"], *[f["source_id"] for f in fs_intent[i["id"]]]),
+            } for i in intents],
             "faction": ({"name": cur_faction["org_name"], "short_name": cur_faction["org_short_name"],
                          "role": cur_role["title"] if cur_role else None,
                          "source_ids": S(cur_faction["source_id"], *(cur_role and [cur_role["source_id"]] or []))}

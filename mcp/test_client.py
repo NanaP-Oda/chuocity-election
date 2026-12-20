@@ -264,6 +264,9 @@ CALLS = [
     ("get_rules", {"version": "RV0007"}),
     ("get_rules", {"topic": "活動の数え方", "version": "RV9999"}),
     ("search_speeches", {"query": ""}),
+    # 12/20 B21：次の選挙への本人の表明（P0006 の 立候補しない。政党の発表 get_candidates の items には入れず、注記で知らせる）
+    ("get_member", {"person_id": "P0006"}),
+    ("get_candidates", {"person_id": "P0006"}),
 ]
 
 # 断るべき呼び出しのうち、断りの文に行き先の ID を添えるもの（12/16 R46K）。断らない・行き先が無いと NG
@@ -563,6 +566,12 @@ EXPECT = {
     ("get_bill_votes", "B000002"): lambda b: any(f.get("reasons") for d in b["decisions"] for f in d["faction_votes"]),
     ("search_speeches", None): lambda b: (b.get("speaker") != "区長"
                                           or (b["paging"]["total"] == 270 and all(i["speaker_person_id"] == MAYOR_ID for i in b["items"]))),
+    ("get_member", "P0006"): lambda b: ([(i["election_id"], i["intent"], i["status"], i["source_id"], i["stated"],
+                                          [o["source_id"] for o in i["other_sources"]]) for i in b["member"]["candidacy_intents"]]
+                                        == [("E2027", "立候補しない", "表明", "S013112", "2026-12-19〜2026-12-20", ["S013113"])]
+                                        and {"S013112", "S013113"} <= {s["source_id"] for s in b["sources"]}),
+    ("get_candidates", "P0006"): lambda b: (b["counts"]["candidates"] == 0
+                                            and any("candidacy_intents" in n and "立候補しない" in n for n in b["notes"])),
     ("get_member", "P0016"): lambda b: (b["member"]["counts"]["activities_counted"] == 224
                                         and any(r.get("date_source_ids") for a in b["member"]["affiliations"] for r in a["roles"])
                                         and any(m.get("date_source_ids") for m in b["member"]["committees"])),
@@ -582,6 +591,7 @@ TABLE_PROBES = {
     "term": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["terms"]) >= 1),
     "candidacy": ("get_elections", {"election_id": "E2023"}, lambda b: len(b["elections"][0]["candidates_list"]) == 41),
     "candidacy_status": ("get_elections", {"year": 2019}, lambda b: _any(b["elections"][0]["candidates_list"], lambda x: x.get("announcements"))),
+    "candidacy_intent": ("get_member", {"person_id": "P0006"}, lambda b: len(b["member"]["candidacy_intents"]) == 1),   # 12/20 B21
     "election": ("get_elections", {}, lambda b: len(b["elections"]) == 5),
     "election_precinct": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["precincts"]) == 21),
     "election_age_turnout": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["age_turnout"]) == 21),

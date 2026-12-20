@@ -442,7 +442,7 @@ SELECT 'v_person_vote は 1人・1つの議決に1行（全員。05 §14 #17）'
   (SELECT count(*)::text FROM (SELECT decision_id, person_id FROM v_person_vote GROUP BY 1, 2 HAVING count(*) > 1) x)
 UNION ALL SELECT '(a) X の投稿が出典の行の公開の文にかぎかっこが無い（X の本文を引用しない。05 §14 #21）', '0',
   (SELECT count(*)::text FROM xq WHERE txt ~ '[「」『』“”]')
-UNION ALL SELECT '(a) 確かめた X の行の文の数（X が出典の行が見えているかの確かめ。データで変わる。12/10 海老原の X の出典 S003040 の 2 つで 1624、B2〈X の 12/9 夜の分〉で 2875、B3〈X の 12/10 朝の分〉で 3990、B4〈X の 12/11 の分〉で 11796、B5〈X の 12/12〜14 の分〉で 26793、12/15 RV4〈第2版の判定 6,010 のうち X が出典の活動の理由と、パブリックコメントの提出の報告〉で 28912、B7〈X の 12/15 の分〉で 31313、12/16 RB〈X の報告がある活動 AC001505 の note〉で 31314、12/16 R49〈第3版の判定の理由〉で 33564、12/16 R50〈X の報告がある活動 AC001380 の場所〉で 33565、12/16 R51〈X の投稿の出典 S000416 の note「手元の調べ…から」を空に〉で 33564、12/16 B8〈X の 12/15 夕〜12/16 の分〉で 37647、12/16 B8K〈同じ日の理由 41 を空に・分けた活動 3 と報告 3・判定の理由 7〉で 37627、12/17 B9〈X の 12/17 朝の分〉で 37843、12/17 B10〈X の 12/17 昼の分〉で 38413、12/17 B11〈X の 12/17 午後の分〉で 38794、12/18 B12〈第4版の判定の理由〉で 41569、12/18 B13〈第5版の判定の理由〉で 44347、12/18 B14〈X の 12/18 の分〉で 46818、12/18 B16〈X の 12/18 午後の分〉で 48782、12/18 B17〈第6版の判定の理由〉で 51971）', '51971',
+UNION ALL SELECT '(a) 確かめた X の行の文の数（X が出典の行が見えているかの確かめ。データで変わる。12/10 海老原の X の出典 S003040 の 2 つで 1624、B2〈X の 12/9 夜の分〉で 2875、B3〈X の 12/10 朝の分〉で 3990、B4〈X の 12/11 の分〉で 11796、B5〈X の 12/12〜14 の分〉で 26793、12/15 RV4〈第2版の判定 6,010 のうち X が出典の活動の理由と、パブリックコメントの提出の報告〉で 28912、B7〈X の 12/15 の分〉で 31313、12/16 RB〈X の報告がある活動 AC001505 の note〉で 31314、12/16 R49〈第3版の判定の理由〉で 33564、12/16 R50〈X の報告がある活動 AC001380 の場所〉で 33565、12/16 R51〈X の投稿の出典 S000416 の note「手元の調べ…から」を空に〉で 33564、12/16 B8〈X の 12/15 夕〜12/16 の分〉で 37647、12/16 B8K〈同じ日の理由 41 を空に・分けた活動 3 と報告 3・判定の理由 7〉で 37627、12/17 B9〈X の 12/17 朝の分〉で 37843、12/17 B10〈X の 12/17 昼の分〉で 38413、12/17 B11〈X の 12/17 午後の分〉で 38794、12/18 B12〈第4版の判定の理由〉で 41569、12/18 B13〈第5版の判定の理由〉で 44347、12/18 B14〈X の 12/18 の分〉で 46818、12/18 B16〈X の 12/18 午後の分〉で 48782、12/18 B17〈第6版の判定の理由〉で 51971、12/20 B21〈本人の表明の X の告知の出典の題・説明〉で 51973）', '51973',
   (SELECT count(*)::text FROM xq WHERE txt IS NOT NULL)
 UNION ALL SELECT '(b) pub・site の文のかぎかっこの中に、X の投稿の本文（priv.report_body）と同じ文が無い（会議録の質疑の原文にもある文は除く）', '0',
   (SELECT count(*)::text FROM xq_body WHERE NOT in_minutes AND frag NOT IN (SELECT frag FROM xq_allow))
@@ -2779,6 +2779,35 @@ UNION ALL SELECT 'B20：前文・約束の仕方 の行（P0001・P0019・区長
                          UNION ALL SELECT question || ' ' || COALESCE(how_to_resolve, '') FROM open_item) x
     WHERE v LIKE '%お役に立てるよう%' OR v LIKE '%働いて参ります%');
 -- =====================================================================
+-- 2-47. B21（12/20：青木かの P0006 の、今期限りで引退し次の区議選に立候補しない旨の本人の表明。data/staging/B21・MERGE_REPORT §65）の確かめ。
+--   新しい表 candidacy_intent（次の選挙への本人の表明）。政党の発表（announced_candidate）・立候補の届出（candidacy）には入れない
+-- =====================================================================
+INSERT INTO chk (name, expected, actual)
+SELECT 'B21：本人の表明は 1 行（CI0001 P0006・E2027 区議会議員 予定・立候補しない・表明・2026-12-19〜2026-12-20）、本人は現職',
+  '1|CI0001|P0006|E2027|区議会議員|予定|立候補しない|表明|2026-12-19|2026-12-20|true',
+  (SELECT count(*) FROM candidacy_intent) || '|' ||
+  (SELECT ci.id || '|' || ci.person_id || '|' || ci.election_id || '|' || e.office || '|' || e.status || '|' || ci.intent || '|' || ci.status
+          || '|' || ci.stated_earliest || '|' || ci.stated_latest || '|' || o.is_incumbent
+     FROM candidacy_intent ci JOIN election e ON e.id = ci.election_id JOIN v_person_overview o ON o.person_id = ci.person_id
+    WHERE ci.id = 'CI0001')
+UNION ALL SELECT 'B21：表明の出典は本人のブログ（本人・一次・記事の URL）、X の告知は補足の 1 行（本人・一次・本人の X のアカウントの投稿）',
+  'S013112|本人|一次|https://ameblo.jp/kano-aoki/entry-12987926880.html|S013113|補足|本人|一次|1',
+  (SELECT s.id || '|' || s.author_type || '|' || s.primary_kind || '|' || s.url FROM candidacy_intent ci JOIN source s ON s.id = ci.source_id WHERE ci.id = 'CI0001') || '|' ||
+  (SELECT string_agg(f.source_id || '|' || f.role || '|' || s.author_type || '|' || s.primary_kind, ',') FROM fact_source f JOIN source s ON s.id = f.source_id
+    WHERE f.target_table = 'candidacy_intent' AND f.target_id = 'CI0001') || '|' ||
+  (SELECT count(*) FROM source s JOIN media_account m ON m.person_id = 'P0006' AND m.platform = 'x'
+    WHERE s.id = 'S013113' AND s.url LIKE m.url || '/status/%')
+UNION ALL SELECT 'B21：政党の発表・立候補の届出に混ぜていない（P0006 の announced_candidate 0・E2027 の candidacy 0）、表明の選挙は区議会議員の予定の選挙だけ',
+  '0|0|0',
+  (SELECT count(*) FROM announced_candidate WHERE person_id = 'P0006') || '|' ||
+  (SELECT count(*) FROM candidacy WHERE election_id = 'E2027') || '|' ||
+  (SELECT count(*) FROM candidacy_intent ci JOIN election e ON e.id = ci.election_id
+    WHERE e.status <> '予定' OR (e.office = '区長') <> (ci.election_id LIKE 'E____K%'))
+UNION ALL SELECT 'B21：要旨は短い中立の文（80 字以内・「」なし）、本人のブログの本文の長い写しが無い',
+  'true|0',
+  (SELECT bool_and(length(summary) <= 80 AND summary NOT LIKE '%「%') FROM candidacy_intent)::text || '|' ||
+  (SELECT count(*) FROM candidacy_intent WHERE summary || COALESCE(note, '') LIKE '%民間も65歳で退職%' OR summary || COALESCE(note, '') LIKE '%後継の若い方々%');
+-- =====================================================================
 -- 3. 試しの行で確かめる（最後に ROLLBACK）
 -- =====================================================================
 -- 3-1 会派の境目に議決がある（2024-12-05。かがやき中央を離れたのは 12/4 か 12/6）
@@ -2937,7 +2966,8 @@ DECLARE
     ['削除の申し出には申し出の日が要る', $q$UPDATE pub.pledge_notice SET removal = '削除申出', removal_requested_on = NULL, removal_requested_at = NULL, removal_switched_at = NULL WHERE person_id = 'P0001'$q$, '23514'],
     ['公約の原文は、場所（pledge_source）が無いと入らない', $q$INSERT INTO site.pledge_text (pledge_item_id, source_id, text) VALUES ('PI000001','S000001','試し')$q$, '23503'],
     ['配らない列には取れる場所の書き方が要る', $q$INSERT INTO pub.column_license VALUES ('site','pledge_text','試し','配らない（出典から取れる）',NULL,'試し','試し',NULL)$q$, '23514'],
-    ['得票は小数3桁まで', $q$UPDATE pub.candidacy SET votes = 1.2345 WHERE id = 'C2023-0009'$q$, '23514']
+    ['得票は小数3桁まで', $q$UPDATE pub.candidacy SET votes = 1.2345 WHERE id = 'C2023-0009'$q$, '23514'],
+    ['本人の表明は 立候補する・しない だけ（B21）', $q$UPDATE pub.candidacy_intent SET intent = '未定' WHERE id = 'CI0001'$q$, '23514']
   ];
   i int;
   ok boolean;
