@@ -32,7 +32,7 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 
 | 表 | 種類 | 件数 |
 |---|---|---|
-| `priv.report_body` | 文章 | 10178 |
+| `priv.report_body` | 文章 | 10179 |
 | `site.person_photo` | 写真 | 27 |
 | `site.pledge_text` | 文章 | 489 |
 

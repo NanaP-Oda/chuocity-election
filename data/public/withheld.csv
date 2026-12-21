@@ -10177,6 +10177,7 @@ priv.report_body,AR011925,文章,body,X などの投稿の本文（ほかの人�
 priv.report_body,AR011926,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0027,,activity_report,S013191,https://x.com/tsukadahidenobu/status/2133923977563443318,,
 priv.report_body,AR011927,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0027,,activity_report,S013192,https://x.com/tsukadahidenobu/status/2134097433412120784,,
 priv.report_body,AR011928,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0030,,activity_report,S013195,https://x.com/senkyo_kawahata/status/2134585878949605879,,
+priv.report_body,AR011929,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0003,,activity_report,S013199,https://x.com/kamiya_chuo/status/2134829871834771506,,
 site.person_photo,P0001,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0001,,person,,,,
 site.person_photo,P0002,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0002,,person,,,,
 site.person_photo,P0003,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0003,,person,,,,
