@@ -10189,6 +10189,8 @@ priv.report_body,AR011942,文章,body,X などの投稿の本文（ほかの人�
 priv.report_body,AR011943,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0025,,activity_report,S013325,https://x.com/uriumasataka/status/2135342816775782640,,
 priv.report_body,AR011944,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0025,,activity_report,S013326,https://x.com/uriumasataka/status/2135349872199164261,,
 priv.report_body,AR011945,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0027,,activity_report,S013329,https://x.com/tsukadahidenobu/status/2135336832149954611,,
+priv.report_body,AR011946,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0005,,activity_report,S013337,https://kodomogenki.hatenablog.com/entry/2026/12/23/130532,,
+priv.report_body,AR011947,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0005,,activity_report,S013338,https://x.com/kosakakazuki/status/2135588091985563865,,
 site.person_photo,P0001,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0001,,person,,,,
 site.person_photo,P0002,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0002,,person,,,,
 site.person_photo,P0003,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0003,,person,,,,
