@@ -664,7 +664,9 @@ def add_date_sources(c: sqlite3.Connection, table: str, items: list[dict], key: 
 
 
 # 議会の外の活動（サイトの議員のページの「その他の活動」と同じ版の判定・同じ数え方。ui/site_v1/tools/person_json.py）
-ACTIVITY_RV = "RV0008"   # 暫定版 第6版（12/18 B17。家族として出た行事・家族の用事は数えない）。前は RV0007（第5版。12/18 B13。地域や団体の催し・集まりに出向いたこと自体を数える：総会・懇親会・同窓会・スポーツ・ラジオ体操・説明会など）。前は RV0006（第4版。12/18 B12 招かれた催し・観覧）・RV0005（第3版。12/16 R49 議長の公務）・RV0004（第2版）
+ACTIVITY_RV = "RV0009"   # 暫定版 第7版（12/24 B33。講演・勉強会・視察・ボランティア・町を歩いて回る活動を数える）。前は RV0008（第6版。12/18 B17。家族として出た行事・家族の用事は数えない）。前は RV0007（第5版。12/18 B13。地域や団体の催し・集まりに出向いたこと自体を数える：総会・懇親会・同窓会・スポーツ・ラジオ体操・説明会など）。前は RV0006（第4版。12/18 B12 招かれた催し・観覧）・RV0005（第3版。12/16 R49 議長の公務）・RV0004（第2版）
+# 活動の種類の表示。値「公務の視察・見学」は、数える視察にも付いているので「視察・見学」と出す（サイトと同じ。12/24 B33）
+ACTIVITY_KIND_LABEL = {"公務の視察・見学": "視察・見学"}
 ACTIVITY_VERDICTS = ("数える", "保留", "数えない", "参考（公務）", "参考（本業）")
 # 確認できた範囲の表示（列挙の値 media_collection.completeness を、取り方の言葉を使わない表示にする。サイトと同じ。12/16 R51K）
 COMPLETENESS_LABEL = {"取り切った": "確認済み", "一部": "一部", "未取得": "未確認"}
@@ -792,7 +794,7 @@ def get_member_activities(
     limit: Limit = 20,
     offset: Offset = 0,
 ) -> dict[str, Any]:
-    """議員 1 人の議会の外の活動：運営者の暫定の数え方による件数（判定ごと・種類 × 年）と、活動の一覧（新しい順。判定と理由・出典つき）"""
+    """議員 1 人の議会の外の活動：運営者の暫定の数え方による件数（判定ごと・種類 × 年）と、活動の一覧（新しい順。要約・判定と理由・出典つき）"""
     pid = check_id("person", person_id)
     with _Query() as c:
         check_member(c, pid)
@@ -801,6 +803,8 @@ def get_member_activities(
         head = rv["body"].splitlines()[0] if rv["body"] else ""
         mm = re.search(r"（([^）]*)）\s*$", head)
         counts = rows(c, "SELECT year, kind, verdict, n FROM v_activity_count WHERE person_id = ? AND rubric_version_id = ?", [pid, ACTIVITY_RV])
+        for x in counts:
+            x["kind"] = ACTIVITY_KIND_LABEL.get(x["kind"], x["kind"])
         years = sorted({x["year"] for x in counts if x["year"] is not None})
         by_verdict: dict[str, dict] = {}
         by_kind: dict[str, dict] = {}
@@ -847,7 +851,12 @@ def get_member_activities(
         ids = [i["activity_id"] for i in items]
         reps = rows(c, f"""SELECT ar.activity_id, ar.source_id, s.publisher, s.url FROM activity_report ar JOIN source s ON s.id = ar.source_id
                             WHERE ar.activity_id IN ({','.join('?' * len(ids))}) ORDER BY ar.posted_on, ar.id""", ids) if ids else []
+        # 要約は人 × 活動に 1 つ（選び方は v_activity_summary。サイトの議員のページと同じ）
+        sums = {s["activity_id"]: s["summary"] for s in rows(c, f"""SELECT activity_id, summary FROM v_activity_summary
+                            WHERE person_id = ? AND activity_id IN ({','.join('?' * len(ids))})""", [pid, *ids])} if ids else {}
     for i in items:
+        i["kind"] = ACTIVITY_KIND_LABEL.get(i["kind"], i["kind"])
+        i["summary"] = None if i["verdict"] == "参考（本業）" else sums.get(i["activity_id"])
         rs = [r for r in reps if r["activity_id"] == i["activity_id"]]
         from_x = is_x(i.pop("src_publisher"), i.pop("src_url")) or any(is_x(r["publisher"], r["url"]) for r in rs)
         i["date"] = span({"d_earliest": i.pop("start_earliest"), "d_latest": i.pop("start_latest")}, "d")
@@ -871,12 +880,14 @@ def get_member_activities(
                     "数え方の本文はサイトの「このサイトについて」にあります。",
                     "議長の在任中に議長として行った公務（特別区議会議長会など）は「数える」に含めています（議長は本会議・委員会での発言が少なくなるため。"
                     "副議長の公務は含みません）。ほかの議会の公務（委員会の行政視察など）は参考（公務）です。"
-                    "議長の公務の kind は元の種類（その他・公務の視察・見学など）のままです。",
+                    "議長の公務の kind は元の種類（その他・視察・見学など）のままです。",
                     "招かれて、または議員として訪れた催しと、区内で開かれた学校・地域の催しへの来場（観覧・見学を含む）は「数える」に含めています（kind は祭り・地域行事）。"
-                    "地域や団体の催し・集まりに出向いたこと自体も「数える」に含めています（総会・懇親会・新年会への出席〈来賓を含む〉、同窓会や地域の仲間の会、町会などのラジオ体操、地域やリーグのスポーツへの出場や観戦、祭り・公演・展示への来場、区などの説明会・推進大会・見学会など。kind は祭り・地域行事など）。政党・後援会などの政治活動の集まり、講演・研修、審議会などの会議、催し・集まりの要素のない私的な用事（店での買い物、私的な食事、旅行、個人の参拝、一人での観光や区外の博物館の見学など）は保留です。同じ日に別々の催し・集まりに出たものは、それぞれ 1 件です。",
+                    "地域や団体の催し・集まりに出向いたこと自体も「数える」に含めています（総会・懇親会・新年会への出席〈来賓を含む〉、同窓会や地域の仲間の会、町会などのラジオ体操、地域やリーグのスポーツへの出場や観戦、祭り・公演・展示への来場、区などの説明会・推進大会・見学会など。kind は祭り・地域行事など）。同じ日に別々の催し・集まりに出たものは、それぞれ 1 件です。",
+                    "講演会・勉強会・研修などへの参加・登壇・主催、視察・施設の見学（委員会の行政視察などの議会の公務を除く）、ボランティアの活動、町を歩いて回ってあいさつや意見の聞き取りなどをした活動も「数える」に含めています（kind は その他・視察・見学 など）。政党・後援会などの政治活動の集まり（本人が演説やビラ配りをした街頭演説は数えます）、社会運動の集会・行進、来訪・面会・打合せ、審議会などの会議、メディアへの出演や配信、オンラインでの参加、催し・集まりの要素のない私的な用事（店での買い物、私的な食事、旅行、個人の参拝、一人での観光や区外の博物館の見学など）は保留です。",
                     "家族として出た行事と家族の用事（家族が通う学校・園・教室や家族が入るクラブ・チームの行事に保護者・家族として出たもの、家族が出る催しへの付き添い、家族での行楽・外出、家族の祝い事など）は「数えない」です。ただし、来賓として招かれたものと、PTA・町会・地域の団体などの役員・運営として出たものは数え、区内で開かれた地域・学校・区などの催しに本人が来場したものは家族が一緒でも数えます。",
                     "collections は、発信を収集した媒体と期間です（completeness は 確認済み・一部・未確認）。収集した範囲の発信だけを数えており、発信の多い議員ほど件数が多くなります。"
                     "件数を比べる際はその旨を添えてください。",
+                    "summary は本人の発信をもとに運営者が短くまとめた要約で、本人の文の引用ではありません。発信が複数ある活動は、原則として、実施を報告した発信のうち最も早いものの要約です（中身の記載がない発信だけの活動と、参考（本業）の活動は null）。",
                     "reason は判定の理由を運営者が書き直した文で、発信の本文の引用ではありません。本文は出典（sources の URL）で確認してください。",
                     "date は活動の日（幅でしか分からないものは「最も早い日〜最も遅い日」）、date_note は日付の補足です。"
                     "role は本人の関わり方（参加・来賓・主催・運営・観覧・相談への対応・不明）です。"])
@@ -2332,7 +2343,8 @@ def get_rules(
                     "versions": [{"id": v["id"], "label": rubric_label(v["body"], v["version"]), "status": v["status"],
                                   "supersedes_id": v["supersedes_id"], "is_current": v["id"] == ACTIVITY_RV} for v in vs]}
             return respond(body, ["数え方は運営者が定めた暫定の基準で、全議員に同じ基準を当てています。版を改めた時は前の版の判定も残しています（get_member_activities は今の版）。",
-                                  "verdict_counts はその版の判定の数（全員）です。status の「案」は暫定の版であることを示します。"])
+                                  "verdict_counts はその版の判定の数（全員）です。status の「案」は暫定の版であることを示します。",
+                                  "活動の一覧（get_member_activities と議員のページ）の要約は、本人の発信をもとに運営者が短くまとめたもので、本人の文ではありません。"])
         if topic == "発言の数え方":
             rv = rows(c, "SELECT rv.id, rv.version, rv.status, rv.body FROM rubric_version rv WHERE rv.id = 'RV0003'")
             mt = rows(c, "SELECT name, unit, definition FROM metric ORDER BY id")

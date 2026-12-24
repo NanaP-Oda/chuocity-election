@@ -4,7 +4,7 @@
 DROP VIEW IF EXISTS site.v_withheld, site.v_dist_person_photo, site.v_person_photo,
                     site.v_dist_party_pledge_text, site.v_party_pledge_text,
                     site.v_dist_pledge_text, site.v_pledge_text, site.v_pledge_verbatim CASCADE;
-DROP VIEW IF EXISTS pub.v_person_source, pub.v_pledge_verbatim, pub.v_activity_count,
+DROP VIEW IF EXISTS pub.v_person_source, pub.v_pledge_verbatim, pub.v_activity_summary, pub.v_activity_count,
                     pub.v_faction_opposed, pub.v_election_summary, pub.v_term_count_check,
                     pub.v_person_overview, pub.v_current_affiliation, pub.v_vote_uncertain,
                     pub.v_person_vote, pub.v_term_bounds, pub.v_affiliation_bounds CASCADE;
@@ -247,6 +247,34 @@ JOIN pub.activity a ON a.id = j.activity_id
 JOIN pub.rubric_version rv ON rv.id = j.rubric_version_id
 GROUP BY j.person_id, j.rubric_version_id, rv.version, 4, a.kind, j.verdict;
 COMMENT ON VIEW pub.v_activity_count IS '活動の件数（基準の版ごと）';
+
+-- 活動の要約（人 × 活動に 1 つ）。報告がいくつもある時は、実施報告・続報・受付のみ・告知の順、活動の始まりの日より後の報告を先に、早い順で 1 つ
+-- 一覧に載っているというだけの要約（活動報告の一覧の項目など）と、中身の無い投稿の要約は使わない（B33）
+CREATE VIEW pub.v_activity_summary AS
+SELECT activity_id, person_id, activity_report_id, report_type, posted_on, summary
+FROM (
+  SELECT r.activity_id, r.person_id, r.id AS activity_report_id, r.report_type, r.posted_on, r.summary,
+         row_number() OVER (
+           PARTITION BY r.activity_id, r.person_id
+           ORDER BY CASE r.report_type WHEN '実施報告' THEN 0 WHEN '続報' THEN 1 WHEN '受付のみ' THEN 2 ELSE 3 END,
+                    CASE WHEN r.posted_on >= COALESCE(a.start_earliest, a.start_latest) THEN 0 ELSE 1 END,
+                    r.posted_on NULLS LAST, r.posted_at NULLS LAST, r.id) AS rn
+  FROM pub.activity_report r
+  JOIN pub.activity a ON a.id = r.activity_id
+  WHERE r.summary IS NOT NULL AND r.summary <> ''
+    AND r.summary NOT LIKE '%の活動報告の一覧に%項目があります。'
+    AND r.summary NOT LIKE '%の活動報告に%見出しがあります。'
+    AND r.summary NOT LIKE '本人HP の区政報告のバックナンバーに%'
+    AND r.summary NOT LIKE '本人のページのニュースの一覧に%'
+    AND r.summary NOT LIKE '%の一覧に、%があります。'
+    AND r.summary NOT LIKE '%のページに、%PDF があります。'
+    AND r.summary NOT LIKE '同じ内容の投稿%'
+    AND r.summary NOT LIKE '前の投稿と同じ内容%'
+    AND r.summary NOT LIKE '画像だけの投稿%'
+    AND r.summary NOT LIKE '%（本文なし）'
+) x
+WHERE rn = 1;
+COMMENT ON VIEW pub.v_activity_summary IS '活動の要約（人 × 活動に 1 つ。実施報告を優先し、その中で早いもの）';
 
 -- ---------------------------------------------------------------------
 -- site のビュー（12/9 運営者「順番が逆」）

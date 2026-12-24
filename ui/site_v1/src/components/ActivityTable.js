@@ -49,8 +49,9 @@ export function activityCoverage(data) {
 }
 
 /**
- * 議会の外の活動の件数（種別 × 年）。今の判定（数え方 RV0002）は「暫定」。数え方の本文と出典を確認できた範囲は「このサイトについて」に置き、ここにはリンクだけ。
- * X が出典の活動は、こちらの事実（日付・種類・名前）・判定の理由と、投稿へのリンクだけ。投稿の本文は出さない。
+ * 議会の外の活動の件数（種別 × 年）。今の判定は「暫定」。数え方の本文と出典を確認できた範囲は「このサイトについて」に置き、ここにはリンクだけ。
+ * X が出典の活動は、こちらの事実（日付・種類・名前）・要約・判定の理由と、投稿へのリンクだけ。投稿の本文は出さない。
+ * 要約（it.summary）は題の下に素の文字で出す（題の繰り返しだけの物・無い物は person_json.py で落としてある）。
  */
 export function ActivityTable(data) {
   const a = data.activity;
@@ -89,7 +90,7 @@ export function ActivityTable(data) {
 
   const itemRow = (it, withVerdict) => [
     esc(ymd(it.date)), esc(it.kind),
-    `${esc(it.title)}${it.place ? `<div class="cell-note">${esc(it.place)}</div>` : ""}${!withVerdict && it.reason ? Tip("理由", `<span class="tip__title">判定の理由</span>${esc(it.reason)}`) : ""}`,
+    `${esc(it.title)}${!withVerdict && it.reason ? Tip("理由", `<span class="tip__title">判定の理由</span>${esc(it.reason)}`) : ""}${it.place ? `<div class="cell-note">${esc(it.place)}</div>` : ""}${it.summary ? `<div class="act-sum">${esc(it.summary)}</div>` : ""}`,
     ...(withVerdict ? [`${esc(it.verdict)}${it.reason ? Tip("理由", `<span class="tip__title">判定の理由</span>${esc(it.reason)}`) : ""}`] : []),
     `${S(it.source_ids)}${it.more_sources ? `<span class="muted small"> ほか${it.more_sources}件</span>` : ""}`,
   ];

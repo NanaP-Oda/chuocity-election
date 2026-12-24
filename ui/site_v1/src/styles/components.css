@@ -148,6 +148,8 @@ tr.is-current td:first-child { font-weight: 600; }
 .ind { padding-left: 1.5em; display: inline-block; }
 .neg { color: #8a3b12; }
 .cell-note { font-size: var(--fs-sm); color: var(--c-ink-3); line-height: 1.6; }
+/* 活動の一覧の要約（題の下。表の字と同じ大きさで、色だけ補助の文字） */
+.act-sum { font-size: var(--fs-sm); color: var(--c-ink-2); line-height: 1.6; overflow-wrap: anywhere; }
 
 /* ---------- Disclosure（開閉） ---------- */
 details.more { margin: var(--sp-3) 0; border: 1px solid var(--c-line); border-radius: var(--radius-md); }
