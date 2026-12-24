@@ -18,6 +18,7 @@ import argparse
 import json
 import re
 import shutil
+import unicodedata
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 from pathlib import Path
@@ -87,6 +88,40 @@ PLATFORM = {
 }
 # 確認できた範囲の表示（列挙の値 media_collection.completeness を、取り方の言葉を使わない表示にする。MCP と同じ。12/16 R51K）
 COMPLETENESS_LABEL = {"取り切った": "確認済み", "一部": "一部", "未取得": "未確認"}
+# 活動の種類の表示。値「公務の視察・見学」は、数える視察（会派・本人などの視察）にも付いているので「視察・見学」と出す（公務かどうかは判定の欄で分かる。MCP も同じ。12/24 B33）
+KIND_LABEL = {"公務の視察・見学": "視察・見学"}
+
+
+def kind_label(k):
+    return KIND_LABEL.get(k, k)
+
+
+# 要約が題（と場所）の繰り返しだけかを見る時に、中身と数えない語
+SUMMARY_FILLER = sorted(["参加", "出席", "来場", "観覧", "見学", "訪問", "訪れ", "報告", "投稿", "開催", "開か", "行った", "行い", "立った", "立ち", "出た", "実施", "紹介",
+                         "活動", "区民", "中央区", "区内", "区の", "当日", "今日", "本日", "午前", "午後", "朝", "夕方", "夜", "毎年", "会場", "様子", "写真", "伝え", "述べ",
+                         "地区", "令和", "年度", "年", "月", "日", "第", "回", "頃", "時", "分", "会", "大会", "式典", "本人", "今年", "視察", "街頭", "駅前", "前で", "書い",
+                         "知らせ", "天気", "記載", "記事", "題名", "載せ", "本文", "サイト"], key=len, reverse=True)
+_SUM_DROP = re.compile(r"[0-9\-_/〜~、。・（）()「」『』:：,.＿]")
+
+
+def activity_summary(title, place, summary):
+    """活動の一覧で題の下に出す要約。題と場所の繰り返しだけの物は None（中身の字〈漢字・カタカナ・英字〉が 1 字以下。招かれた・来賓として などの出方の記載は中身とみる）"""
+    if not summary:
+        return None
+    norm = lambda s: re.sub(r"\s+", "", unicodedata.normalize("NFKC", s or ""))
+    s = summary.strip()
+    s = s[:-1] if s.endswith("。") else s
+    base = _SUM_DROP.sub("", norm(title)) + "|" + _SUM_DROP.sub("", norm(place))
+    x, out, i = _SUM_DROP.sub("", norm(s)), "", 0
+    while i < len(x):
+        n = next((k for k in range(min(len(x) - i, 30), 1, -1) if x[i:i + k] in base), 0)
+        out, i = (out + " ", i + n) if n else (out + x[i], i + 1)
+    for w in SUMMARY_FILLER:
+        out = out.replace(w, " ")
+    out = re.sub(r"[^一-龥ァ-ヴーA-Za-z]", "", out)
+    return s if len(out) > 1 or "招" in out or "賓" in out else None
+
+
 BLOG_HOSTS = {"go2senkyo.com": "選挙ドットコム内", "ameblo.jp": "アメーバブログ", "blog.goo.ne.jp": "goo blog", "note.com": "note"}
 
 
@@ -647,8 +682,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         })
     out["sanctions"] = sanc
 
-    # ---------------------------------------------------------------- 活動（今の版の判定 RV0008〈暫定版 第6版。12/18 B17 家族として出た行事・家族の用事は数えない〉。前は RV0007〈第5版。12/18 B13 催し・集まりに出向いたこと自体を数える〉。前は RV0006〈第4版。12/18 B12 招かれた催し・観覧としての来場〉。前は RV0005〈第3版。12/16 R49 議長の公務〉・RV0004〈第2版〉・RV0002）
-    RV = "RV0008"
+    # ---------------------------------------------------------------- 活動（今の版の判定 RV0009〈暫定版 第7版。12/24 B33 講演・勉強会・視察・ボランティア・町を歩いて回る活動を数える〉。前は RV0008〈第6版。12/18 B17 家族として出た行事・家族の用事は数えない〉。前は RV0007〈第5版。12/18 B13 催し・集まりに出向いたこと自体を数える〉。前は RV0006〈第4版。12/18 B12 招かれた催し・観覧としての来場〉。前は RV0005〈第3版。12/16 R49 議長の公務〉・RV0004〈第2版〉・RV0002）
+    RV = "RV0009"
     rv = db.q("select rv.*, r.name rubric_name from pub.rubric_version rv join pub.rubric r on r.id=rv.rubric_id where rv.id=%s", (RV,))[0]
     counts = db.q("select * from pub.v_activity_count where person_id=%s and rubric_version_id=%s", (pid, RV))
     years = sorted({c["year"] for c in counts})
@@ -667,6 +702,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                    from pub.activity_judgment j join pub.activity a on a.id=j.activity_id join pub.source s on s.id=a.source_id
                    where j.person_id=%s and j.rubric_version_id=%s
                    order by coalesce(a.start_earliest, a.start_latest), a.id""", (pid, RV))
+    # 活動の要約：人 × 活動に 1 つ（選び方は pub.v_activity_summary。実施報告を優先し、その中で早いもの）。題とほぼ同じ物は出さない（same_as_title）
+    sum_by_act = {r["activity_id"]: r["summary"] for r in db.q("select activity_id, summary from pub.v_activity_summary where person_id=%s", (pid,))}
     reps_by_act = defaultdict(list)
     for r in db.q("""select ar.activity_id, ar.source_id, ar.media_account_id, s.publisher, s.url from pub.activity_report ar
                      join pub.source s on s.id=ar.source_id where ar.person_id=%s order by ar.posted_on, ar.id""", (pid,)):
@@ -679,9 +716,11 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         return {
             "id": a["id"], "date": when_text(a["start_earliest"], a["start_latest"], None),
             "date_note": a["start_text"] if (a["start_text"] and not from_x) else None,
-            "kind": a["kind"], "title": a["title"],
+            "kind": kind_label(a["kind"]), "title": a["title"],
             # 本業（出張寿司）の場所は、お客さんの家などが入るので出さない
             "place": None if a["verdict"] == "参考（本業）" else a["place"],
+            # 要約も同じ理由で、本業のものは出さない。文は本サイトの言い換えで、投稿の本文ではない
+            "summary": None if a["verdict"] == "参考（本業）" else activity_summary(a["title"], a["place"], sum_by_act.get(a["id"])),
             "verdict": a["verdict"],
             # 判定の理由は公開用の文に書き直してある（投稿の文は引かない）。X が出典の活動にも出す
             "reason": a["reason"],
@@ -697,7 +736,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                    "label": (re.search(r"（([^）]*)）\s*$", rv["body"].splitlines()[0]) or [None, rv["version"]])[1]},
         "provisional": True,
         "years": years,
-        "rows": [{"kind": k, "counts": [tab[("数える", k)].get(y, 0) for y in years]} for k in kinds_counted],
+        "rows": [{"kind": kind_label(k), "counts": [tab[("数える", k)].get(y, 0) for y in years]} for k in kinds_counted],
         "verdict_rows": [{"verdict": v, "counts": [by_verdict[v].get(y, 0) for y in years]} for v in verdict_order if v in by_verdict],
         "total_counted": sum(by_verdict["数える"].values()),
         "total_judged": len(acts),

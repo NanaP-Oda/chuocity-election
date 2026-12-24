@@ -14,6 +14,7 @@
 --   v_*_bounds（下ごしらえ）   ビューにしない（OSS データでも出さない）。使うビューの中に WITH で持つ
 
 DROP VIEW IF EXISTS v_person_source;
+DROP VIEW IF EXISTS v_activity_summary;
 DROP VIEW IF EXISTS v_activity_count;
 DROP VIEW IF EXISTS v_faction_opposed;
 DROP VIEW IF EXISTS v_election_summary;
@@ -232,6 +233,33 @@ JOIN activity a ON a.id = j.activity_id
 JOIN rubric_version rv ON rv.id = j.rubric_version_id
 GROUP BY j.person_id, j.rubric_version_id, rv.version,
          CAST(substr(COALESCE(a.start_earliest, a.start_latest), 1, 4) AS INTEGER), a.kind, j.verdict;
+
+-- 活動の要約（人 × 活動に 1 つ）。報告がいくつもある時は、実施報告・続報・受付のみ・告知の順、活動の始まりの日より後の報告を先に、早い順で 1 つ
+-- 一覧に載っているというだけの要約（活動報告の一覧の項目など）と、中身の無い投稿の要約は使わない（B33）
+CREATE VIEW v_activity_summary AS
+SELECT activity_id, person_id, activity_report_id, report_type, posted_on, summary
+FROM (
+  SELECT r.activity_id, r.person_id, r.id AS activity_report_id, r.report_type, r.posted_on, r.summary,
+         row_number() OVER (
+           PARTITION BY r.activity_id, r.person_id
+           ORDER BY CASE r.report_type WHEN '実施報告' THEN 0 WHEN '続報' THEN 1 WHEN '受付のみ' THEN 2 ELSE 3 END,
+                    CASE WHEN r.posted_on >= COALESCE(a.start_earliest, a.start_latest) THEN 0 ELSE 1 END,
+                    r.posted_on NULLS LAST, r.posted_at NULLS LAST, r.id) AS rn
+  FROM activity_report r
+  JOIN activity a ON a.id = r.activity_id
+  WHERE r.summary IS NOT NULL AND r.summary <> ''
+    AND r.summary NOT LIKE '%の活動報告の一覧に%項目があります。'
+    AND r.summary NOT LIKE '%の活動報告に%見出しがあります。'
+    AND r.summary NOT LIKE '本人HP の区政報告のバックナンバーに%'
+    AND r.summary NOT LIKE '本人のページのニュースの一覧に%'
+    AND r.summary NOT LIKE '%の一覧に、%があります。'
+    AND r.summary NOT LIKE '%のページに、%PDF があります。'
+    AND r.summary NOT LIKE '同じ内容の投稿%'
+    AND r.summary NOT LIKE '前の投稿と同じ内容%'
+    AND r.summary NOT LIKE '画像だけの投稿%'
+    AND r.summary NOT LIKE '%（本文なし）'
+) x
+WHERE rn = 1;
 
 -- 人ごとの出典の一覧（行の原則の出典と fact_source）
 CREATE VIEW v_person_source AS
