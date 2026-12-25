@@ -536,7 +536,9 @@ EXPECT = {
                                                             and any(i["activity_id"] == "AC007267" and b13(i) for i in b["items"])))
                                                    and (b["filter"].get("year") != 2025
                                                         or (b["paging"]["total"] == 23 and all(i["verdict"] == "数える" for i in b["items"])
-                                                            and P0030_B10_COUNTED_2025 <= {i["activity_id"] for i in b["items"]}))
+                                                            and P0030_B10_COUNTED_2025 <= {i["activity_id"] for i in b["items"]}
+                                                            # 12/25 B35：題の繰り返しだけの要約は、次の候補に替える（サイトと同じ）
+                                                            and "タグを付けて" in next(i["summary"] for i in b["items"] if i["activity_id"] == "AC001525")))
                                                    and (b["filter"].get("year") != 2024
                                                         or (b["paging"]["total"] == 82 and all(i["verdict"] == "数える" for i in b["items"])
                                                             # 12/24 B33：第7版で 82 件。12 のうち 1 は 51 件目

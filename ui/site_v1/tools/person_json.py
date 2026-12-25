@@ -96,6 +96,7 @@ def kind_label(k):
     return KIND_LABEL.get(k, k)
 
 
+# --- 要約の選び（サイトの person_json.py と MCP の server.py に同じ物を置く。違えば db/checks_sqlite.py が止める）ここから
 # 要約が題（と場所）の繰り返しだけかを見る時に、中身と数えない語
 SUMMARY_FILLER = sorted(["参加", "出席", "来場", "観覧", "見学", "訪問", "訪れ", "報告", "投稿", "開催", "開か", "行った", "行い", "立った", "立ち", "出た", "実施", "紹介",
                          "活動", "区民", "中央区", "区内", "区の", "当日", "今日", "本日", "午前", "午後", "朝", "夕方", "夜", "毎年", "会場", "様子", "写真", "伝え", "述べ",
@@ -120,6 +121,18 @@ def activity_summary(title, place, summary):
         out = out.replace(w, " ")
     out = re.sub(r"[^一-龥ァ-ヴーA-Za-z]", "", out)
     return s if len(out) > 1 or "招" in out or "賓" in out else None
+
+
+def pick_summary(title, place, candidates):
+    """v_activity_summary_candidate の候補（順の並び。(要約, is_alternative) の組）から、出す要約を選ぶ。1 番目が題と場所の繰り返しだけなら、繰り返しでない次の候補（is_alternative だけ）。
+    無ければ 1 番目のまま（サイトは activity_summary で出さない）"""
+    if not candidates:
+        return None
+    first = candidates[0][0]
+    if activity_summary(title, place, first):
+        return first
+    return next((s for s, alt in candidates[1:] if alt and activity_summary(title, place, s)), first)
+# --- 要約の選び ここまで
 
 
 BLOG_HOSTS = {"go2senkyo.com": "選挙ドットコム内", "ameblo.jp": "アメーバブログ", "blog.goo.ne.jp": "goo blog", "note.com": "note"}
@@ -702,8 +715,10 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                    from pub.activity_judgment j join pub.activity a on a.id=j.activity_id join pub.source s on s.id=a.source_id
                    where j.person_id=%s and j.rubric_version_id=%s
                    order by coalesce(a.start_earliest, a.start_latest), a.id""", (pid, RV))
-    # 活動の要約：人 × 活動に 1 つ（選び方は pub.v_activity_summary。参加・実施の様子が分かる報告を優先し、その中で早いもの）。題とほぼ同じ物は出さない（same_as_title）
-    sum_by_act = {r["activity_id"]: r["summary"] for r in db.q("select activity_id, summary from pub.v_activity_summary where person_id=%s", (pid,))}
+    # 活動の要約：人 × 活動に 1 つ（順は pub.v_activity_summary_candidate。参加・実施の様子が分かる報告を優先し、その中で早いもの）。題の繰り返しだけの物は次の候補に替え、無ければ出さない
+    sum_by_act = defaultdict(list)
+    for r in db.q("select activity_id, summary, is_alternative from pub.v_activity_summary_candidate where person_id=%s order by activity_id, rank_no", (pid,)):
+        sum_by_act[r["activity_id"]].append((r["summary"], r["is_alternative"]))
     reps_by_act = defaultdict(list)
     for r in db.q("""select ar.activity_id, ar.source_id, ar.media_account_id, s.publisher, s.url from pub.activity_report ar
                      join pub.source s on s.id=ar.source_id where ar.person_id=%s order by ar.posted_on, ar.id""", (pid,)):
@@ -720,7 +735,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             # 本業（出張寿司）の場所は、お客さんの家などが入るので出さない
             "place": None if a["verdict"] == "参考（本業）" else a["place"],
             # 要約も同じ理由で、本業のものは出さない。文は本サイトの言い換えで、投稿の本文ではない
-            "summary": None if a["verdict"] == "参考（本業）" else activity_summary(a["title"], a["place"], sum_by_act.get(a["id"])),
+            "summary": None if a["verdict"] == "参考（本業）" else activity_summary(a["title"], a["place"], pick_summary(a["title"], a["place"], sum_by_act.get(a["id"]))),
             "verdict": a["verdict"],
             # 判定の理由は公開用の文に書き直してある（投稿の文は引かない）。X が出典の活動にも出す
             "reason": a["reason"],

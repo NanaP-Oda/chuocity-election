@@ -665,6 +665,47 @@ def add_date_sources(c: sqlite3.Connection, table: str, items: list[dict], key: 
 
 # 議会の外の活動（サイトの議員のページの「その他の活動」と同じ版の判定・同じ数え方。ui/site_v1/tools/person_json.py）
 ACTIVITY_RV = "RV0009"   # 暫定版 第7版（12/24 B33。講演・勉強会・視察・ボランティア・町を歩いて回る活動を数える）。前は RV0008（第6版。12/18 B17。家族として出た行事・家族の用事は数えない）。前は RV0007（第5版。12/18 B13。地域や団体の催し・集まりに出向いたこと自体を数える：総会・懇親会・同窓会・スポーツ・ラジオ体操・説明会など）。前は RV0006（第4版。12/18 B12 招かれた催し・観覧）・RV0005（第3版。12/16 R49 議長の公務）・RV0004（第2版）
+
+
+# --- 要約の選び（サイトの person_json.py と MCP の server.py に同じ物を置く。違えば db/checks_sqlite.py が止める）ここから
+# 要約が題（と場所）の繰り返しだけかを見る時に、中身と数えない語
+SUMMARY_FILLER = sorted(["参加", "出席", "来場", "観覧", "見学", "訪問", "訪れ", "報告", "投稿", "開催", "開か", "行った", "行い", "立った", "立ち", "出た", "実施", "紹介",
+                         "活動", "区民", "中央区", "区内", "区の", "当日", "今日", "本日", "午前", "午後", "朝", "夕方", "夜", "毎年", "会場", "様子", "写真", "伝え", "述べ",
+                         "地区", "令和", "年度", "年", "月", "日", "第", "回", "頃", "時", "分", "会", "大会", "式典", "本人", "今年", "視察", "街頭", "駅前", "前で", "書い",
+                         "知らせ", "天気", "記載", "記事", "題名", "載せ", "本文", "サイト"], key=len, reverse=True)
+_SUM_DROP = re.compile(r"[0-9\-_/〜~、。・（）()「」『』:：,.＿]")
+
+
+def activity_summary(title, place, summary):
+    """活動の一覧で題の下に出す要約。題と場所の繰り返しだけの物は None（中身の字〈漢字・カタカナ・英字〉が 1 字以下。招かれた・来賓として などの出方の記載は中身とみる）"""
+    if not summary:
+        return None
+    norm = lambda s: re.sub(r"\s+", "", unicodedata.normalize("NFKC", s or ""))
+    s = summary.strip()
+    s = s[:-1] if s.endswith("。") else s
+    base = _SUM_DROP.sub("", norm(title)) + "|" + _SUM_DROP.sub("", norm(place))
+    x, out, i = _SUM_DROP.sub("", norm(s)), "", 0
+    while i < len(x):
+        n = next((k for k in range(min(len(x) - i, 30), 1, -1) if x[i:i + k] in base), 0)
+        out, i = (out + " ", i + n) if n else (out + x[i], i + 1)
+    for w in SUMMARY_FILLER:
+        out = out.replace(w, " ")
+    out = re.sub(r"[^一-龥ァ-ヴーA-Za-z]", "", out)
+    return s if len(out) > 1 or "招" in out or "賓" in out else None
+
+
+def pick_summary(title, place, candidates):
+    """v_activity_summary_candidate の候補（順の並び。(要約, is_alternative) の組）から、出す要約を選ぶ。1 番目が題と場所の繰り返しだけなら、繰り返しでない次の候補（is_alternative だけ）。
+    無ければ 1 番目のまま（サイトは activity_summary で出さない）"""
+    if not candidates:
+        return None
+    first = candidates[0][0]
+    if activity_summary(title, place, first):
+        return first
+    return next((s for s, alt in candidates[1:] if alt and activity_summary(title, place, s)), first)
+# --- 要約の選び ここまで
+
+
 # 活動の種類の表示。値「公務の視察・見学」は、数える視察にも付いているので「視察・見学」と出す（サイトと同じ。12/24 B33）
 ACTIVITY_KIND_LABEL = {"公務の視察・見学": "視察・見学"}
 ACTIVITY_VERDICTS = ("数える", "保留", "数えない", "参考（公務）", "参考（本業）")
@@ -851,12 +892,14 @@ def get_member_activities(
         ids = [i["activity_id"] for i in items]
         reps = rows(c, f"""SELECT ar.activity_id, ar.source_id, s.publisher, s.url FROM activity_report ar JOIN source s ON s.id = ar.source_id
                             WHERE ar.activity_id IN ({','.join('?' * len(ids))}) ORDER BY ar.posted_on, ar.id""", ids) if ids else []
-        # 要約は人 × 活動に 1 つ（選び方は v_activity_summary。サイトの議員のページと同じ）
-        sums = {s["activity_id"]: s["summary"] for s in rows(c, f"""SELECT activity_id, summary FROM v_activity_summary
-                            WHERE person_id = ? AND activity_id IN ({','.join('?' * len(ids))})""", [pid, *ids])} if ids else {}
+        # 要約は人 × 活動に 1 つ（順は v_activity_summary_candidate。題の繰り返しだけの物は次の候補に替える。サイトの議員のページと同じ）
+        cands: dict[str, list] = {}
+        for s in rows(c, f"""SELECT activity_id, summary, is_alternative FROM v_activity_summary_candidate
+                              WHERE person_id = ? AND activity_id IN ({','.join('?' * len(ids))}) ORDER BY activity_id, rank_no""", [pid, *ids]) if ids else []:
+            cands.setdefault(s["activity_id"], []).append((s["summary"], s["is_alternative"]))
     for i in items:
         i["kind"] = ACTIVITY_KIND_LABEL.get(i["kind"], i["kind"])
-        i["summary"] = None if i["verdict"] == "参考（本業）" else sums.get(i["activity_id"])
+        i["summary"] = None if i["verdict"] == "参考（本業）" else pick_summary(i["title"], i["place"], cands.get(i["activity_id"]))
         rs = [r for r in reps if r["activity_id"] == i["activity_id"]]
         from_x = is_x(i.pop("src_publisher"), i.pop("src_url")) or any(is_x(r["publisher"], r["url"]) for r in rs)
         i["date"] = span({"d_earliest": i.pop("start_earliest"), "d_latest": i.pop("start_latest")}, "d")
