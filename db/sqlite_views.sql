@@ -15,6 +15,7 @@
 
 DROP VIEW IF EXISTS v_person_source;
 DROP VIEW IF EXISTS v_activity_summary;
+DROP VIEW IF EXISTS v_activity_summary_candidate;
 DROP VIEW IF EXISTS v_activity_count;
 DROP VIEW IF EXISTS v_faction_opposed;
 DROP VIEW IF EXISTS v_election_summary;
@@ -238,8 +239,10 @@ GROUP BY j.person_id, j.rubric_version_id, rv.version,
 --   0 参加・実施の様子が分かる実施報告 → 1 参加・実施の様子が分かる続報（実施報告がある活動だけ） → 2 ほかの実施報告 → 3 続報 → 4 受付のみ → 5 告知。0 と 1 は、活動の始まりの日より後の報告だけ
 --   「様子が分からない」（weak）は、始まる前・着く前の報告（向かう・始まる・準備中など）と、終わりが 紹介・案内・予定・呼びかけ などで、参加・実施の語が無い物（B34）
 -- 一覧に載っているというだけの要約（活動報告の一覧の項目など）と、中身の無い投稿の要約は使わない（B33）
-CREATE VIEW v_activity_summary AS
-SELECT activity_id, person_id, activity_report_id, report_type, posted_on, summary
+-- 候補の一覧（B35）：rank_no はこの順。is_alternative = 1 は、前の候補が題と場所の繰り返しだけの時に、代わりに使ってよい物
+--   （活動の始まりの日より後の実施報告と、様子が分かる続報。告知・受付のみと、参加・実施の中身を言っていない書き方の物は使わない）
+CREATE VIEW v_activity_summary_candidate AS
+SELECT activity_id, person_id, rank_no, is_alternative, activity_report_id, report_type, posted_on, summary
 FROM (
   SELECT w.activity_id, w.person_id, w.activity_report_id, w.report_type, w.posted_on, w.summary,
          row_number() OVER (
@@ -250,7 +253,10 @@ FROM (
                                               AND (w.summary LIKE '%参加し%' OR w.summary LIKE '%に参加%' OR w.summary LIKE '%出席%' OR w.summary LIKE '%見学%' OR w.summary LIKE '%見た%' OR w.summary LIKE '%終え%'
                                                    OR w.summary LIKE '%担い%' OR w.summary LIKE '%担いだ%' OR w.summary LIKE '%担当%' OR w.summary LIKE '%手伝%' OR w.summary LIKE '%跳んだ%' OR w.summary LIKE '%写真を撮%') THEN 1 ELSE 3 END
                       WHEN '受付のみ' THEN 4 ELSE 5 END,
-                    w.before_start, w.posted_on NULLS LAST, w.posted_at NULLS LAST, w.activity_report_id) AS rn
+                    w.before_start, w.posted_on NULLS LAST, w.posted_at NULLS LAST, w.activity_report_id) AS rank_no,
+         CASE WHEN w.before_start = 0 AND (w.report_type = '実施報告' OR (w.report_type = '続報' AND w.weak = 0))
+                   AND NOT (w.summary LIKE '%と案内しています。' OR w.summary LIKE '%を改めて投稿' OR w.summary LIKE '%ブログを更新' OR w.summary LIKE '%礼を述べる返信'
+                            OR w.summary LIKE '%参加していたことが分かる' OR w.summary LIKE '%書き方は無い）' OR w.summary LIKE '%本人の役割は書かれていない') THEN 1 ELSE 0 END AS is_alternative
   FROM (
     SELECT r.activity_id, r.person_id, r.id AS activity_report_id, r.report_type, r.posted_on, r.posted_at, r.summary,
            CASE WHEN r.posted_on >= COALESCE(a.start_earliest, a.start_latest) THEN 0 ELSE 1 END AS before_start,
@@ -284,8 +290,13 @@ FROM (
       AND r.summary NOT LIKE '画像だけの投稿%'
       AND r.summary NOT LIKE '%（本文なし）'
   ) w
-) x
-WHERE rn = 1;
+) x;
+
+-- 活動の要約（人 × 活動に 1 つ）＝候補の 1 番目。題と場所の繰り返しだけの物は、サイトと MCP が次の候補に替える（B35）
+CREATE VIEW v_activity_summary AS
+SELECT activity_id, person_id, activity_report_id, report_type, posted_on, summary
+FROM v_activity_summary_candidate
+WHERE rank_no = 1;
 
 -- 人ごとの出典の一覧（行の原則の出典と fact_source）
 CREATE VIEW v_person_source AS

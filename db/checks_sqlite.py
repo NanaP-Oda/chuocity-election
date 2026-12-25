@@ -240,6 +240,12 @@ def run_checks(pg, path: Path) -> bool:
     ok("ビューが全部 SELECT でき、中身が作業用 DB と一致" + ("（止めた行があるので、中身は比べていない）" if stops else ""),
        not bad_v, "; ".join(bad_v[:3]))
 
+    # 6-2. 要約の選び（題の繰り返しの見分けと次の候補）は、サイトと MCP に同じ関数の写しがある（B35）
+    root = Path(__file__).resolve().parents[1]
+    blk = [re.search(r"# --- 要約の選び（.*?# --- 要約の選び ここまで", (root / f).read_text(encoding="utf-8"), re.S)
+           for f in ("ui/site_v1/tools/person_json.py", "mcp/server.py")]
+    ok("活動の要約の選び（pick_summary）がサイトと MCP で同じ", all(blk) and blk[0].group(0) == blk[1].group(0))
+
     # 7. 全文検索
     for fts, (src, col) in FTS.items():
         n_fts = lite.execute(f"SELECT count(*) FROM {fts}").fetchone()[0]
