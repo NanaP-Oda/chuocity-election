@@ -234,30 +234,56 @@ JOIN rubric_version rv ON rv.id = j.rubric_version_id
 GROUP BY j.person_id, j.rubric_version_id, rv.version,
          CAST(substr(COALESCE(a.start_earliest, a.start_latest), 1, 4) AS INTEGER), a.kind, j.verdict;
 
--- 活動の要約（人 × 活動に 1 つ）。報告がいくつもある時は、実施報告・続報・受付のみ・告知の順、活動の始まりの日より後の報告を先に、早い順で 1 つ
+-- 活動の要約（人 × 活動に 1 つ）。報告がいくつもある時は、次の順で 1 つ（同じ順の中では早い報告）
+--   0 参加・実施の様子が分かる実施報告 → 1 参加・実施の様子が分かる続報（実施報告がある活動だけ） → 2 ほかの実施報告 → 3 続報 → 4 受付のみ → 5 告知。0 と 1 は、活動の始まりの日より後の報告だけ
+--   「様子が分からない」（weak）は、始まる前・着く前の報告（向かう・始まる・準備中など）と、終わりが 紹介・案内・予定・呼びかけ などで、参加・実施の語が無い物（B34）
 -- 一覧に載っているというだけの要約（活動報告の一覧の項目など）と、中身の無い投稿の要約は使わない（B33）
 CREATE VIEW v_activity_summary AS
 SELECT activity_id, person_id, activity_report_id, report_type, posted_on, summary
 FROM (
-  SELECT r.activity_id, r.person_id, r.id AS activity_report_id, r.report_type, r.posted_on, r.summary,
+  SELECT w.activity_id, w.person_id, w.activity_report_id, w.report_type, w.posted_on, w.summary,
          row_number() OVER (
-           PARTITION BY r.activity_id, r.person_id
-           ORDER BY CASE r.report_type WHEN '実施報告' THEN 0 WHEN '続報' THEN 1 WHEN '受付のみ' THEN 2 ELSE 3 END,
-                    CASE WHEN r.posted_on >= COALESCE(a.start_earliest, a.start_latest) THEN 0 ELSE 1 END,
-                    r.posted_on NULLS LAST, r.posted_at NULLS LAST, r.id) AS rn
-  FROM activity_report r
-  JOIN activity a ON a.id = r.activity_id
-  WHERE r.summary IS NOT NULL AND r.summary <> ''
-    AND r.summary NOT LIKE '%の活動報告の一覧に%項目があります。'
-    AND r.summary NOT LIKE '%の活動報告に%見出しがあります。'
-    AND r.summary NOT LIKE '本人HP の区政報告のバックナンバーに%'
-    AND r.summary NOT LIKE '本人のページのニュースの一覧に%'
-    AND r.summary NOT LIKE '%の一覧に、%があります。'
-    AND r.summary NOT LIKE '%のページに、%PDF があります。'
-    AND r.summary NOT LIKE '同じ内容の投稿%'
-    AND r.summary NOT LIKE '前の投稿と同じ内容%'
-    AND r.summary NOT LIKE '画像だけの投稿%'
-    AND r.summary NOT LIKE '%（本文なし）'
+           PARTITION BY w.activity_id, w.person_id
+           ORDER BY CASE w.report_type
+                      WHEN '実施報告' THEN CASE WHEN w.before_start = 0 AND w.weak = 0 THEN 0 ELSE 2 END
+                      WHEN '続報' THEN CASE WHEN w.before_start = 0 AND w.weak = 0 AND w.has_done = 1
+                                              AND (w.summary LIKE '%参加し%' OR w.summary LIKE '%に参加%' OR w.summary LIKE '%出席%' OR w.summary LIKE '%見学%' OR w.summary LIKE '%見た%' OR w.summary LIKE '%終え%'
+                                                   OR w.summary LIKE '%担い%' OR w.summary LIKE '%担いだ%' OR w.summary LIKE '%担当%' OR w.summary LIKE '%手伝%' OR w.summary LIKE '%跳んだ%' OR w.summary LIKE '%写真を撮%') THEN 1 ELSE 3 END
+                      WHEN '受付のみ' THEN 4 ELSE 5 END,
+                    w.before_start, w.posted_on NULLS LAST, w.posted_at NULLS LAST, w.activity_report_id) AS rn
+  FROM (
+    SELECT r.activity_id, r.person_id, r.id AS activity_report_id, r.report_type, r.posted_on, r.posted_at, r.summary,
+           CASE WHEN r.posted_on >= COALESCE(a.start_earliest, a.start_latest) THEN 0 ELSE 1 END AS before_start,
+           max(CASE WHEN r.report_type = '実施報告' THEN 1 ELSE 0 END) OVER (PARTITION BY r.activity_id, r.person_id) AS has_done,
+           CASE WHEN r.summary LIKE '%向かうと%' OR r.summary LIKE '%向かったと%' OR r.summary LIKE '%向かっている%' OR r.summary LIKE '%移動中%' OR r.summary LIKE '%始まると%'
+                     OR r.summary LIKE '%加わると報告%' OR r.summary LIKE '%受けると報告%' OR r.summary LIKE '%待っていると%' OR r.summary LIKE '%準備をしていると%' OR r.summary LIKE '%準備を進めていると%'
+                     OR r.summary LIKE '%準備が進んでいると%' OR r.summary LIKE '%準備にあたっていると%' OR r.summary LIKE '%準備の様子%' OR r.summary LIKE '%搬入を進め%' OR r.summary LIKE '%音合わせが始ま%'
+                     OR r.summary LIKE '%点検があると伝え%' OR r.summary LIKE '%配る予定と報告%' OR r.summary LIKE '%広場にいると報告%' THEN 1
+                WHEN (rtrim(r.summary, '。') LIKE '%向かった' OR rtrim(r.summary, '。') LIKE '%紹介' OR rtrim(r.summary, '。') LIKE '%紹介しています' OR rtrim(r.summary, '。') LIKE '%紹介する投稿'
+                      OR rtrim(r.summary, '。') LIKE '%案内' OR rtrim(r.summary, '。') LIKE '%予定' OR rtrim(r.summary, '。') LIKE '%予告' OR rtrim(r.summary, '。') LIKE '%告知'
+                      OR rtrim(r.summary, '。') LIKE '%呼びかけ' OR rtrim(r.summary, '。') LIKE '%呼びかけている' OR rtrim(r.summary, '。') LIKE '%写真を投稿')
+                     AND NOT (r.summary LIKE '%参加%' OR r.summary LIKE '%完成%' OR r.summary LIKE '%出席%' OR r.summary LIKE '%訪れ%' OR r.summary LIKE '%訪ね%' OR r.summary LIKE '%行き%'
+                              OR r.summary LIKE '%行った%' OR r.summary LIKE '%足を運%' OR r.summary LIKE '%見学%' OR r.summary LIKE '%見た%' OR r.summary LIKE '%見て%' OR r.summary LIKE '%聞い%'
+                              OR r.summary LIKE '%聞き%' OR r.summary LIKE '%聴%' OR r.summary LIKE '%説明を受け%' OR r.summary LIKE '%加わ%' OR r.summary LIKE '%手伝%' OR r.summary LIKE '%担当%'
+                              OR r.summary LIKE '%受け持%' OR r.summary LIKE '%始めた%' OR r.summary LIKE '%終え%' OR r.summary LIKE '%来て%' OR r.summary LIKE '%掃除%' OR r.summary LIKE '%演説%'
+                              OR r.summary LIKE '%街頭%' OR r.summary LIKE '%宣伝%' OR r.summary LIKE '%担い%' OR r.summary LIKE '%担ぎ%' OR r.summary LIKE '%配%' OR r.summary LIKE '%あいさつ%'
+                              OR r.summary LIKE '%招か%' OR r.summary LIKE '%来賓%' OR r.summary LIKE '%確認%' OR r.summary LIKE '%確かめ%' OR r.summary LIKE '%会場から%' OR r.summary LIKE '%伺%'
+                              OR r.summary LIKE '%視察%' OR r.summary LIKE '%学んだ%' OR r.summary LIKE '%に出%' OR r.summary LIKE '%応援%' OR r.summary LIKE '%跳んだ%' OR r.summary LIKE '%写真を撮%') THEN 1
+                ELSE 0 END AS weak
+    FROM activity_report r
+    JOIN activity a ON a.id = r.activity_id
+    WHERE r.summary IS NOT NULL AND r.summary <> ''
+      AND r.summary NOT LIKE '%の活動報告の一覧に%項目があります。'
+      AND r.summary NOT LIKE '%の活動報告に%見出しがあります。'
+      AND r.summary NOT LIKE '本人HP の区政報告のバックナンバーに%'
+      AND r.summary NOT LIKE '本人のページのニュースの一覧に%'
+      AND r.summary NOT LIKE '%の一覧に、%があります。'
+      AND r.summary NOT LIKE '%のページに、%PDF があります。'
+      AND r.summary NOT LIKE '同じ内容の投稿%'
+      AND r.summary NOT LIKE '前の投稿と同じ内容%'
+      AND r.summary NOT LIKE '画像だけの投稿%'
+      AND r.summary NOT LIKE '%（本文なし）'
+  ) w
 ) x
 WHERE rn = 1;
 

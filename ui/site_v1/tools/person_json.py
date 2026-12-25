@@ -702,7 +702,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                    from pub.activity_judgment j join pub.activity a on a.id=j.activity_id join pub.source s on s.id=a.source_id
                    where j.person_id=%s and j.rubric_version_id=%s
                    order by coalesce(a.start_earliest, a.start_latest), a.id""", (pid, RV))
-    # 活動の要約：人 × 活動に 1 つ（選び方は pub.v_activity_summary。実施報告を優先し、その中で早いもの）。題とほぼ同じ物は出さない（same_as_title）
+    # 活動の要約：人 × 活動に 1 つ（選び方は pub.v_activity_summary。参加・実施の様子が分かる報告を優先し、その中で早いもの）。題とほぼ同じ物は出さない（same_as_title）
     sum_by_act = {r["activity_id"]: r["summary"] for r in db.q("select activity_id, summary from pub.v_activity_summary where person_id=%s", (pid,))}
     reps_by_act = defaultdict(list)
     for r in db.q("""select ar.activity_id, ar.source_id, ar.media_account_id, s.publisher, s.url from pub.activity_report ar
