@@ -241,6 +241,7 @@ GROUP BY j.person_id, j.rubric_version_id, rv.version,
 -- 一覧に載っているというだけの要約（活動報告の一覧の項目など）と、中身の無い投稿の要約は使わない（B33）
 -- 候補の一覧（B35）：rank_no はこの順。is_alternative = 1 は、前の候補が題と場所の繰り返しだけの時に、代わりに使ってよい物
 --   （活動の始まりの日より後の実施報告と、様子が分かる続報。告知・受付のみと、参加・実施の中身を言っていない書き方の物は使わない）
+--   始まりの日が後の端だけ分かる活動は、報告の活動の日（event_on）が投稿日より後でない実施報告も使ってよい（done_on_day。B36）
 CREATE VIEW v_activity_summary_candidate AS
 SELECT activity_id, person_id, rank_no, is_alternative, activity_report_id, report_type, posted_on, summary
 FROM (
@@ -254,12 +255,13 @@ FROM (
                                                    OR w.summary LIKE '%担い%' OR w.summary LIKE '%担いだ%' OR w.summary LIKE '%担当%' OR w.summary LIKE '%手伝%' OR w.summary LIKE '%跳んだ%' OR w.summary LIKE '%写真を撮%') THEN 1 ELSE 3 END
                       WHEN '受付のみ' THEN 4 ELSE 5 END,
                     w.before_start, w.posted_on NULLS LAST, w.posted_at NULLS LAST, w.activity_report_id) AS rank_no,
-         CASE WHEN w.before_start = 0 AND (w.report_type = '実施報告' OR (w.report_type = '続報' AND w.weak = 0))
+         CASE WHEN ((w.before_start = 0 AND (w.report_type = '実施報告' OR (w.report_type = '続報' AND w.weak = 0))) OR w.done_on_day = 1)
                    AND NOT (w.summary LIKE '%と案内しています。' OR w.summary LIKE '%を改めて投稿' OR w.summary LIKE '%ブログを更新' OR w.summary LIKE '%礼を述べる返信'
                             OR w.summary LIKE '%参加していたことが分かる' OR w.summary LIKE '%書き方は無い）' OR w.summary LIKE '%本人の役割は書かれていない') THEN 1 ELSE 0 END AS is_alternative
   FROM (
     SELECT r.activity_id, r.person_id, r.id AS activity_report_id, r.report_type, r.posted_on, r.posted_at, r.summary,
            CASE WHEN r.posted_on >= COALESCE(a.start_earliest, a.start_latest) THEN 0 ELSE 1 END AS before_start,
+           CASE WHEN r.report_type = '実施報告' AND a.start_earliest IS NULL AND r.event_on <= r.posted_on THEN 1 ELSE 0 END AS done_on_day,
            max(CASE WHEN r.report_type = '実施報告' THEN 1 ELSE 0 END) OVER (PARTITION BY r.activity_id, r.person_id) AS has_done,
            CASE WHEN r.summary LIKE '%向かうと%' OR r.summary LIKE '%向かったと%' OR r.summary LIKE '%向かっている%' OR r.summary LIKE '%移動中%' OR r.summary LIKE '%始まると%'
                      OR r.summary LIKE '%加わると報告%' OR r.summary LIKE '%受けると報告%' OR r.summary LIKE '%待っていると%' OR r.summary LIKE '%準備をしていると%' OR r.summary LIKE '%準備を進めていると%'
