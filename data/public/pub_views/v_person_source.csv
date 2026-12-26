@@ -1356,6 +1356,7 @@ P0001,S013413,X のプロフィールの投稿と返信の一覧（genki_takahas
 P0001,S013414,X の投稿（2026-12-24 21:13）,X,一次,本人,https://x.com/genki_takahashi/status/2136072723801759844,,2026-12-25,2,activity_participant;activity_report
 P0001,S013415,X の投稿（2026-12-24 21:20）,X,一次,本人,https://x.com/genki_takahashi/status/2136074483933040727,,2026-12-25,1,activity_report
 P0001,S013444,X のプロフィールの投稿と返信の一覧（genki_takahashi、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/genki_takahashi,,2026-12-25,1,media_collection
+P0001,S013468,X のプロフィールの投稿と返信の一覧（genki_takahashi、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/genki_takahashi,,2026-12-26,1,media_collection
 P0002,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0002,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0002,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -2013,6 +2014,7 @@ P0002,S013360,X の投稿（2026-12-24 01:00）,X,一次,本人,https://x.com/ue
 P0002,S013390,X のプロフィールの投稿と返信の一覧（ueda_politics、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/ueda_politics,,2026-12-24,1,media_collection
 P0002,S013416,X のプロフィールの投稿と返信の一覧（ueda_politics、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/ueda_politics,,2026-12-25,1,media_collection
 P0002,S013445,X のプロフィールの投稿と返信の一覧（ueda_politics、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/ueda_politics,,2026-12-25,1,media_collection
+P0002,S013469,X のプロフィールの投稿と返信の一覧（ueda_politics、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/ueda_politics,,2026-12-26,1,media_collection
 P0003,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0003,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0003,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,3,committee_member
@@ -3838,6 +3840,9 @@ P0003,S013418,X の投稿（2026-12-24 21:26）,X,一次,本人,https://x.com/ka
 P0003,S013419,X の投稿（2026-12-24 21:36）,X,一次,本人,https://x.com/kamiya_chuo/status/2136078566832091231,,2026-12-25,2,activity_participant;activity_report
 P0003,S013420,X の投稿（2026-12-24 21:43）,X,一次,本人,https://x.com/kamiya_chuo/status/2136080240854384674,,2026-12-25,1,activity_report
 P0003,S013446,X のプロフィールの投稿と返信の一覧（kamiya_chuo、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/kamiya_chuo,,2026-12-25,1,media_collection
+P0003,S013470,X のプロフィールの投稿と返信の一覧（kamiya_chuo、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/kamiya_chuo,,2026-12-26,1,media_collection
+P0003,S013471,X の投稿（2026-12-25 22:13）,X,一次,本人,https://x.com/kamiya_chuo/status/2136450307806871790,,2026-12-26,2,activity_participant;activity_report
+P0003,S013472,X の投稿（2026-12-26 13:44）,X,一次,本人,https://x.com/kamiya_chuo/status/2136684459005207010,,2026-12-26,2,activity_participant;activity_report
 P0004,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0004,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0004,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -4257,6 +4262,7 @@ P0004,S013363,X のプロフィールの投稿と返信の一覧（yamarie0324�
 P0004,S013392,X のプロフィールの投稿と返信の一覧（yamarie0324、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/yamarie0324,,2026-12-24,1,media_collection
 P0004,S013421,X のプロフィールの投稿と返信の一覧（yamarie0324、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/yamarie0324,,2026-12-25,1,media_collection
 P0004,S013447,X のプロフィールの投稿と返信の一覧（yamarie0324、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/yamarie0324,,2026-12-25,1,media_collection
+P0004,S013473,X のプロフィールの投稿と返信の一覧（yamarie0324、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/yamarie0324,,2026-12-26,1,media_collection
 P0005,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0005,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0005,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -5498,6 +5504,7 @@ P0005,S013365,X の投稿（2026-12-24 11:33）,X,一次,本人,https://x.com/ko
 P0005,S013393,X のプロフィールの投稿と返信の一覧（kosakakazuki、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/kosakakazuki,,2026-12-24,1,media_collection
 P0005,S013422,X のプロフィールの投稿と返信の一覧（kosakakazuki、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/kosakakazuki,,2026-12-25,1,media_collection
 P0005,S013448,X のプロフィールの投稿と返信の一覧（kosakakazuki、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/kosakakazuki,,2026-12-25,1,media_collection
+P0005,S013474,X のプロフィールの投稿と返信の一覧（kosakakazuki、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/kosakakazuki,,2026-12-26,1,media_collection
 P0006,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0006,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0006,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -6185,6 +6192,7 @@ P0006,S013366,X のプロフィールの投稿と返信の一覧（kanoaoki、20
 P0006,S013394,X のプロフィールの投稿と返信の一覧（kanoaoki、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/kanoaoki,,2026-12-24,1,media_collection
 P0006,S013423,X のプロフィールの投稿と返信の一覧（kanoaoki、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/kanoaoki,,2026-12-25,1,media_collection
 P0006,S013449,X のプロフィールの投稿と返信の一覧（kanoaoki、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/kanoaoki,,2026-12-25,1,media_collection
+P0006,S013475,X のプロフィールの投稿と返信の一覧（kanoaoki、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/kanoaoki,,2026-12-26,1,media_collection
 P0007,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,6,candidacy;person
 P0007,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0007,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
@@ -7356,6 +7364,7 @@ P0008,S013367,X のプロフィールの投稿と返信の一覧（ogurimaron、
 P0008,S013395,X のプロフィールの投稿と返信の一覧（ogurimaron、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/ogurimaron,,2026-12-24,1,media_collection
 P0008,S013424,X のプロフィールの投稿と返信の一覧（ogurimaron、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/ogurimaron,,2026-12-25,1,media_collection
 P0008,S013450,X のプロフィールの投稿と返信の一覧（ogurimaron、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/ogurimaron,,2026-12-25,1,media_collection
+P0008,S013476,X のプロフィールの投稿と返信の一覧（ogurimaron、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/ogurimaron,,2026-12-26,1,media_collection
 P0009,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0009,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0009,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,4,committee_member
@@ -7618,6 +7627,7 @@ P0009,S013368,X のプロフィールの投稿と返信の一覧（tanaka_kotaro
 P0009,S013396,X のプロフィールの投稿と返信の一覧（tanaka_kotaro、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/tanaka_kotaro,,2026-12-24,1,media_collection
 P0009,S013425,X のプロフィールの投稿と返信の一覧（tanaka_kotaro、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/tanaka_kotaro,,2026-12-25,1,media_collection
 P0009,S013451,X のプロフィールの投稿と返信の一覧（tanaka_kotaro、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/tanaka_kotaro,,2026-12-25,1,media_collection
+P0009,S013477,X のプロフィールの投稿と返信の一覧（tanaka_kotaro、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/tanaka_kotaro,,2026-12-26,1,media_collection
 P0010,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0010,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0010,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,6,committee_member
@@ -7883,6 +7893,7 @@ P0010,S013370,X の投稿（2026-12-23 17:20）,X,一次,本人,https://x.com/Ch
 P0010,S013397,X のプロフィールの投稿と返信の一覧（chuo_futoshi、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/chuo_futoshi,,2026-12-24,1,media_collection
 P0010,S013426,X のプロフィールの投稿と返信の一覧（chuo_futoshi、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/chuo_futoshi,,2026-12-25,1,media_collection
 P0010,S013452,X のプロフィールの投稿と返信の一覧（chuo_futoshi、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/chuo_futoshi,,2026-12-25,1,media_collection
+P0010,S013478,X のプロフィールの投稿と返信の一覧（chuo_futoshi、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/chuo_futoshi,,2026-12-26,1,media_collection
 P0011,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0011,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0011,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -8326,6 +8337,7 @@ P0011,S013398,X のプロフィールの投稿と返信の一覧（akiko3okumura
 P0011,S013427,X のプロフィールの投稿と返信の一覧（akiko3okumura、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/akiko3okumura,,2026-12-25,1,media_collection
 P0011,S013428,X の投稿（2026-12-24 16:57）,X,一次,本人,https://x.com/akiko3okumura/status/2136008275212882282,,2026-12-25,2,activity_participant;activity_report
 P0011,S013453,X のプロフィールの投稿と返信の一覧（akiko3okumura、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/akiko3okumura,,2026-12-25,1,media_collection
+P0011,S013479,X のプロフィールの投稿と返信の一覧（akiko3okumura、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/akiko3okumura,,2026-12-26,1,media_collection
 P0012,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0012,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0012,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -9095,6 +9107,8 @@ P0012,S013372,X のプロフィールの投稿と返信の一覧（ninofku、202
 P0012,S013399,X のプロフィールの投稿と返信の一覧（ninofku、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/ninofku,,2026-12-24,1,media_collection
 P0012,S013429,X のプロフィールの投稿と返信の一覧（ninofku、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/ninofku,,2026-12-25,1,media_collection
 P0012,S013454,X のプロフィールの投稿と返信の一覧（ninofku、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/ninofku,,2026-12-25,1,media_collection
+P0012,S013480,X のプロフィールの投稿と返信の一覧（ninofku、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/ninofku,,2026-12-26,1,media_collection
+P0012,S013481,X の投稿（2026-12-26 10:51）,X,一次,本人,https://x.com/ninofku/status/2136641110185525262,,2026-12-26,2,activity_participant;activity_report
 P0013,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0013,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0013,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,3,committee_member
@@ -9930,6 +9944,7 @@ P0013,S013375,X の投稿（2026-12-24 09:31）,X,一次,本人,https://x.com/ta
 P0013,S013400,X のプロフィールの投稿と返信の一覧（tadashi_isono、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/tadashi_isono,,2026-12-24,1,media_collection
 P0013,S013430,X のプロフィールの投稿と返信の一覧（tadashi_isono、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/tadashi_isono,,2026-12-25,1,media_collection
 P0013,S013455,X のプロフィールの投稿と返信の一覧（tadashi_isono、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/tadashi_isono,,2026-12-25,1,media_collection
+P0013,S013482,X のプロフィールの投稿と返信の一覧（tadashi_isono、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/tadashi_isono,,2026-12-26,1,media_collection
 P0014,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0014,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0014,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -10130,6 +10145,7 @@ P0014,S013376,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_�
 P0014,S013401,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-24,1,media_collection
 P0014,S013431,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-25,1,media_collection
 P0014,S013456,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-25,1,media_collection
+P0014,S013483,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-26,1,media_collection
 P0015,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0015,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0015,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -10351,6 +10367,7 @@ P0015,S013377,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJC
 P0015,S013402,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJCAB、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/8AYFtHjFO6WJCAB,,2026-12-24,1,media_collection
 P0015,S013432,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJCAB、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/8AYFtHjFO6WJCAB,,2026-12-25,1,media_collection
 P0015,S013457,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJCAB、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/8AYFtHjFO6WJCAB,,2026-12-25,1,media_collection
+P0015,S013484,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJCAB、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/8AYFtHjFO6WJCAB,,2026-12-26,1,media_collection
 P0016,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0016,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0016,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -10934,6 +10951,7 @@ P0016,S013378,X のプロフィールの投稿と返信の一覧（vFJISD28na5cD
 P0016,S013403,X のプロフィールの投稿と返信の一覧（vFJISD28na5cDlp、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/vFJISD28na5cDlp,,2026-12-24,1,media_collection
 P0016,S013433,X のプロフィールの投稿と返信の一覧（vFJISD28na5cDlp、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/vFJISD28na5cDlp,,2026-12-25,1,media_collection
 P0016,S013458,X のプロフィールの投稿と返信の一覧（vFJISD28na5cDlp、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/vFJISD28na5cDlp,,2026-12-25,1,media_collection
+P0016,S013485,X のプロフィールの投稿と返信の一覧（vFJISD28na5cDlp、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/vFJISD28na5cDlp,,2026-12-26,1,media_collection
 P0017,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0017,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0017,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,4,committee_member
@@ -11238,6 +11256,7 @@ P0017,S013379,X のプロフィールの投稿と返信の一覧（Yukimi_Takeuc
 P0017,S013404,X のプロフィールの投稿と返信の一覧（Yukimi_Takeuchi、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/Yukimi_Takeuchi,,2026-12-24,1,media_collection
 P0017,S013434,X のプロフィールの投稿と返信の一覧（Yukimi_Takeuchi、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/Yukimi_Takeuchi,,2026-12-25,1,media_collection
 P0017,S013459,X のプロフィールの投稿と返信の一覧（Yukimi_Takeuchi、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/Yukimi_Takeuchi,,2026-12-25,1,media_collection
+P0017,S013486,X のプロフィールの投稿と返信の一覧（Yukimi_Takeuchi、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/Yukimi_Takeuchi,,2026-12-26,1,media_collection
 P0018,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0018,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,2,affiliation
 P0018,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -11915,6 +11934,7 @@ P0019,S013380,X のプロフィールの投稿と返信の一覧（KoichiSumiya�
 P0019,S013405,X のプロフィールの投稿と返信の一覧（KoichiSumiya、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/KoichiSumiya,,2026-12-24,1,media_collection
 P0019,S013435,X のプロフィールの投稿と返信の一覧（KoichiSumiya、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/KoichiSumiya,,2026-12-25,1,media_collection
 P0019,S013460,X のプロフィールの投稿と返信の一覧（KoichiSumiya、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/KoichiSumiya,,2026-12-25,1,media_collection
+P0019,S013487,X のプロフィールの投稿と返信の一覧（KoichiSumiya、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/KoichiSumiya,,2026-12-26,1,media_collection
 P0020,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0020,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0020,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -12658,6 +12678,7 @@ P0021,S013381,X のプロフィールの投稿と返信の一覧（UtakoCo、202
 P0021,S013406,X のプロフィールの投稿と返信の一覧（UtakoCo、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/UtakoCo,,2026-12-24,1,media_collection
 P0021,S013436,X のプロフィールの投稿と返信の一覧（UtakoCo、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/UtakoCo,,2026-12-25,1,media_collection
 P0021,S013461,X のプロフィールの投稿と返信の一覧（UtakoCo、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/UtakoCo,,2026-12-25,1,media_collection
+P0021,S013488,X のプロフィールの投稿と返信の一覧（UtakoCo、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/UtakoCo,,2026-12-26,1,media_collection
 P0022,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,6,candidacy;person
 P0022,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0022,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
@@ -12888,6 +12909,7 @@ P0024,S013382,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo
 P0024,S013407,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/kajiyuka_chuo,,2026-12-24,1,media_collection
 P0024,S013437,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/kajiyuka_chuo,,2026-12-25,1,media_collection
 P0024,S013462,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/kajiyuka_chuo,,2026-12-25,1,media_collection
+P0024,S013489,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/kajiyuka_chuo,,2026-12-26,1,media_collection
 P0025,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0025,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0025,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,4,committee_member
@@ -13478,6 +13500,7 @@ P0025,S013383,X のプロフィールの投稿と返信の一覧（uriumasataka�
 P0025,S013408,X のプロフィールの投稿と返信の一覧（uriumasataka、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/uriumasataka,,2026-12-24,1,media_collection
 P0025,S013438,X のプロフィールの投稿と返信の一覧（uriumasataka、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/uriumasataka,,2026-12-25,1,media_collection
 P0025,S013463,X のプロフィールの投稿と返信の一覧（uriumasataka、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/uriumasataka,,2026-12-25,1,media_collection
+P0025,S013490,X のプロフィールの投稿と返信の一覧（uriumasataka、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/uriumasataka,,2026-12-26,1,media_collection
 P0026,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0026,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0026,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,6,committee_member
@@ -13732,6 +13755,7 @@ P0026,S013384,X のプロフィールの投稿と返信の一覧（ebiharatakasa
 P0026,S013409,X のプロフィールの投稿と返信の一覧（ebiharatakasato、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/ebiharatakasato,,2026-12-24,1,media_collection
 P0026,S013439,X のプロフィールの投稿と返信の一覧（ebiharatakasato、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/ebiharatakasato,,2026-12-25,1,media_collection
 P0026,S013464,X のプロフィールの投稿と返信の一覧（ebiharatakasato、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/ebiharatakasato,,2026-12-25,1,media_collection
+P0026,S013491,X のプロフィールの投稿と返信の一覧（ebiharatakasato、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/ebiharatakasato,,2026-12-26,1,media_collection
 P0027,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0027,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0027,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,2,committee_member
@@ -14921,6 +14945,10 @@ P0027,S013410,X のプロフィールの投稿と返信の一覧（tsukadahideno
 P0027,S013440,X のプロフィールの投稿と返信の一覧（tsukadahidenobu、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/tsukadahidenobu,,2026-12-25,1,media_collection
 P0027,S013441,X の投稿（2026-12-24 22:16）,X,一次,本人,https://x.com/tsukadahidenobu/status/2136088562911355068,,2026-12-25,2,activity_participant;activity_report
 P0027,S013465,X のプロフィールの投稿と返信の一覧（tsukadahidenobu、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/tsukadahidenobu,,2026-12-25,1,media_collection
+P0027,S013492,X のプロフィールの投稿と返信の一覧（tsukadahidenobu、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/tsukadahidenobu,,2026-12-26,1,media_collection
+P0027,S013493,X の投稿（2026-12-25 16:47）,X,一次,本人,https://x.com/tsukadahidenobu/status/2136368296417243277,,2026-12-26,2,activity_participant;activity_report
+P0027,S013494,X の投稿（2026-12-26 02:31）,X,一次,本人,https://x.com/tsukadahidenobu/status/2136515229131715010,,2026-12-26,2,activity_participant;activity_report
+P0027,S013495,X の投稿（2026-12-26 10:13）,X,一次,本人,https://x.com/tsukadahidenobu/status/2136631560833216918,,2026-12-26,2,activity_participant;activity_report
 P0028,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0028,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0028,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,8,committee_member
@@ -15370,6 +15398,8 @@ P0029,S013387,X のプロフィールの投稿と返信の一覧（kuroharayuji�
 P0029,S013411,X のプロフィールの投稿と返信の一覧（kuroharayuji、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/kuroharayuji,,2026-12-24,1,media_collection
 P0029,S013442,X のプロフィールの投稿と返信の一覧（kuroharayuji、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/kuroharayuji,,2026-12-25,1,media_collection
 P0029,S013466,X のプロフィールの投稿と返信の一覧（kuroharayuji、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/kuroharayuji,,2026-12-25,1,media_collection
+P0029,S013496,X のプロフィールの投稿と返信の一覧（kuroharayuji、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/kuroharayuji,,2026-12-26,1,media_collection
+P0029,S013497,X の投稿（2026-12-25 21:30）,X,一次,本人,https://x.com/kuroharayuji/status/2136439401152733288,,2026-12-26,2,activity_participant;activity_report
 P0030,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0030,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,2,affiliation
 P0030,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -15987,6 +16017,7 @@ P0030,S013388,X のプロフィールの投稿と返信の一覧（senkyo_kawaha
 P0030,S013412,X のプロフィールの投稿と返信の一覧（senkyo_kawahata、2026-12-24〜2026-12-24）,X,一次,本人,https://x.com/senkyo_kawahata,,2026-12-24,1,media_collection
 P0030,S013443,X のプロフィールの投稿と返信の一覧（senkyo_kawahata、2026-12-24〜2026-12-25）,X,一次,本人,https://x.com/senkyo_kawahata,,2026-12-25,1,media_collection
 P0030,S013467,X のプロフィールの投稿と返信の一覧（senkyo_kawahata、2026-12-25〜2026-12-25）,X,一次,本人,https://x.com/senkyo_kawahata,,2026-12-25,1,media_collection
+P0030,S013498,X のプロフィールの投稿と返信の一覧（senkyo_kawahata、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/senkyo_kawahata,,2026-12-26,1,media_collection
 P0031,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,6,candidacy;person
 P0031,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0031,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
