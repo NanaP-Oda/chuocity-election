@@ -427,7 +427,7 @@ def mayor_el(b):
     y = b["filter"]["year"]
     els = b["elections"]
     if y is None:
-        return [e["election_id"] for e in els] == ["E2027K", "E2023K", "E2019K", "E2015K", "E2011K"] and els[0]["status"] == "予定"
+        return [e["election_id"] for e in els] == ["E2027K", "E2023K", "E2019K", "E2015K", "E2011K"] and els[0]["status"] == "予定" and [v["place"] for v in els[0]["events"]] == ["中央区役所8階大会議室"]
     if y == 2023:
         e = els[0]
         return (len(els) == 1 and e["uncontested"] and len(e["candidates"]) == 1 and e["candidates"][0]["result"] == "無投票当選"
@@ -528,7 +528,7 @@ EXPECT = {
     ("get_member_activities", "P0005"): lambda b: (b["summary"]["total_counted"] == 288
                                                    and "AC001479" in {i["activity_id"] for i in b["items"]}),
     ("get_member_activities", "P0002"): lambda b: b["summary"]["total_counted"] == 157,
-    ("get_member_activities", "P0003"): lambda b: (b["summary"]["total_counted"] == 1168 and b33(b)
+    ("get_member_activities", "P0003"): lambda b: (b["summary"]["total_counted"] == 1169 and b33(b)
                                                    # 12/25 B34：要約は参加の様子が分かる報告を先に選ぶ（説明会の紹介だけの報告ではなく、伺ったとの報告）
                                                    and (b["filter"].get("year") != 2025
                                                         or "説明会に伺った" in next(i["summary"] for i in b["items"] if i["activity_id"] == "AC001378"))
@@ -620,7 +620,7 @@ EXPECT = {
     ("get_pledges", "P0106"): lambda b: b["paging"]["total"] == 0 and b["people"][0]["result"] == "見つかっていない",
     ("search_members", "石川"): lambda b: "P0107" in {i["person_id"] for i in b["items"]},
     ("get_candidates", "区長選"): lambda b: (b["election"]["election_id"] == "E2027K" and b["member_status"] == [] and (b["filter"]["party"] or len(b["mayor_statements"]) == 1) and b["election"]["vote_date"] == "2027-04-25"
-                                            and [e["election_id"] for e in b["elections"]] == ["E2027K"]),
+                                            and [e["election_id"] for e in b["elections"]] == ["E2027K"] and [v["held_on"] for v in b["elections"][0]["events"]] == ["2027-02-01"]),
     # 12/18 B15 の回帰：議員の数は r20261218rd と同じ（現職 27 人・区長は出ない・全会一致の導出 27 人・P0001 の賛否 791）
     ("search_members", "current_only"): lambda b: (b["paging"]["total"] == 27 and MAYOR_ID not in {i["person_id"] for i in b["items"]}),
     ("search_members", "山本"): lambda b: (not {f"P{n:04d}" for n in range(89, 101)} & {i["person_id"] for i in b["items"]}
@@ -654,7 +654,7 @@ EXPECT = {
                                            and sum(1 for x in b["elections"][0]["candidates_list"] if x["result"] == "当選") == 30),
     ("get_media_stats", "P0002"): lambda b: b["paging"]["total"] == 308 and len(b["accounts"]) == 9,
     ("get_rules", None): lambda b: len(b["topics"]) == 7,
-    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 6091
+    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 6092
                                           and "- 来訪・面会など：" in json.dumps(b, ensure_ascii=False) and "本人が参加・出席したとの記載がなくても数えます" in json.dumps(b, ensure_ascii=False))
                                          if b["rubric"]["is_current"] else
                                          ((b["rubric"]["id"], b["rubric"]["verdict_counts"]["数える"]) in {("RV0007", 5220), ("RV0008", 5243), ("RV0009", 5936)})),
@@ -720,6 +720,8 @@ TABLE_PROBES = {
     "candidacy_status": ("get_elections", {"year": 2019}, lambda b: _any(b["elections"][0]["candidates_list"], lambda x: x.get("announcements"))),
     "candidacy_intent": ("get_member", {"person_id": "P0006"}, lambda b: len(b["member"]["candidacy_intents"]) == 1),   # 12/20 B21
     "election": ("get_elections", {}, lambda b: len(b["elections"]) == 5),
+    "election_event": ("get_elections", {}, lambda b: [(e["election_id"], [(v["kind"], v["held_on"], v["start_time"]) for v in e["events"]]) for e in b["elections"] if "events" in e]
+                       == [("E2027", [("立候補予定者説明会", "2027-02-01", "13:30")])]),   # 12/28 B43
     "election_precinct": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["precincts"]) == 21),
     "election_age_turnout": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["age_turnout"]) == 21),
     "endorsement": ("get_elections", {"election_id": "E2023"}, lambda b: _any(b["elections"][0]["candidates_list"], lambda x: x["endorsements"])),
@@ -757,7 +759,7 @@ TABLE_PROBES = {
     "announced_candidate": ("get_candidates", {}, lambda b: b["counts"]["candidates"] >= 1),
     "announced_endorsement": ("get_candidates", {}, lambda b: _any(b["items"], lambda i: i["endorsements"])),
     "party_announcement": ("get_candidates", {}, lambda b: len(b["parties"]) >= 1),
-    "activity": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: b["paging"]["total"] == 1168),
+    "activity": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: b["paging"]["total"] == 1169),
     "activity_judgment": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: b["items"][0]["verdict"] == "数える"),
     "activity_participant": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: bool(b["items"][0].get("role"))),
     "activity_report": ("get_member_activities", {"person_id": "P0003", "verdict": "すべて", "limit": 50},

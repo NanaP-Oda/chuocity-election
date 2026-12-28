@@ -4,6 +4,7 @@ import { DataTable } from "./DataTable.js";
 import { Unknown } from "./DerivedBadge.js";
 import { SITE_NAME } from "./SiteHeader.js";
 import { KIHON_FIELDS } from "./KihonPage.js";
+import { ElectionEvents } from "./ElectionEvents.js";
 
 /**
  * トップ。選挙の日程と区長選の1行（立候補予定者のページへ）・検索・議員の一覧の表・会派の構成・議案の賛否と請願へ・中央区の基本情報へ。お断りは出さない。
@@ -30,6 +31,7 @@ export function TopPage({ site, members }) {
       `<a class="src" href="${esc(e.source.url)}" target="_blank" rel="noopener" title="${esc(e.source.title)}">${esc(e.source.publisher)}</a>`,
     ]),
   })}
+  ${ElectionEvents(site.election_events, (e) => `<a class="src" href="${esc(e.source.url)}" target="_blank" rel="noopener" title="${esc(e.source.title)}">${esc(e.source.publisher)}</a>`)}
   <p>中央区長選挙は<a href="${href("kucho/index.html")}">2027年 中央区長選挙</a>と<a href="${href("kucho/ninki.html")}">今の区長の任期の記録</a>、政党が公式に発表した立候補予定者（区長選挙・区議会議員選挙）、現職の議員の状況、いま公開している政策は<a href="${href("senkyo2027.html")}">立候補予定者</a>のページに掲載しています。</p>
   <p class="small">選挙に関する正式なお知らせは、<a href="${esc(cfg.election_commission.url)}" target="_blank" rel="noopener">${esc(cfg.election_commission.label)}</a>でご確認ください。</p>
 </section>` : "";

@@ -177,6 +177,20 @@ CREATE TABLE pub.election (
 );
 COMMENT ON TABLE pub.election IS '選挙（中央区議会議員選挙・中央区長選挙。office で分ける）';
 
+-- 選挙の日程のうち、告示・投票のほかの公開の予定（区の選挙管理委員会のお知らせ。2026-12-28 B43）。2 つの選挙に共通の会は、選挙ごとに 1 行
+CREATE TABLE pub.election_event (
+  id           TEXT PRIMARY KEY CHECK (id ~ '^ED[0-9]{4,}$'),
+  election_id  TEXT NOT NULL REFERENCES pub.election(id),
+  kind         TEXT NOT NULL CHECK (kind IN ('立候補予定者説明会')),
+  held_on      DATE NOT NULL,
+  start_time   TEXT CHECK (start_time ~ '^[0-2][0-9]:[0-5][0-9]$'),   -- 始まりの時刻（日本時間）
+  place        TEXT,
+  detail       TEXT,                                -- 中身・出席の人数・事前の手続き（公開の文）
+  source_id    TEXT NOT NULL REFERENCES pub.source(id),
+  UNIQUE (election_id, kind, held_on)
+);
+COMMENT ON TABLE pub.election_event IS '選挙の日程（告示・投票のほかの公開の予定。立候補予定者説明会）';
+
 CREATE TABLE pub.election_precinct (
   id                 TEXT PRIMARY KEY CHECK (id ~ '^EP[0-9]{4,}$'),
   election_id        TEXT NOT NULL REFERENCES pub.election(id),

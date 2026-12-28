@@ -1493,6 +1493,16 @@ def get_member_petitions(
                     "items": items, "paging": paging(limit, offset, len(items), total)}, [NOTE_PETITION, NOTE_PETITION_QUOTE])
 
 
+def election_events(c: sqlite3.Connection, els: list[dict]) -> None:
+    """選挙の行に、告示・投票のほかの予定（立候補予定者説明会）を events で付ける（12/28 B43。サイトのトップの選挙の日程と同じ中身。2 つの選挙に共通の会は両方に付く）"""
+    ids = [e["election_id"] for e in els]
+    ev = rows(c, f"""SELECT election_id, kind, held_on, start_time, place, detail, source_id FROM election_event
+                      WHERE election_id IN ({','.join('?' * len(ids))}) ORDER BY held_on, id""", ids) if ids else []
+    for e in els:
+        if e.get("status", "予定") == "予定":
+            e["events"] = [{k: v for k, v in x.items() if k != "election_id"} for x in ev if x["election_id"] == e["election_id"]]
+
+
 # ---------------------------------------------------------------------------
 # 立候補予定者（政党の公式の発表。12/15）。サイトの senkyo2027.html（build.py の build_candidates）と同じ中身
 #   報道・SNS・本人の発信は材料にしない。写真・生年月日・経歴は返さない。どの発表にも出てこない現職の一覧は作らない
@@ -1559,6 +1569,7 @@ def get_candidates(
                                WHERE {pwhere} ORDER BY pa.party_kana""", pargs)
         els = rows(c, "SELECT id AS election_id, name, office, notice_date, vote_date, seats, note, source_id FROM election "
                       "WHERE id IN ('E2027', 'E2027K') ORDER BY id")
+        election_events(c, els)
         e = [x for x in els if x["election_id"] == ("E2027K" if election == "区長選" else "E2027")]
         status, mayor = [], []
         if election != "区長選" and not pt:   # 現職の議員の状況（議席番号順。サイトの表と同じ）
@@ -1601,7 +1612,7 @@ def get_candidates(
             notes.append("条件に合う立候補予定者の政党の発表は見つかっていません。推測で補わず、その旨を回答してください。"
                          + (f"なお、{'・'.join(unknown)}は発表の一部を確認できていないため、中央区の立候補予定者の有無は確認できていません。"
                             if unknown else ""))
-    notes.append("告示日・投票日は統一地方選挙の期日による見込みです（正式な告示の前）。中央区長選挙と中央区議会議員選挙は同じ日に行われる見込みです。"
+    notes.append("告示日は統一地方選挙の期日による見込みです（正式な告示の前）。投票日は中央区選挙管理委員会のお知らせの記載と同じです。中央区長選挙と中央区議会議員選挙は同じ日です。elections の events は立候補予定者説明会の日時・会場です。"
                  "過去の中央区長選挙の結果は get_mayor_elections、今の区長の任期の記録は get_mayor で参照できます。")
     return respond({"election": e[0] if e else None,
                     "elections": [x for x in els if not election or x["election_id"] == ("E2027K" if election == "区長選" else "E2027")],
@@ -1771,7 +1782,7 @@ def get_mayor_elections(
     year: Annotated[Literal[0, 2011, 2015, 2019, 2023, 2027], Field(description="選挙の年（2011・2015・2019・2023・2027。0 ならすべて）")] = 0,
 ) -> dict[str, Any]:
     """中央区長選挙の結果（2011年〜2023年。候補者・届出の党派・新現・得票・得票率〈計算した値〉・当落、有権者数・投票者数・投票率・有効・無効）と、
-    2027年の選挙の日程（見込み）。2023年は無投票。2027年の立候補予定者は get_candidates（election="区長選"）"""
+    2027年の選挙の日程（立候補予定者説明会を含む）。2023年は無投票。2027年の立候補予定者は get_candidates（election="区長選"）"""
     with _Query() as c:
         els = rows(c, """SELECT id AS election_id, name, kind, status, notice_date, vote_date, seats, electorate_total, voters_total, turnout_pct,
                                 valid_votes, total_candidate_votes, invalid_votes, concurrent_elections, note, source_id
@@ -1782,6 +1793,7 @@ def get_mayor_elections(
                                    ca.votes, ca.vote_share_pct, ca.vote_share_derived AS vote_share_is_computed, ca.rank, ca.result, ca.source_id
                               FROM candidacy ca WHERE ca.election_id IN ({','.join('?' * len(ids))})
                              ORDER BY ca.election_id, COALESCE(ca.rank, 99), ca.id""", ids) if ids else []
+        election_events(c, els)
         cids = [x["candidacy_id"] for x in cands]
         endorse = rows(c, f"""SELECT en.candidacy_id, en.kind, COALESCE(o.name, en.endorser_name) AS by_whom, en.on_text, en.source_id
                                 FROM endorsement en LEFT JOIN org o ON o.id = en.org_id
@@ -1797,7 +1809,7 @@ def get_mayor_elections(
     if any(e["uncontested"] for e in els):
         notes.append("2023年の中央区長選挙は、立候補の届出が1人で、投票は行われませんでした（無投票）。")
     if any(e["status"] == "予定" for e in els):
-        notes.append("2027年の選挙の告示日・投票日は統一地方選挙の期日による見込みです（正式な告示の前。中央区議会議員選挙と同じ日の見込み）。"
+        notes.append("2027年の選挙の告示日は統一地方選挙の期日による見込みです（正式な告示の前）。投票日は中央区選挙管理委員会のお知らせの記載と同じです。中央区議会議員選挙と同じ日です。events は立候補予定者説明会の日時・会場です。"
                      "立候補予定者（政党の公式の発表）は get_candidates（election=\"区長選\"）で参照できます。")
     return respond({"filter": {"year": year or None}, "elections": els}, notes)
 
@@ -2256,7 +2268,7 @@ def get_elections(
     election_id: Annotated[str, Field(max_length=8, description="選挙の ID（例 E2023）。区長選（E2023K など）は get_mayor_elections")] = "",
     year: Annotated[Literal[0, 2011, 2015, 2019, 2023, 2027], Field(description="選挙の年（2011・2015・2019・2023・2027。0 ならすべて）")] = 0,
 ) -> dict[str, Any]:
-    """中央区議会議員選挙。指定しないと一覧（日程・定数・候補者の数・投票率・当選者の最少の得票と次点）。election_id か year を指定すると 1 つの選挙の全体：
+    """中央区議会議員選挙。指定しないと一覧（日程〈2027年は立候補予定者説明会を含む〉・定数・候補者の数・投票率・当選者の最少の得票と次点）。election_id か year を指定すると 1 つの選挙の全体：
     有権者数（男女）・投票者数・投票率・有効と無効・期日前投票、全候補者（届出の名前・党派・職業・年齢・新現・得票・得票率〈計算した値〉・順位・当落・推薦）、
     投票区別と年代別の投票率"""
     with _Query() as c:
@@ -2278,6 +2290,7 @@ def get_elections(
                            WHERE e.office = '区議会議員' AND {where} ORDER BY e.vote_date DESC""", args)
         if election_id and not els:
             raise no_row(c, eid, "区議会議員選挙")
+        election_events(c, els)
         detail = bool(election_id or year)
         if detail:
             ids = [e["election_id"] for e in els]
@@ -2317,7 +2330,7 @@ def get_elections(
     else:
         notes.append("候補者・投票区別・年代別の投票率は election_id（または year）を指定すると返します。")
     if any(e["status"] == "予定" for e in els):
-        notes.append("2027年の選挙の告示日・投票日は統一地方選挙の期日による見込みです（正式な告示の前）。立候補予定者（政党の公式の発表）は get_candidates で参照できます。")
+        notes.append("2027年の選挙の告示日は統一地方選挙の期日による見込みです（正式な告示の前）。投票日は中央区選挙管理委員会のお知らせの記載と同じです。events は立候補予定者説明会の日時・会場です。立候補予定者（政党の公式の発表）は get_candidates で参照できます。")
     notes.append("中央区長選挙の結果は get_mayor_elections で参照できます。")
     return respond({"filter": {"election_id": election_id or None, "year": year or None}, "elections": els}, notes)
 

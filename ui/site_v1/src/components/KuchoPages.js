@@ -4,6 +4,7 @@ import { DataTable } from "./DataTable.js";
 import { Disclosure } from "./Section.js";
 import { Tip } from "./Tip.js";
 import { MethodLink } from "./MethodLink.js";
+import { ElectionEvents } from "./ElectionEvents.js";
 
 /**
  * 中央区長の 3 ページ（12/18 B15）。データは dist/data/kucho.json（tools/build.py の build_kucho）。
@@ -77,6 +78,7 @@ ${Breadcrumb("区長", "2027年 中央区長選挙")}
   <div class="section__h"><h1>2027年 中央区長選挙</h1></div>
   <h2 id="schedule">選挙の日程</h2>
   ${sched}
+  ${ElectionEvents(D.events, (e) => SrcTip(D, [e.source_id]))}
   <h2 id="candidates">立候補予定者</h2>
   ${Intent(D)}
   ${cands}

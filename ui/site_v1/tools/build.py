@@ -579,7 +579,10 @@ def build_kucho(db, members, bills):
     sched = []
     for e in db.q("select * from pub.election where status = '予定' order by office desc, id"):  # 区長 → 区議会議員
         sched.append({"id": e["id"], "name": e["name"], "office": e["office"], "notice_date": iso(e["notice_date"]),
-                      "vote_date": iso(e["vote_date"]), "seats": e["seats"], "source_ids": S(e["source_id"])})
+                      "vote_date": iso(e["vote_date"]), "seats": e["seats"],
+                      "source_ids": S(e["source_id"], *[f["source_id"] for f in db.q("select source_id from pub.fact_source where target_table = 'election' and target_id = %s and target_column = 'vote_date' order by id", (e["id"],))])})
+    events = election_events(db, ("区長",))
+    S(*[x["source_id"] for x in events])
     cands = [{"name": c["announced_name"], "kana": c["announced_kana"], "id": c["id"]}
              for c in db.q("select * from pub.announced_candidate where status = '予定' and election_kind = '区長選' order by announced_kana")]
     return {
@@ -590,8 +593,19 @@ def build_kucho(db, members, bills):
         "statements": stm, "speeches": speeches,
         "bill_years": [{"year": k[0], "term": k[1], **v} for k, v in sorted(bill_years.items(), key=lambda x: (x[0][0], x[0][1]), reverse=True)],
         "bills_total": sum(v["bills"] for v in bill_years.values()), "divided": divided, "expenses": list(exp.values()), "trips": trips,
-        "elections": elections, "schedule": sched, "announced": cands, "sources": source_dict(db, used),
+        "elections": elections, "schedule": sched, "events": events, "announced": cands, "sources": source_dict(db, used),
     }
+
+
+def election_events(db, offices=("区長", "区議会議員")):
+    """選挙の日程のうち、告示・投票のほかの予定（pub.election_event。12/28 B43）。2 つの選挙に共通の会は 1 行にまとめる"""
+    out = {}
+    for r in db.q("select v.*, e.office from pub.election_event v join pub.election e on e.id = v.election_id where e.status = '予定' order by v.held_on, v.start_time, e.office desc, v.id"):
+        if r["office"] in offices:
+            x = out.setdefault((r["kind"], r["held_on"], r["start_time"], r["place"], r["detail"], r["source_id"]), {
+                "kind": r["kind"], "offices": [], "date": iso(r["held_on"]), "start_time": r["start_time"], "place": r["place"], "detail": r["detail"], "source_id": r["source_id"]})
+            x["offices"].append(r["office"])
+    return list(out.values())
 
 
 def num_or(v):
@@ -676,6 +690,10 @@ def main():
             "source": {"id": s["id"], "title": s["title"], "url": s["url"], "publisher": s["publisher"]},
         } for e in db.q("select * from pub.election where status='予定' order by vote_date, office desc")
           for s in db.q("select * from pub.source where id=%s", (e["source_id"],))],
+        # 立候補予定者説明会など（12/28 B43）
+        "election_events": [{**{k: v for k, v in x.items() if k != "source_id"},
+                             "source": {"id": s["id"], "title": s["title"], "url": s["url"], "publisher": s["publisher"]}}
+                            for x in election_events(db) for s in db.q("select * from pub.source where id=%s", (x["source_id"],))],
     }
     site["methods"] = build_methods(db, members)
     # 訂正の記録（about の表。12/28 B41）。日付は日本時間

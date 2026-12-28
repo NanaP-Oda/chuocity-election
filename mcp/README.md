@@ -21,7 +21,7 @@
 | `get_member_votes` | 議員 1 人の賛否の一覧と件数。本会議の欠席・退席の日数（honkaigi_attendance。任期ごと。get_member の counts にも） | person_id, choice, divided_only, year, limit, offset |
 | `search_speeches` | 会議録の発言を語で探す（発言の一部と speech_id を返す。speaker="区長" で区長本人の答弁だけ。その時は query が空でも一覧） | query, person_id, speaker, date_from, date_to, limit, offset |
 | `get_mayor` | 今の中央区長の任期の記録：任期（1期目・2期目）・届出の党派・推薦（2019年の選挙公報の記載）・約束の原文とその後の記録（所信表明・答弁・区の計画と予算・行政評価。記録の種類 record_type、区の自己評価 ward_self_assessment〈区の言葉の引用〉、出典のページ where。判定なし）・区の計画の指標 indicators（基準・実績・目標）・次の区長選挙についての答弁 candidacy_intents・所信表明・区長本人の答弁の数・区長が出した議案の数・区長交際費（区の集計）・海外出張。区長は search_members・get_member には出ない（議員の道具は区長・区長選だけの候補者を断って get_mayor に案内する）。12/18 B15 | term（1期目・2期目） |
-| `get_mayor_elections` | 中央区長選挙の結果（2011〜2023年。候補者・党派・得票・得票率〈計算した値〉・当落・投票率。2023年は無投票）と2027年の日程 | year |
+| `get_mayor_elections` | 中央区長選挙の結果（2011〜2023年。候補者・党派・得票・得票率〈計算した値〉・当落・投票率。2023年は無投票）と2027年の日程（events に立候補予定者説明会） | year |
 | `get_speech` | 質疑 1 つ（質問と答弁のセット）を原文のまま | speech_id, limit, offset |
 | `get_pledges` | 公約の項目・分野とテーマのタグ・原文と出典（1 回 50 件まで）・つないだ記録（followups。日付・種類・中身・speech_id・会議・会議録のその箇所 minutes_url・出典。評価ではない）。今の議員の2023年の公約には、項目ごとの調べた結果 review（文書・状態〈見つかった・見つからない・当てはめない〉・公開の文・範囲・調べた期間・探した語）と、記録の見方の注 review_people。followups_status は状態と同じで、調べていない人は「まだ調べていません」。kind="いま公開している政策" で、本人・政党の公式のページにある政策を短く言い直した文と、探した全員の結果 people | person_id, election_id, query, limit, offset, kind |
 | `get_member_petitions` | 請願と紹介議員。議員を指定すると、その議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧（件名・付託委員会・審査の結果・紹介議員） | person_id, query, term, limit, offset |
@@ -31,7 +31,7 @@
 | `get_meetings` | 会議録のある会議の一覧（出席・欠席・質疑・議決の数）。meeting_id で 1 つ：出席・欠席の議員・質疑・議決。person_id でその議員の出欠と集計 | meeting_id, person_id, committee_id, session_id, body_kind, status, query, date_from, date_to, limit, offset |
 | `get_sessions` | 会期（定例会・臨時会）の一覧：期間・議案と議決と会議の数・態度表明の数・議決結果の公開の状況（results_published） | year, limit, offset |
 | `get_expenses` | 政務活動費の収支報告（総括表）：交付・確定・支出・残額・返還と、科目ごとの支出。person_id で議員（会派として一括して報告している会派の議員は会派の報告）、org_id で会派、fiscal_year で年度。総括表の氏名との突き合わせが推定の行は person_match が「推定」 | person_id, org_id, fiscal_year, limit, offset |
-| `get_elections` | 中央区議会議員選挙（2011〜2023年の結果と2027年の日程）：定数・有権者・投票率・全候補者（届出の名前・党派・職業・年齢・得票・得票率・当落・推薦）・投票区別と年代別の投票率。区長選挙は get_mayor_elections | election_id, year |
+| `get_elections` | 中央区議会議員選挙（2011〜2023年の結果と2027年の日程〈events に立候補予定者説明会〉）：定数・有権者・投票率・全候補者（届出の名前・党派・職業・年齢・得票・得票率・当落・推薦）・投票区別と年代別の投票率。区長選挙は get_mayor_elections | election_id, year |
 | `get_media_stats` | 議員 1 人の発信媒体（確かめ方・フォロワー数などの時点の値・確認できた期間）と X の月ごとの投稿の数 | person_id, platform, month_from, month_to, limit, offset |
 | `get_rules` | 数え方とサイトの説明：議会の外の活動の数え方（本文・版の一覧・判定の数）・発言の数え方・「このサイトについて」の各節・出典を確認できた範囲・分類のタグ・列のライセンス・訂正の記録。引数なしで項目の一覧 | topic, version, limit, offset |
 | `get_ward_stats` | 中央区の統計（区・都・国の公式統計の値）：値・単位・時点・地域・区分と出典。分野は人口・暮らし・昼夜間人口・地価・交通・施設・安全・防災・財政・投票率。引数なしで分野の一覧。計算した値は `computed` に分けて返す | field, query, category, area, area_level, population_scope, year_from, year_to, latest_only, catalog, limit, offset |
