@@ -10,7 +10,7 @@ export function CommitteeSpeechList(data) {
   if (!c.items.length) return `<p class="small">記録はありません。</p>`;
   const byYear = {};
   for (const it of c.items) (byYear[it.date.slice(0, 4)] ||= []).push(it);
-  const row = (it) => `<details class="srow remarks" data-remarks="${esc(it.remarks_file ?? "")}">
+  const row = (it) => `<details class="srow remarks" id="${esc(it.id)}" data-remarks="${esc(it.remarks_file ?? "")}">
   <summary><span class="srow__d">${esc(ymd(it.date))}</span><span class="srow__m">${esc(it.meeting.replace(/\(.*\)$/, ""))}</span><span class="srow__k">${esc(it.kind)}</span><span class="srow__n">${n(it.n_chars)}字</span></summary>
   <div class="remarks__body"><p class="small muted">読み込み中…</p></div>
 </details>`;

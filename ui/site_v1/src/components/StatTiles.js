@@ -49,15 +49,16 @@ export function statsFor(data) {
       lines: [coverLine],
       foot: "", how: ["about.html#method-coverage", "確認できた範囲へ"],
     };
+  // 選挙公約：項目の数・議会で取り上げた記録の数は出さない（書き方と数は人によって違い、比べられないため。12/28 B42）
   const pe = data.pledges.elections[0];
+  const docName = (id) => { const t = data.sources[id]?.title ?? ""; return ["選挙公報", "マニフェスト", "チラシ"].find((k) => t.includes(k)) ?? data.sources[id]?.short ?? id; };
   const pledgeTile = pe
     ? {
-      title: "選挙公約", period: `${pe.election.replace("E", "")}年の選挙${pe.election === last.election ? "（前回）" : "（確認できた最新のもの）"}`,
-      value: n(pe.count), unit: "項目",
+      title: "選挙公約", period: `公約の原文${pe.election === last.election ? "（前回の選挙）" : "（確認できた最新のもの）"}`,
+      value: esc(pe.election.replace(/\D/g, "")), unit: "年",
       lines: [
-        ["文書", `${n(pe.docs.length)}件`],
-        ["分野", pe.fields && pe.fields.length ? `${n(pe.fields.length)}` : "—"],
-        ["関連する公開情報", data.pledges.followups_checked === false ? "まだ調べていません" : `${n(pe.with_followups)}項目`],
+        ["文書", esc([...new Set(pe.docs.map((d) => docName(d.source_id)))].sort((x, y) => (y === "選挙公報") - (x === "選挙公報")).join("、"))],
+        ["議会で取り上げた記録", !data.pledges.followups_checked ? "まだ調べていません" : pe.count ? "公約ごとに掲載" : "公約の項目の一覧なし"],
       ],
       foot: S(pe.docs.map((d) => d.source_id).slice(0, 2)), how: ["#pledge", "公約の原文へ"],
     }

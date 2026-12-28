@@ -200,8 +200,19 @@ details.srow[open] > summary { font-weight: 700; }
 details.more > .tbl.tbl--stack, details.more > .tbl { margin: 0 10px 10px; max-width: calc(100% - 20px); }
 .ptext + .ptext { margin-top: 6px; }
 .ptext__src { font-size: var(--fs-xs); color: var(--c-ink-3); margin-right: var(--sp-2); white-space: nowrap; }
-.pfu { margin-top: 6px; font-size: var(--fs-sm); color: var(--c-ink-2); border-left: 2px solid var(--c-line); padding-left: var(--sp-2); }
-.pfu__h { font-size: var(--fs-xs); color: var(--c-ink-3); }
+/* 公約と、議会で取り上げた記録（12/28 B42） */
+.t-pledge2 { width: 100%; }
+@media (min-width: 641px) { .t-pledge2 th:first-child, .t-pledge2 td:first-child { width: 40%; } }
+.t-pledge2 .cell-note > span { display: inline-block; margin-right: 1em; }
+.prec { list-style: none; margin: 0; padding: 0; }
+.prec li + li { margin-top: var(--sp-2); padding-top: var(--sp-2); border-top: 1px dotted var(--c-line); }
+.prec__h { display: block; font-size: var(--fs-sm); color: var(--c-ink-3); font-variant-numeric: tabular-nums; }
+.prec__s { white-space: nowrap; margin-left: 6px; }
+.prec__s > :first-child { margin-left: 0; }
+.prec__a { font-size: var(--fs-sm); margin-left: 6px; text-decoration: none; }
+.prec__a:hover { text-decoration: underline; }
+.prec__none { margin: 0; color: var(--c-ink-2); }
+.pledge-foot { margin-top: var(--sp-3); }
 .t-pledge td:first-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .rubric { font-size: var(--fs-md); margin: 0 14px var(--sp-3); padding-left: 1.4em; }
 .rubric li { margin-bottom: var(--sp-1); }
@@ -275,6 +286,11 @@ details.more > p.small { margin: 0 14px; }
   .tbl--stack td::before { content: attr(data-label); float: left; width: 84px; margin-left: -94px; padding-top: 3px; font-size: var(--fs-xs); color: var(--c-ink-3); line-height: 1.5; font-weight: 400; }
   .tbl--stack td:first-child { font-weight: 600; }
   .tbl--stack td .src:first-child { margin-left: 0; }
+  /* 公約と記録：文が長いので、列名を上に置いて幅いっぱいに */
+  .tbl--stack .t-pledge2 td { padding-left: 0; font-weight: 400; }
+  .tbl--stack .t-pledge2 td::before { float: none; display: block; width: auto; margin-left: 0; }
+  .tbl--stack .t-pledge2 td:first-child .ptext { font-weight: 600; }
+  .tbl--stack .t-pledge2 td + td { margin-top: 6px; }
   .tbl--stack td.r { text-align: left !important; }
   .media-table td:first-child { padding-left: 0; margin-bottom: 2px; }
   .media-table td:first-child::before { display: none; }

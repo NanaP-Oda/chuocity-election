@@ -17,7 +17,7 @@ export function QuestionList(data) {
   };
   const srcs = (it) => join(it.source_ids.filter((id) => !(it.minutes_url && labelOf(id) === "会議録") && !(it.summary_url && data.sources[id]?.url === it.summary_url)), (id) => SourceLink(data.sources, [id], { label: labelOf(id) }));
   const item = (it) => `
-  <li class="qlist__item">
+  <li class="qlist__item" id="${esc(it.id)}">
     <div class="qlist__h"><span class="qlist__date">${esc(ymd(it.date))}</span>
       <span>${esc(it.meeting)}${it.kind === "代表質問" ? "　代表質問" : ""}</span>
       <span class="muted small">${it.order != null ? `${esc(it.order)}番目` : ""}${it.org_label ? `${it.order != null ? "・" : ""}当時の会派「${esc(it.org_label)}」` : ""}</span></div>

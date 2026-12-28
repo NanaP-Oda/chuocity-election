@@ -46,9 +46,8 @@ function BasicFacts(data) {
 
 export function PersonPage(data) {
   // 議会での活動に「請願」（会議録で紹介議員として言及された請願。12/15）。節の並び：要点 → 基本情報 → 選挙歴 → 選挙公約 → 議会での活動 → 政務活動費 → その他の活動 → 未確認事項 → 出典 → 訂正。目次（PageNav）と要点のカードも同じ順
-  const pledge = Section({ id: "pledge", title: "選挙公約", body:
-    SubHead("いま公開している政策", MethodLink("method-policy", "掲載の基準"), { id: "policy" }) + PolicyList(data) +
-    SubHead("選挙公報などの公約の原文") + PledgeList(data) });
+  const pledge = Section({ id: "pledge", title: "選挙公約", lead: "いま公開している政策と、これまでの選挙の公約（原文）を、分けて掲載しています。", body:
+    SubHead("いま公開している政策", MethodLink("method-policy", "掲載の基準"), { id: "policy" }) + PolicyList(data) + PledgeList(data) });
 
   const council = Section({
     id: "council", title: "議会での活動", lead: "議員在職中の記録です（前の任期を含みます）。",

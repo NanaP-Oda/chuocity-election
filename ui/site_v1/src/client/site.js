@@ -33,6 +33,29 @@ function wireRemarks() {
   }, true);
 }
 
+// ---------------------------------------------------------------- 発言の場所（#SP000001）へ：閉じている年・行を開いてから、そこへ動く
+// 公約の「議会で取り上げた記録」から、同じページの一般質問・委員会での質疑の行へ飛ぶ時に使う（12/28 B42）
+function openSpeech(id) {
+  if (!/^SP\d{6}$/.test(id)) return false;
+  const el = document.getElementById(id);
+  if (!el) return false;
+  for (let d = el.parentElement?.closest("details"); d; d = d.parentElement?.closest("details")) d.open = true;
+  const own = el instanceof HTMLDetailsElement ? el : el.querySelector("details.remarks");
+  if (own) own.open = true;
+  el.scrollIntoView();
+  return true;
+}
+function wireSpeechLinks() {
+  document.addEventListener("click", (ev) => {
+    const id = ev.target.closest?.('a[href^="#SP"]')?.getAttribute("href").slice(1);
+    if (id && openSpeech(id)) { ev.preventDefault(); history.pushState(null, "", `#${id}`); }
+  });
+  const now = () => openSpeech(location.hash.slice(1));
+  window.addEventListener("hashchange", now);
+  window.addEventListener("popstate", now);
+  now();
+}
+
 // ---------------------------------------------------------------- 根拠のバルーン（components/Tip.js）
 // PC はホバー・フォーカス、スマホはタップで開閉。外をタップ・Esc・スクロールで閉じる。
 // 表の横スクロールの箱に切られないよう、バルーンは画面に対して置く（position: fixed）
@@ -361,6 +384,7 @@ wireOpenTarget();
 wireCopy();
 wireScrollSpy();
 wireRemarks();
+wireSpeechLinks();
 wireTips();
 wireSearch();
 wireBillFilter();

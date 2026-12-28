@@ -823,6 +823,32 @@ CREATE TABLE pub.pledge_followup (
 COMMENT ON TABLE pub.pledge_followup IS '公約の追跡記録（判定の材料）';
 COMMENT ON COLUMN pub.pledge_followup.self_assessment IS '区の自己評価（中央区の行政評価の文書からの引用）。運営者の評価ではない';
 
+-- 議員の公約のその後の調べ方と結果（2026-12-28 B42）。1 行＝2023年の区議選の公約の 1 項目。つないだ記録は pledge_followup。達成したかどうかの判定ではない
+CREATE TABLE pub.pledge_review (
+  pledge_item_id        TEXT PRIMARY KEY REFERENCES pub.pledge_item(id),
+  document              TEXT NOT NULL CHECK (document IN ('選挙公報','ほかの文書')),
+  same_item_as          TEXT REFERENCES pub.pledge_item(id),   -- 選挙公報では 1 項目のもの（公報の 1 項目がほかの文書で分かれている時、まとめる先の項目）
+  status                TEXT NOT NULL CHECK (status IN ('見つかった','見つからない','当てはめない')),
+  status_text           TEXT,                                  -- 公開の文（見つかった の時は空）
+  scope                 TEXT,                                  -- 範囲の文：何を同じ事柄とみて探したか（当てはめない は空）
+  searched_from         DATE, searched_to_plenary DATE, searched_to_committee DATE,   -- 調べた会議録の期間（本会議・委員会）
+  keywords              TEXT,                                  -- 会議録を探した語（「、」区切り。「A…B」は近くに並ぶ語、「A…（B・C）」は B・C のどれか）
+  rubric_version        TEXT NOT NULL,
+  checked_on            DATE NOT NULL,
+  CHECK ((status = '見つかった') = (status_text IS NULL)),
+  CHECK ((status = '当てはめない') = (scope IS NULL AND searched_from IS NULL AND keywords IS NULL))
+);
+COMMENT ON TABLE pub.pledge_review IS '議員の公約のその後：項目ごとの調べ方と結果（見つかった・見つからない・当てはめない）。達成したかどうかの判定ではない';
+
+-- 公約のその後を調べた議員（行がある人は調べた人。公約の項目が無い人も載せる）
+CREATE TABLE pub.pledge_review_person (
+  person_id     TEXT PRIMARY KEY REFERENCES pub.person(id),
+  base_document TEXT NOT NULL,                                 -- 土台にした文書
+  public_note   TEXT,                                          -- 記録の見方の注（議長・委員長の期間など。当たる人だけ）
+  checked_on    DATE NOT NULL
+);
+COMMENT ON TABLE pub.pledge_review_person IS '公約のその後を調べた議員と、記録の見方の注';
+
 -- 区長の約束に関わる、区の計画・行政評価の指標の値（2026-12-28 B41）。1 行＝1 つの指標の 1 つの時点の値（基準・実績・目標）
 -- 数・時点・期限を並べるだけ。達成・未達成の判定と差の計算は持たない。約束と指標のつながりは運営者が付けたもの
 CREATE TABLE pub.pledge_indicator (

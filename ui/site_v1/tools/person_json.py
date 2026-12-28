@@ -273,8 +273,14 @@ def pledges_of(db, pid, elections, lic, S):
     ptexts = defaultdict(list)
     for t in db.q("select * from site.v_pledge_text where person_id=%s order by pledge_item_id, source_id", (pid,)):
         ptexts[t["pledge_item_id"]].append(t)
+    # 公約のその後（12/28 B42）：2023年の区議選の公約の項目ごとの状態と、つないだ記録。基準は全員同じ（about の method-pledge）
+    reviewed = db.q("select * from pub.pledge_review_person where person_id=%s", (pid,))   # 行がある人が、調べた人
+    reviews = {r["pledge_item_id"]: r for r in db.q("select * from pub.pledge_review where pledge_item_id = any(%s)", ([p["id"] for p in pitems],))}
     fus = defaultdict(list)
-    for f in db.q("select * from pub.pledge_followup order by coalesce(on_earliest, on_latest), id"):
+    for f in db.q("""select f.*, s.kind s_kind, s.minutes_url s_minutes, s.summary_url s_summary, m.name m_name, m.minutes_url m_minutes,
+                            exists (select 1 from pub.speech_remark r where r.speech_id = s.id) has_remarks
+                       from pub.pledge_followup f left join pub.speech s on s.id = f.speech_id left join pub.meeting m on m.id = s.meeting_id where f.pledge_item_id = any(%s)
+                      order by coalesce(f.on_earliest, f.on_latest), f.id""", ([p["id"] for p in pitems],)):
         fus[f["pledge_item_id"]].append(f)
     assessed = db.q("select count(*) n from pub.pledge_assessment")[0]["n"]
     notice = db.q("select * from pub.pledge_notice where person_id=%s", (pid,))
@@ -287,6 +293,26 @@ def pledges_of(db, pid, elections, lic, S):
             "display": t["display"], "excerpt": bool(t["is_excerpt"]),
             "text": t["text"] if shown else None, "budget_basis": t["budget_basis"] if shown else None,
         }
+
+    def followup_row(f):
+        """つないだ記録 1 件。speech_id は同じページの質問・質疑の一覧の場所（発言の原文）、minutes_url は会議録のその箇所"""
+        if f["speech_id"]:
+            kind = f["s_kind"] if f["s_kind"] in ("一般質問", "代表質問") else re.sub(r"[(（].*$", "", f["m_name"])
+        else:
+            kind = "議案の賛否" if f["decision_id"] else "議会の外の活動" if f["kind"] == "本人の発信" else f["kind"]
+        minutes = (f["s_minutes"] or f["m_minutes"]) if f["has_remarks"] else None
+        return {"when": when_text(f["on_earliest"], f["on_latest"], f["on_text"]), "kind": kind, "what": f["what"],
+                "speech_id": f["speech_id"] if f["has_remarks"] else None, "minutes_url": minutes, "decision_id": f["decision_id"],
+                "source_label": None if not f["speech_id"] or minutes else "質問事項一覧" if "質問事項" in (pub_title(f["source_id"]) or "") else "質問と答弁の要旨",
+                "source_ids": S(f["source_id"])}
+
+    def pub_title(sid):
+        return (db.q("select title from pub.source where id=%s", (sid,)) or [{"title": None}])[0]["title"]
+
+    def review_row(r):
+        return r and {"document": r["document"], "same_item_as": r["same_item_as"], "status": r["status"], "status_text": r["status_text"], "scope": r["scope"],
+                      "keywords": r["keywords"], "searched": {"from": iso(r["searched_from"]), "plenary_to": iso(r["searched_to_plenary"]), "committee_to": iso(r["searched_to_committee"])},
+                      "checked_on": iso(r["checked_on"])}
 
     pledge_elections = []
     for eid in sorted({p["election_id"] for p in pitems}, reverse=True):
@@ -307,20 +333,22 @@ def pledges_of(db, pid, elections, lic, S):
                 "id": p["id"], "seq": p["seq"], "field": p["field"], "theme": p["theme"],
                 "deadline": p["deadline_stated"], "budget": p["budget_stated"], "priority": p["priority_stated"],
                 "texts": [text_row(t) for t in ptexts[p["id"]]],
-                "followups": [{"when": when_text(f["on_earliest"], f["on_latest"], f["on_text"]), "kind": f["kind"], "what": f["what"],
-                               "source_ids": S(f["source_id"])} for f in fus.get(p["id"], [])],
+                "review": review_row(reviews.get(p["id"])),
+                "followups": [followup_row(f) for f in fus.get(p["id"], [])],
             })
         groups = list(groups.values())
         pledge_elections.append({
             "election": eid, "vote_date": iso(elections[eid]["vote_date"]),
             "preface": preface, "docs": docs, "groups": groups, "count": len(main_items),
-            "with_followups": sum(1 for p in main_items if fus.get(p["id"])),
+            # 公約のその後を調べた選挙か（項目が無く前文だけの選挙は、調べた人なら True）
+            "reviewed": bool(reviewed) and (any(p["id"] in reviews for p in main_items) or (not main_items and eid == "E2023")),
             "themes_set": sum(1 for p in main_items if p["field"] or p["theme"]),
             "fields": sorted({f for p in main_items for f in (p["field"] or "").split(";") if f}),
         })
     return {
-        # 関連する公開情報（議会での発言・区の発表など）を調べた人か。行が1つも無い人はまだ調べていない（0項目と書かない。12/28 B40）
-        "followups_checked": any(fus.get(p["id"]) for p in pitems),
+        # 公約のその後を調べた人か（12/28 B42。記録が 0 件の人・公約の項目が無い人も、調べた人）と、記録の見方の注（議長・委員長の期間など。当たる人だけ）
+        "followups_checked": bool(reviewed),
+        "review_note": reviewed[0]["public_note"] if reviewed else None,
         "elections": pledge_elections,
         "license_note": no_outreach(lic.get(("site", "pledge_text", "text"))),
         "followup_license_note": lic.get(("pub", "pledge_followup", "what")),
@@ -346,6 +374,8 @@ def election2027_of(db, pid, S):
                                        order by e.announced_on, o.name""", (pid,))],
         "statement_check": checks.get("立候補の表明"),
         "check": checks.get("公開している政策"),
+        # 立候補しない旨の本人の表明（あれば、政策が見つからない時の文に使う。12/28 B42）
+        "declined": bool(db.q("select 1 from pub.candidacy_intent where person_id=%s and election_id='E2027' and status='表明' and intent='立候補しない'", (pid,))),
         "policies": [{"heading": p["heading"], "text": p["text"], "field": p["field"], "theme": p["theme"], "time_kind": p["time_kind"], "time_text": p["time_text"],
                       "time_basis": p["time_basis"], "item_count": p["item_count"], "note": p["note"], "source_ids": S(p["source_id"], *extra[p["id"]])}
                      for p in db.q("select * from pub.published_policy where person_id=%s order by seq", (pid,))],

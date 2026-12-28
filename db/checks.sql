@@ -399,8 +399,6 @@ INSERT INTO xq_allow VALUES ('静かで丁寧な選挙'), ('ノーマライゼ�
   ('東京維新の中で広報局長・都心ブロック長として'), ('東京維新の中で広報局長・都心ブロック長として、執行部の元、仕事をさせていただきました'),
   ('令和7年8月末をもちまして、所属しておりました日本維新の会を離れ、無所属として活動する決意'),
   ('私は令和7年8月末をもちまして、所属しておりました日本維新の会を離れ、無所属として活動する決意を固めました');
--- 12/16 B8：公約の結果の請願の名前（pledge_followup。請願の題）が、あとで読んだ P0030 の X の投稿にも同じ形で出たもの（X の引用ではない）
-INSERT INTO xq_allow VALUES ('議会のインターネット中継に関する請願');
 -- 12/18 B14：本人HP の川風たより（区政報告）の活動報告の一覧の項目の名前（AR001722・AR001847 の要約。出典は本人の公式サイト）が、
 --   あとで読んだ P0030 の X の投稿（2023-08・2023-12）にも同じ形で出たもの（X の引用ではない）
 INSERT INTO xq_allow VALUES ('第5回にほんばし座談会'), ('れいわ新選組渋谷デモ');
@@ -479,9 +477,9 @@ UNION ALL SELECT '(a) 確かめた X の行の文の数（X が出典の行が�
   (SELECT count(*)::text FROM xq WHERE txt IS NOT NULL)
 UNION ALL SELECT '(b) pub・site の文のかぎかっこの中に、X の投稿の本文（priv.report_body）と同じ文が無い（会議録の質疑の原文にもある文は除く）', '0',
   (SELECT count(*)::text FROM xq_body WHERE NOT in_minutes AND frag NOT IN (SELECT frag FROM xq_allow))
-UNION ALL SELECT '(b) で本人のサイト・ブログの引用なので外した文（12/10 B3・12/11 B4・12/15 B5。行の出典はどれも本人HP・本人ブログ・会派のサイト・選挙公報・経歴。12/16 RBK：選挙ドットコム内ブログの出典の題を決まった題にしたので「社会を明るくする運動 in中央区」が無くなった。12/16 R46：報告の要約のかぎ括弧を外したので 13 が無くなった。12/16 R46K：一覧の項目の名前を 『』 で示したので「中央区エコまつり」が足された。12/16 R50：note の本文を足したので、本人の note の題・離党の報告の引用・会議録の委員の呼び方が足され、goo blog の一覧の出典 2 の題で 2 が足された。12/16 B8：公約の結果の請願の名前が P0030 の X の本文にも出た。12/18 B14：P0030 の本人HP の川風たよりの一覧の項目の名前 2 が P0030 の X の本文にも出た）', '6（日）と7（月）は、わんぱくKIDS医療支援・神輿消防団警戒出動等のため休診,あるべき会計と現行の会計,お祭りなどはあくまでプライベートで参加,こばとおもちゃのとしょかん,ご意見をお聞かせください,たけうちゆきみ,れいわ新選組渋谷デモ,ノーマライゼーションの父,中央区を、子育て日本一の区へ,中央区エコまつり,中央区健康福祉まつり2023,令和7年8月末をもちまして、所属しておりました日本維新の会を離れ、無所属として活動する決意,勝どき商栄会役員,区民参加型のオペラ,区議選の結果報告,奥村あきこレポート,屋島山上交流拠点施設（やしまーる）,新たな政策提言,日本橋五の部地区委員会,月島豆まき大会,東京維新の中で広報局長・都心ブロック長として,東京維新の中で広報局長・都心ブロック長として、執行部の元、仕事をさせていただきました,気象と地震から　考える防災,社会を明るくする運動,私が所属する地域政党あたらしい党,私は令和7年8月末をもちまして、所属しておりました日本維新の会を離れ、無所属として活動する決意を固めました,第23回なないろ祭,第5回にほんばし座談会,築地食のまちづくり協議会理事,若い世代の生きにくさをどう支えるか,議会のインターネット中継に関する請願,金権腐敗政治を一掃するための請願署名,静かで丁寧な選挙,高橋（ま）委員|47',
+UNION ALL SELECT '(b) で本人のサイト・ブログの引用なので外した文（12/10 B3・12/11 B4・12/15 B5。行の出典はどれも本人HP・本人ブログ・会派のサイト・選挙公報・経歴。12/16 RBK：選挙ドットコム内ブログの出典の題を決まった題にしたので「社会を明るくする運動 in中央区」が無くなった。12/16 R46：報告の要約のかぎ括弧を外したので 13 が無くなった。12/16 R46K：一覧の項目の名前を 『』 で示したので「中央区エコまつり」が足された。12/16 R50：note の本文を足したので、本人の note の題・離党の報告の引用・会議録の委員の呼び方が足され、goo blog の一覧の出典 2 の題で 2 が足された。12/16 B8：公約の結果の請願の名前が P0030 の X の本文にも出た。12/18 B14：P0030 の本人HP の川風たよりの一覧の項目の名前 2 が P0030 の X の本文にも出た）', '6（日）と7（月）は、わんぱくKIDS医療支援・神輿消防団警戒出動等のため休診,あるべき会計と現行の会計,お祭りなどはあくまでプライベートで参加,こばとおもちゃのとしょかん,ご意見をお聞かせください,たけうちゆきみ,れいわ新選組渋谷デモ,ノーマライゼーションの父,中央区を、子育て日本一の区へ,中央区エコまつり,中央区健康福祉まつり2023,令和7年8月末をもちまして、所属しておりました日本維新の会を離れ、無所属として活動する決意,勝どき商栄会役員,区民参加型のオペラ,区議選の結果報告,奥村あきこレポート,屋島山上交流拠点施設（やしまーる）,新たな政策提言,日本橋五の部地区委員会,月島豆まき大会,東京維新の中で広報局長・都心ブロック長として,東京維新の中で広報局長・都心ブロック長として、執行部の元、仕事をさせていただきました,気象と地震から　考える防災,社会を明るくする運動,私が所属する地域政党あたらしい党,私は令和7年8月末をもちまして、所属しておりました日本維新の会を離れ、無所属として活動する決意を固めました,第23回なないろ祭,第5回にほんばし座談会,築地食のまちづくり協議会理事,若い世代の生きにくさをどう支えるか,金権腐敗政治を一掃するための請願署名,静かで丁寧な選挙,高橋（ま）委員|46',
   (SELECT string_agg(DISTINCT frag, ',') || '|' || count(*) FROM xq_body WHERE NOT in_minutes AND frag IN (SELECT frag FROM xq_allow))
-UNION ALL SELECT '(b) で会議録にもあるので外した文（12/9 D：会議録の事業名。F：行事の名前「水の消防ページェント」AR001606・AR001944。12/10 B2：施設の名前「本の森ちゅうおう」が X の本文にも出た。12/10 B3：会議録にもある言い方 2 つ。12/11 B4：行事・会派・施設の名前など 10 が X の本文にも出た。12/15 B5：行事・施設・事業の名前など 8 が X の本文にも出た。12/15 B7：政党の名前「都民ファーストの会」など 4 が X の本文にも出た。12/16 RBK：選挙ドットコム内ブログの出典の題を決まった題にしたので「北長瀬未来ふれあい総合公園」が無くなった。データで変わる。12/16 R46：報告の要約のかぎ括弧を外したので 5 が無くなった。12/16 R46K：一覧の項目の名前を 『』 で示したので「健康福祉まつり」「水の消防ページェント」「築地まちづくり協議会」が足された。12/16 R50：note の本文を足したので、会議録にもある事業・催しの名前など 4 と、その名前のほかの行が足された。12/16 B8：X の本文を足したので「公共施設のあり方」などが足された。12/17 B10：X の本文を足したので、会派の名前「中央区議会れいわ新選組」が足された。12/18 B14：会議録にもある言い方・展示の名前 2 が P0027 の X の本文にも出た。12/18 B15：区長の所信表明の会議録の範囲の結び「ありがとうございました。」と、約束のその後の記録〈会議録〉の構想の名前「水辺環境の活用構想」が X の本文にも出た。12/18 B16：子ども政策の標語「こどもまんなか」が P0007 の X の本文にも出た。12/23 B31：P0005 のブログの記事の本文を足したので、会議録にもある言い方「参加していない」が足された）', 'ありがとうございました。,いずれもいない,かがやき中央から,こどもまんなか,こども誰でも通園制度,これがお江戸の盆ダンス,さわやかワーク中央,つくばエクスプレスと都心部・臨海地域地下鉄の接続事業化促進期成同盟会,とてもよかった,ぴったり保育園,ふくしの総合相談窓口,ふるさと中央区応援寄附,べらぼう～蔦重栄華乃夢噺～,ほっとプラザはるみ,まるごとミュージアム,スマートごみ箱,中央区にナウマンゾウがいたころ,中央区の公園と日本近代,中央区まるごとミュージアム,中央区健康福祉まつり,中央区文化・歴史ずかん,中央区議会れいわ新選組,中央区議会自由民主党議員団・政策の会,健康福祉まつり,働き方改革推進プラン,公共施設のあり方,区のホームページ,区民スポーツの日,参加していない,子どもの遊び場,新たなステージ,本の森ちゅうおう,水の消防ページェント,水辺環境の活用構想,第１回中央区晴海まつり,築地まちづくり協議会,築地地区まちづくり事業,築地地区まちづくり事業基本計画,育ちのサポートカルテ,認知症世界を歩いてみたら。展,都民ファーストの会,銀座・築地周辺みどりのプロムナード構想|91',
+UNION ALL SELECT '(b) で会議録にもあるので外した文（12/9 D：会議録の事業名。F：行事の名前「水の消防ページェント」AR001606・AR001944。12/10 B2：施設の名前「本の森ちゅうおう」が X の本文にも出た。12/10 B3：会議録にもある言い方 2 つ。12/11 B4：行事・会派・施設の名前など 10 が X の本文にも出た。12/15 B5：行事・施設・事業の名前など 8 が X の本文にも出た。12/15 B7：政党の名前「都民ファーストの会」など 4 が X の本文にも出た。12/16 RBK：選挙ドットコム内ブログの出典の題を決まった題にしたので「北長瀬未来ふれあい総合公園」が無くなった。データで変わる。12/16 R46：報告の要約のかぎ括弧を外したので 5 が無くなった。12/16 R46K：一覧の項目の名前を 『』 で示したので「健康福祉まつり」「水の消防ページェント」「築地まちづくり協議会」が足された。12/16 R50：note の本文を足したので、会議録にもある事業・催しの名前など 4 と、その名前のほかの行が足された。12/16 B8：X の本文を足したので「公共施設のあり方」などが足された。12/17 B10：X の本文を足したので、会派の名前「中央区議会れいわ新選組」が足された。12/18 B14：会議録にもある言い方・展示の名前 2 が P0027 の X の本文にも出た。12/18 B15：区長の所信表明の会議録の範囲の結び「ありがとうございました。」と、約束のその後の記録〈会議録〉の構想の名前「水辺環境の活用構想」が X の本文にも出た。12/18 B16：子ども政策の標語「こどもまんなか」が P0007 の X の本文にも出た。12/23 B31：P0005 のブログの記事の本文を足したので、会議録にもある言い方「参加していない」が足された）', 'ありがとうございました。,いずれもいない,かがやき中央から,こどもまんなか,こども家庭センター,こども誰でも通園制度,これがお江戸の盆ダンス,さわやかワーク中央,つくばエクスプレスと都心部・臨海地域地下鉄の接続事業化促進期成同盟会,とてもよかった,ぴったり保育園,ふくしの総合相談窓口,ふるさと中央区応援寄附,べらぼう～蔦重栄華乃夢噺～,ほっとプラザはるみ,まるごとミュージアム,スマートごみ箱,中央区にナウマンゾウがいたころ,中央区の公園と日本近代,中央区まるごとミュージアム,中央区健康福祉まつり,中央区文化・歴史ずかん,中央区議会れいわ新選組,中央区議会自由民主党議員団・政策の会,健康福祉まつり,働き方改革推進プラン,公共施設のあり方,区のホームページ,区民スポーツの日,参加していない,子どもの遊び場,新たなステージ,本の森ちゅうおう,水の消防ページェント,水辺環境の活用構想,第１回中央区晴海まつり,築地まちづくり協議会,築地地区まちづくり事業,築地地区まちづくり事業基本計画,育ちのサポートカルテ,認知症世界を歩いてみたら。展,都民ファーストの会,銀座・築地周辺みどりのプロムナード構想|96',
   (SELECT string_agg(DISTINCT frag, ',') || '|' || count(*) FROM xq_body WHERE in_minutes)
 UNION ALL SELECT '党籍の追補の X の投稿（S000416・S000777）：外した引用は priv.source_local.note にある', '2',
   (SELECT count(*)::text FROM priv.source_local WHERE source_id IN ('S000416', 'S000777') AND note LIKE '公開の列から外した本文の引用%')
@@ -3855,6 +3853,62 @@ UNION ALL SELECT 'B41：足した公開の文に、作業の言葉（仮の番�
   (SELECT count(*) FROM (SELECT note AS t FROM source UNION ALL SELECT note FROM fact_source UNION ALL SELECT note FROM career UNION ALL SELECT note FROM person UNION ALL SELECT note FROM pledge_indicator
      UNION ALL SELECT note FROM pledge_followup UNION ALL SELECT searched || COALESCE(note, '') FROM election_check UNION ALL SELECT time_basis || COALESCE(note, '') FROM published_policy
      UNION ALL SELECT note FROM media_account UNION ALL SELECT searched FROM party_announcement) x WHERE t ~ 'TMP|保存物|読んだ資料|未適用')::text;
+
+-- =====================================================================
+-- 2-67. B42（12/28：今の議員 27 人の公約のその後〈pledge_review・pledge_review_person・pledge_followup〉。
+--   data/staging/SEIBI_20261228/KOYAKU・data/staging/B42・fixes_B42_20261228.csv・MERGE_REPORT §86）の確かめ
+-- =====================================================================
+INSERT INTO chk (name, expected, actual)
+SELECT 'B42：つないだ記録の数（議員 425＝議会の記録 414・本人の発信 11。発言を指す 409・議決を指す 5・議会の外の活動 11）・前からの PF0001〜PF0025 は無い', '425|414|11|409|5|11|0',
+  (SELECT count(*) || '|' || count(*) FILTER (WHERE f.kind = '議会の記録') || '|' || count(*) FILTER (WHERE f.kind = '本人の発信') || '|' || count(f.speech_id) || '|' || count(f.decision_id) || '|' ||
+          count(*) FILTER (WHERE f.note ~ '^議会の外の活動 AC[0-9]{6}') FROM pledge_followup f JOIN pledge_item i ON i.id = f.pledge_item_id WHERE i.candidacy_id !~ 'K-') || '|' ||
+  (SELECT count(*) FROM pledge_followup WHERE id <= 'PF0025')
+UNION ALL SELECT 'B42：項目の状態の行＝今の議員 27 人の 2023年の区議選の公約の項目の全部（過不足 0）・状態ごとの数・選挙公報の行と項目（公報では 1 項目の 3 行を 1 と数える）', '261|0|0|見つかった:192,見つからない:63,当てはめない:6|199|197',
+  (SELECT count(*) FROM pledge_review) || '|' ||
+  (SELECT count(*) FROM pledge_item i JOIN candidacy c ON c.id = i.candidacy_id JOIN v_person_overview o ON o.person_id = c.person_id WHERE o.is_incumbent AND c.election_id = 'E2023' AND i.kind = '公約'
+     AND NOT EXISTS (SELECT 1 FROM pledge_review r WHERE r.pledge_item_id = i.id)) || '|' ||
+  (SELECT count(*) FROM pledge_review r JOIN pledge_item i ON i.id = r.pledge_item_id JOIN candidacy c ON c.id = i.candidacy_id JOIN v_person_overview o ON o.person_id = c.person_id
+     WHERE NOT o.is_incumbent OR c.election_id <> 'E2023' OR i.kind <> '公約') || '|' ||
+  (SELECT string_agg(status || ':' || n, ',' ORDER BY n DESC) FROM (SELECT status, count(*) n FROM pledge_review GROUP BY 1) x) || '|' ||
+  (SELECT count(*) || '|' || count(*) FILTER (WHERE same_item_as IS NULL) FROM pledge_review WHERE document = '選挙公報')
+UNION ALL SELECT 'B42：状態と記録が合う（見つかった なのに 0 件・ほかの状態なのに 1 件以上・状態の行の無い項目〈2019年の公約・前文〉につないだ記録）', '0|0|0',
+  (SELECT count(*) FROM pledge_review r WHERE status = '見つかった' AND NOT EXISTS (SELECT 1 FROM pledge_followup f WHERE f.pledge_item_id = r.pledge_item_id)) || '|' ||
+  (SELECT count(*) FROM pledge_review r WHERE status <> '見つかった' AND EXISTS (SELECT 1 FROM pledge_followup f WHERE f.pledge_item_id = r.pledge_item_id)) || '|' ||
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_item i ON i.id = f.pledge_item_id WHERE i.candidacy_id !~ 'K-' AND NOT EXISTS (SELECT 1 FROM pledge_review r WHERE r.pledge_item_id = f.pledge_item_id))
+UNION ALL SELECT 'B42：つないだ発言・議決・活動が、公約の本人のもの（発言の人と日・議決の日と賛否・今の版で数える活動と日の前後）で、今の任期より前のものが無い', '0|0|0|0',
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_item i ON i.id = f.pledge_item_id JOIN candidacy c ON c.id = i.candidacy_id JOIN speech s ON s.id = f.speech_id JOIN meeting m ON m.id = s.meeting_id
+     WHERE i.candidacy_id !~ 'K-' AND (s.person_id <> c.person_id OR m.held_on <> f.on_earliest OR s.kind = '議事進行')) || '|' ||
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_item i ON i.id = f.pledge_item_id JOIN candidacy c ON c.id = i.candidacy_id JOIN decision d ON d.id = f.decision_id
+     JOIN v_person_vote v ON v.decision_id = d.id AND v.person_id = c.person_id WHERE i.candidacy_id !~ 'K-' AND (d.decided_earliest <> f.on_earliest OR position(v.choice IN f.what) = 0 OR d.is_unanimous)) || '|' ||
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_item i ON i.id = f.pledge_item_id JOIN candidacy c ON c.id = i.candidacy_id WHERE i.candidacy_id !~ 'K-' AND f.note ~ 'AC[0-9]{6}'
+     AND NOT EXISTS (SELECT 1 FROM activity_judgment j WHERE j.activity_id = substring(f.note FROM 'AC[0-9]{6}') AND j.person_id = c.person_id AND j.rubric_version_id = 'RV0010' AND j.verdict = '数える')) || '|' ||
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_item i ON i.id = f.pledge_item_id WHERE i.candidacy_id !~ 'K-' AND (f.on_earliest IS NULL OR f.on_earliest < DATE '2023-05-01'))
+UNION ALL SELECT 'B42：1 項目に 5 件まで（一般質問・代表質問 2、委員会 2、賛否・活動 1）', '5|0',
+  (SELECT max(n) FROM (SELECT count(*) n FROM pledge_followup f JOIN pledge_review r ON r.pledge_item_id = f.pledge_item_id GROUP BY f.pledge_item_id) x) || '|' ||
+  (SELECT count(*) FROM (SELECT count(*) FILTER (WHERE s.kind IN ('一般質問', '代表質問')) a, count(*) FILTER (WHERE s.kind NOT IN ('一般質問', '代表質問')) b, count(*) FILTER (WHERE s.id IS NULL) c
+     FROM pledge_followup f JOIN pledge_review r ON r.pledge_item_id = f.pledge_item_id LEFT JOIN speech s ON s.id = f.speech_id GROUP BY f.pledge_item_id) x WHERE a > 2 OR b > 2 OR c > 1)
+UNION ALL SELECT 'B42：公開の文に使わない語が無い（「」の中は除く）・100 字まで・会議録の無い 16 行には何によるかの注がある・賛否の 5 行には値の性質の注がある', '0|0|16|5',
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_review r ON r.pledge_item_id = f.pledge_item_id
+     WHERE regexp_replace(f.what, '「[^」]*」', '', 'g') ~ '達成|実現した|守った|果たした|公約どおり|評価|積極的に|熱心に|だけ|しか') || '|' ||
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_review r ON r.pledge_item_id = f.pledge_item_id WHERE char_length(f.what) > 100) || '|' ||
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_review r ON r.pledge_item_id = f.pledge_item_id
+     WHERE f.speech_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM speech_remark k WHERE k.speech_id = f.speech_id) AND f.note ~ '^会議録(・要旨)?は未公開') || '|' ||
+  (SELECT count(*) FROM pledge_followup f JOIN pledge_review r ON r.pledge_item_id = f.pledge_item_id WHERE f.decision_id IS NOT NULL AND f.note ~ '^賛否は(会派の賛否からの導出値|本人の申告)')
+UNION ALL SELECT 'B42：調べた人の行＝今の議員 27 人・項目の無い人は P0019 だけ・委員長か議長の注のある人・注に項目や記録の数が無い', '27|0|P0019|12|0',
+  (SELECT count(*) FROM pledge_review_person) || '|' ||
+  (SELECT count(*) FROM pledge_review_person r JOIN v_person_overview o ON o.person_id = r.person_id WHERE NOT o.is_incumbent) || '|' ||
+  (SELECT string_agg(p.person_id, ',') FROM pledge_review_person p WHERE NOT EXISTS (SELECT 1 FROM pledge_review r JOIN pledge_item i ON i.id = r.pledge_item_id JOIN candidacy c ON c.id = i.candidacy_id WHERE c.person_id = p.person_id)) || '|' ||
+  (SELECT count(*) FROM pledge_review_person WHERE public_note ~ '進行役') || '|' || (SELECT count(*) FROM pledge_review_person WHERE public_note ~ '[0-9]+(項目|件)')
+UNION ALL SELECT 'B42：探した語に記号の書き方（正規表現）が残っていない・見つからない項目は、範囲と期間と 3 つ以上の語がある（語の数は同じ事柄の言い方）・公開の文は 3 とおり', '0|0|3',
+  (SELECT count(*) FROM pledge_review WHERE keywords ~ '[|.{}()\[\]\\?*+^$]') || '|' ||
+  (SELECT count(*) FROM pledge_review WHERE status = '見つからない' AND (scope IS NULL OR searched_from <> DATE '2023-05-01' OR searched_to_plenary IS NULL OR searched_to_committee IS NULL OR
+     cardinality(regexp_split_to_array(keywords, '[、・]')) < 3)) || '|' || (SELECT count(DISTINCT status_text) FROM pledge_review)
+UNION ALL SELECT 'B42：高橋 元気（P0001）：選挙公報の行 14・公報の 1 項目にまとめる 2・ほかの文書 62', '14|PI000062>PI000061,PI000063>PI000061|62',
+  (SELECT count(*) FILTER (WHERE r.document = '選挙公報') || '|' || string_agg(r.pledge_item_id || '>' || r.same_item_as, ',' ORDER BY r.pledge_item_id) || '|' || count(*) FILTER (WHERE r.document = 'ほかの文書')
+     FROM pledge_review r JOIN pledge_item i ON i.id = r.pledge_item_id JOIN candidacy c ON c.id = i.candidacy_id WHERE c.person_id = 'P0001')
+UNION ALL SELECT 'B42：選挙公報 の項目には選挙公報の出典がある・ほかの文書 の項目には無い', '0|0',
+  (SELECT count(*) FROM pledge_review r WHERE document = '選挙公報' AND NOT EXISTS (SELECT 1 FROM pledge_source p JOIN source s ON s.id = p.source_id WHERE p.pledge_item_id = r.pledge_item_id AND s.title LIKE '%選挙公報%')) || '|' ||
+  (SELECT count(*) FROM pledge_review r WHERE document = 'ほかの文書' AND EXISTS (SELECT 1 FROM pledge_source p JOIN source s ON s.id = p.source_id WHERE p.pledge_item_id = r.pledge_item_id AND s.title LIKE '%選挙公報%'));
 
 -- =====================================================================
 -- 3. 試しの行で確かめる（最後に ROLLBACK）

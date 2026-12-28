@@ -106,7 +106,7 @@ ID_RE = {
 }
 BOOL_FIELDS = {"is_ongoing", "is_incumbent", "is_mayor_incumbent", "has_served", "is_unanimous", "is_excerpt", "birth_is_exact",
                "is_personal", "start_estimated", "end_estimated", "on_estimated", "decided_estimated", "in_kouhou",
-               "vote_share_derived", "published_estimated", "vote_share_is_computed", "last_post_estimated"}
+               "declared_not_running", "vote_share_derived", "published_estimated", "vote_share_is_computed", "last_post_estimated"}
 
 _local = threading.local()
 _gate = threading.BoundedSemaphore(MAX_CONCURRENT_QUERIES)
@@ -348,7 +348,7 @@ INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です�
 使い方：議員は search_members → get_member。賛否は search_bills → get_bill_votes、議員ごとは get_member_votes。
 一般質問・委員会での質疑の件数と一覧は get_member_speeches（先頭に件数の集計。種類・任期で絞り込み）。
 議会の外の活動（議員本人の発信から運営者の暫定の数え方で判定した件数と一覧）は get_member_activities（判定・年で絞り込み）。
-会議録は search_speeches（発言の一部と speech_id）→ get_speech（質問と答弁のセット）。公約は get_pledges（項目の原文と出典。原文は候補者の著作物）。いま公開している政策（現職の議員と、現職でない立候補予定者。運営者が短く言い直した文）は get_pledges（kind="いま公開している政策"）。
+会議録は search_speeches（発言の一部と speech_id）→ get_speech（質問と答弁のセット）。公約は get_pledges（項目の原文と出典。原文は候補者の著作物。今の議員の2023年の公約には、本人が議会で取り上げた記録と、項目ごとの状態 review。達成の判定ではなく、記録の数で議員を比べない）。いま公開している政策（現職の議員と、現職でない立候補予定者。運営者が短く言い直した文）は get_pledges（kind="いま公開している政策"）。
 請願と紹介議員は get_member_petitions（議員を指定するとその議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧）。
 2027年の選挙の立候補予定者は get_candidates（政党が公式に発表した公認・推薦・支持と、現職の議員 27 人の状況〈政党の発表・本人の表明〉、政党ごとの発表の状況。立候補の届出ではない。「見つかっていない」は立候補しないという意味ではない）。現職でない立候補予定者の経歴・職業・Web・SNS は、その person_id で get_member。
 中央区の統計は get_ward_stats（区・都・国の公式統計、出典と時点つき。分野は人口、暮らし、昼夜間人口（ページの見出しは「昼夜間人口・事業所」）、地価、交通、施設、安全・防災、財政、投票率。引数なしで分野の一覧、field を指定するとその分野の統計の一覧）。比べる際は時点と定義（区分 category・範囲 population_scope・単位 unit・出典の表）をそろえてください。
@@ -1242,7 +1242,8 @@ def get_pledges(
     offset: Offset = 0,
     kind: Annotated[Literal["選挙の公約", "いま公開している政策"], Field(description="選挙の公約（選挙公報などの原文）か、いま公開している政策（本人・政党の公式のページの政策を運営者が短く言い直した文。現職の議員と、現職でない2027年の立候補予定者）")] = "選挙の公約",
 ) -> dict[str, Any]:
-    """公約の項目（誰・どの選挙・番号・文書の見出し・運営者が付けた分野とテーマのタグ・書かれた期限や予算）と、項目ごとの原文と出典（where）。
+    """公約の項目（誰・どの選挙・番号・文書の見出し・運営者が付けた分野とテーマのタグ・書かれた期限や予算）と、項目ごとの原文と出典（where）、
+    今の議員の2023年の公約には、調べた結果 review（見つかった・見つからない・当てはめない、範囲、調べた期間、探した語）と、本人が議会で取り上げた記録 followups。
     原文は候補者の著作物で、文書の記載のまま（抜粋は is_excerpt）。kind="いま公開している政策" なら、いま公式のページにある政策（現職と、現職でない立候補予定者を同じ形で）と、見つかっていない人の一覧。1 回 50 件まで"""
     if kind == "いま公開している政策":
         return published_policies(person_id, election_id, query, limit, offset)
@@ -1276,30 +1277,49 @@ def get_pledges(
                                LEFT JOIN pledge_text pt ON pt.pledge_item_id = ps.pledge_item_id AND pt.source_id = ps.source_id
                               WHERE ps.pledge_item_id IN ({','.join('?' * len(ids))})
                               ORDER BY ps.pledge_item_id, ps.source_id""", ids) if ids else []
-        # 関連する公開情報（サイトの議員のページの公約の「関連する公開情報」・区長の約束の「その後の記録」と同じ。12/18 B18）
-        fol = rows(c, f"""SELECT pledge_item_id, on_earliest, on_latest, on_text, on_estimated, kind, what, speech_id, decision_id, source_id
-                            FROM pledge_followup WHERE pledge_item_id IN ({','.join('?' * len(ids))})
-                           ORDER BY pledge_item_id, COALESCE(on_earliest, on_latest), id""", ids) if ids else []
-        # 関連する公開情報の行が1つも無い人は、まだ調べていない（サイトと同じ。12/28 B40）
-        checked = {r[0] for r in c.execute("SELECT DISTINCT ca.person_id FROM pledge_followup f JOIN pledge_item pi ON pi.id = f.pledge_item_id "
-                                           "JOIN candidacy ca ON ca.id = pi.candidacy_id").fetchall()}
+        # つないだ記録（サイトの議員のページの公約の「議会で取り上げた記録など」・区長の約束の「その後の記録」と同じ。12/18 B18・12/28 B42）
+        fol = rows(c, f"""SELECT f.pledge_item_id, f.on_earliest, f.on_latest, f.on_text, f.on_estimated, f.kind, f.what, f.speech_id, s.kind AS speech_kind, m.name AS meeting,
+                                 CASE WHEN EXISTS (SELECT 1 FROM speech_remark r WHERE r.speech_id = s.id) THEN COALESCE(s.minutes_url, m.minutes_url) END AS minutes_url,
+                                 f.decision_id, f.source_id, f.note
+                            FROM pledge_followup f LEFT JOIN speech s ON s.id = f.speech_id LEFT JOIN meeting m ON m.id = s.meeting_id
+                           WHERE f.pledge_item_id IN ({','.join('?' * len(ids))})
+                           ORDER BY f.pledge_item_id, COALESCE(f.on_earliest, f.on_latest), f.id""", ids) if ids else []
+        # 公約のその後（12/28 B42）：項目ごとの状態と調べ方・調べた人（行がある人。記録が 0 件でも調べた人）と、記録の見方の注
+        rev = {r["pledge_item_id"]: r for r in rows(c, f"""SELECT pledge_item_id, document, same_item_as, status, status_text, scope, searched_from, searched_to_plenary, searched_to_committee,
+                                 keywords, rubric_version, checked_on FROM pledge_review WHERE pledge_item_id IN ({','.join('?' * len(ids))})""", ids)} if ids else {}
+        people = {r["person_id"]: r for r in rows(c, "SELECT r.person_id, p.display_name, r.base_document, r.public_note, r.checked_on FROM pledge_review_person r JOIN person p ON p.id = r.person_id")}
     for f in fol:
         f["on"] = span(f, "on")
     for i in items:
-        i["followups_status"] = "調べた範囲で掲載" if i["person_id"] in checked else "まだ調べていません"
+        r = rev.get(i["pledge_item_id"])
+        mayor = str(i["election_id"]).endswith("K")
+        i["followups_status"] = (r["status"] if r else "調べた範囲で掲載" if mayor else "前の選挙の公約のため、つないでいません" if i["person_id"] in people and i["election_id"] != "E2023"
+                                 else "公約の項目ではありません（前文）" if i["person_id"] in people else "まだ調べていません")
+        i["review"] = {k: v for k, v in r.items() if k != "pledge_item_id" and v is not None} if r else None
         i["where"] = [{k: v for k, v in s.items() if k != "pledge_item_id"} for s in where_ if s["pledge_item_id"] == i["pledge_item_id"]]
         i["text_notice"] = pledge_text_notice(i["where"])
         i["license_note"] = PLEDGE_LICENSE_NOTE
         i["followups"] = [{k: v for k, v in f.items() if k != "pledge_item_id"} for f in fol if f["pledge_item_id"] == i["pledge_item_id"]]
-    notes = [NOTE_PLEDGE,
-             "followups は項目に関連する公開情報（会議録の質疑・区の発表など）を日付の順に並べたものです。評価・判定ではありません。"
-             "followups_status が「まだ調べていません」の人は、関連する公開情報を1件も調べていません（0件という意味ではありません。人どうしの比較に使わないでください）。"
-             "関連する公開情報が無い項目は、未調査であるか、該当する情報を確認できなかったものであり、取り組みが無いことを意味するものではありません。"
-             "what は本人・区の文の短い引用を含み、引用の部分は本サイトのデータのライセンスの対象外です。"]
+    shown = [people[p] for p in ([pid] if pid else dict.fromkeys(i["person_id"] for i in items)) if p in people and election_id in ("", "E2023")]
+    notes = [NOTE_PLEDGE]
+    if rev or any(p["public_note"] for p in shown):
+        notes += NOTE_PLEDGE_REVIEW
+    notes.append("followups は、公約の項目につないだ記録（会議録の発言・議案の賛否・本人の発信・区の発表）を日付の順に並べたものです。発言は speech_id で get_speech、会議録のその箇所は minutes_url で確認できます。"
+                 "followups_status が「まだ調べていません」の人は、1件も調べていません（0件という意味ではありません）。"
+                 "what は本人・区の文の短い引用を含み、引用の部分は本サイトのデータのライセンスの対象外です。")
     if any(str(i["election_id"]).endswith("K") for i in items):
         notes.append(NOTE_MAYOR_PLEDGE)
-    return respond({"items": items, "paging": paging(limit, offset, len(items), total)}, notes)
+    return respond({"items": items, "paging": paging(limit, offset, len(items), total),
+                    "review_people": [{k: v for k, v in p.items() if v is not None} for p in shown]}, notes)
 
+
+# 公約のその後の注（12/28 B42。サイトの一覧の下の注・about の「公約と、議会で取り上げた記録」と同じ中身）
+NOTE_PLEDGE_REVIEW = [
+    "review は、今の議員の2023年の公約の項目ごとの調べ方と結果です。status が「見つからない」は、取り組みが無いことを意味するものではありません。会議録に残らない働きかけや、区の担当部署とのやり取りは、ここでは分かりません。"
+    "「当てはめない」は、特定の施策や対象を挙げた文ではないか、議会の記録で確かめられる事柄ではないため、つないでいない項目です（活動していないという意味ではありません）。"
+    "達成したかどうかの判定はしていません。項目の書き方や数は人によって違うため、記録の数で議員を比べることはできません。",
+    "document は選挙公報（全員の土台）か、ほかの文書か。same_item_as がある項目は、選挙公報では1つの項目のものです。scope は何を同じ事柄とみて探したか、keywords は会議録を探した語です。1つの項目に載せる記録は、多くても5件です。"
+    "review_people の public_note は、記録の見方の注（議長・委員長の期間など。当たる人だけ）です。調べ方は get_rules（topic=\"このサイトについて\"）の「公約と、議会で取り上げた記録」。"]
 
 # いま公開している政策（12/28 B41。サイトの立候補予定者のページの表・議員のページの選挙公約の節の頭と同じ）
 NOTE_POLICY = ("text は、本人や政党の公式のページにある政策を、柱ごとに運営者が短く言い直した文で、原文ではありません。正確な中身は出典（source_id）で確認してください。"
@@ -1328,13 +1348,14 @@ def published_policies(person_id: str, election_id: str, query: str, limit: int,
         items = rows(c, f"""SELECT pp.id AS policy_id, pp.person_id, o.display_name, o.is_incumbent, pp.seq, pp.heading, pp.text, pp.field, pp.theme, pp.time_kind,
                                    pp.time_text, pp.time_basis, pp.value_basis, pp.item_count, pp.checked_on, pp.note, pp.source_id
                               FROM {frm} WHERE {w} ORDER BY o.display_kana, pp.person_id, pp.seq LIMIT ? OFFSET ?""", args + [limit, offset])
-        people = rows(c, f"""SELECT ec.person_id, o.display_name, o.is_incumbent, ec.result, ec.searched, ec.checked_on, ec.note
+        people = rows(c, f"""SELECT ec.person_id, o.display_name, o.is_incumbent, ec.result, ec.searched, ec.checked_on, ec.note,
+                                    EXISTS (SELECT 1 FROM candidacy_intent ci WHERE ci.person_id = ec.person_id AND ci.election_id = 'E2027' AND ci.status = '表明' AND ci.intent = '立候補しない') AS declared_not_running
                                FROM election_check ec JOIN v_person_overview o ON o.person_id = ec.person_id
                               WHERE ec.topic = '公開している政策' AND ec.election_id = 'E2027'{' AND ec.person_id = ?' if pid else ''}
                               ORDER BY o.display_kana, ec.person_id""", [pid] if pid else [])
     return respond({"kind": "いま公開している政策", "items": items, "paging": paging(limit, offset, len(items), total), "people": people},
                    [NOTE_POLICY, "people は探した全員（現職の議員 27 人と、現職でない立候補予定者）の結果です。result が「見つかっていない」は政策が無いという意味ではなく、"
-                                 "「前の選挙の時の物だけ」は、公式のページにあるのが前の選挙の時の政策だけという意味です。query の絞り込みは people には関係しません。"])
+                                 "「前の選挙の時の物だけ」は、公式のページにあるのが前の選挙の時の政策だけという意味です。declared_not_running が true の人は、2027年の選挙に立候補しない旨を本人が表明しています（get_member の candidacy_intents）。query の絞り込みは people には関係しません。"])
 
 
 PLEDGE_LICENSE_NOTE = "原文は候補者の著作物であり、本サイトのデータのライセンスの対象外です。"
@@ -2437,6 +2458,16 @@ ABOUT_SECTIONS: list[tuple[str, list[str]]] = [
         "政党の機関紙（公明新聞など）に掲載された公認の発表も、政党の公式の発表として扱います。",
         "政党ごとの発表の状況には、中央区の立候補予定者の発表が見つかっていない政党も掲載しています。",
         "年齢・職業・現新の別は、発表の記載のとおりです。現職でない立候補予定者の写真は掲載しません。"]),
+    ("公約と、議会で取り上げた記録", [
+        "対象は、今の議員の2023年の区議会議員選挙の公約です。土台は、全員が同じ大きさで載せた選挙公報です。公報に無い公約（マニフェストなど）は「ほかの文書の公約」に分けています。前の選挙の公約は、今の任期の記録とは時期が合わないため、つないでいません。",
+        "つなぐ記録は、今の任期（2023年5月から）の本人の質問・質疑・意見、全会一致でない議案への賛否、本人が動いた議会の外の活動（要望・視察など）です。区の答弁や、ほかの議員の発言はつなぎません。",
+        "公約ごとに、何を同じ事柄とみるかを先に決め、対象（誰・何）が同じで、手段か問題も同じ記録だけをつないでいます。例として触れただけのものはつなぎません。公約と反対の向きの発言も、事柄が同じならつなぎます。",
+        "1つの公約に載せる記録は、多くても5件です。公約の事柄を正面から取り上げたものを先に、その中で新しいものから選び、日付の順に並べています。",
+        "「見つかっていません」は、本人の今の任期の発言の全文を、言い方を変えた語で探し、質問の件名・議案の賛否・議会の外の活動も見て、つながる記録が無かったという意味です。取り組みが無いという意味ではありません。会議録に残らない働きかけや、区の担当部署とのやり取りは分かりません。",
+        "特定の施策や対象を挙げていない公約と、選挙運動のやり方のように議会の記録で確かめられない公約は、つないでいません。",
+        "調べた会議録は、本会議が2026年6月30日まで、委員会が2026年10月16日までです。令和7年度の決算特別委員会は会議録が未公開のため入っていません。2026年9月の一般質問は区議会の要旨、11月の一般質問は件名だけによります。",
+        "委員会の質疑は、所属した委員会の分野に偏ります。予算・決算の特別委員会は、委員に選ばれた年だけ質疑があります。議長・委員長の期間は進行役になるため、質問や質疑が少なくなります。",
+        "達成したかどうかの判定ではありません。公約の書き方や数は人によって違うため、記録の数で議員を比べることはできません。"]),
     ("いま公開している政策", [
         "本人の公式サイト・ブログ、所属政党のページなどにある政策を、大きな柱ごとに本サイトが短く言い直したものです。原文ではありません。正確な中身は出典をご覧ください。",
         "現職の議員と、現職でない立候補予定者を、同じ基準で掲載しています。立候補するかどうかとは関係がありません。",
@@ -2482,7 +2513,7 @@ ABOUT_SECTIONS: list[tuple[str, list[str]]] = [
 RULE_TOPICS = {
     "活動の数え方": "議会の外の活動の数え方の本文（今の版。version で前の版）と版の一覧",
     "発言の数え方": "一般質問・委員会での質疑の数え方と、会議録の対象の期間",
-    "このサイトについて": "ご利用にあたって・運営・掲載の方針・公約などの扱い・賛否の導出・請願・立候補予定者・区長の記録・データの収集・訂正・選挙期間中の取り扱い",
+    "このサイトについて": "ご利用にあたって・運営・掲載の方針・公約などの扱い・賛否の導出・請願・公約と議会で取り上げた記録（調べ方）・立候補予定者・区長の記録・データの収集・訂正・選挙期間中の取り扱い",
     "出典を確認できた範囲": "議会の外の活動の確認に用いた本人の発信を、議員・媒体ごとに確認できた期間（今の議員。議席の順）",
     "分類のタグ": "公約の分野・テーマのタグの一覧と定義（get_pledges の field・theme）",
     "列のライセンス": "データのライセンスの対象外の列と、配り方",
@@ -2522,7 +2553,7 @@ def get_rules(
     limit: Limit = 50,
     offset: Offset = 0,
 ) -> dict[str, Any]:
-    """サイトの説明と数え方：議会の外の活動の数え方（今の版と前の版）・発言の数え方・「このサイトについて」の文（掲載の方針・賛否の導出・請願・
+    """サイトの説明と数え方：議会の外の活動の数え方（今の版と前の版）・発言の数え方・「このサイトについて」の文（掲載の方針・賛否の導出・請願・公約と議会で取り上げた記録の調べ方・
     立候補予定者・区長の記録・訂正の窓口など）・出典を確認できた範囲・公約の分類のタグ・列のライセンス・訂正の記録。一覧の項目はページ送り"""
     if version and topic != "活動の数え方":
         raise ToolError("version は topic=\"活動の数え方\" と一緒に指定してください")

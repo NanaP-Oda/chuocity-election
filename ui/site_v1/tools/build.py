@@ -395,7 +395,7 @@ def build_candidates(db, members):
     names = {p["id"]: p for p in db.q("select id, display_name, display_kana from pub.person where id = any(%s)", (list(e27),))}
     has_pledge = {r["person_id"] for r in db.q("select distinct c.person_id from pub.pledge_item pi join pub.candidacy c on c.id = pi.candidacy_id")}
     policies = [{"id": pid, "name": names[pid]["display_name"], "kana": names[pid]["display_kana"], "current": pid in cur, "page": page_of(pid),
-                 "has_pledge": pid in has_pledge, "policies": e["policies"], "check": e["check"]} for pid, e in e27.items()]
+                 "has_pledge": pid in has_pledge, "policies": e["policies"], "check": e["check"], "declined": e["declined"]} for pid, e in e27.items()]
     policies.sort(key=lambda x: (x["kana"], x["id"]))
     mayor = [{**i, "name": db.q("select display_name n from pub.person where id=%s", (pid,))[0]["n"]} for pid, xs in intents.items() for i in xs if i["election"] == "E2027K"]
     return {"election": election, "candidates": cands, "parties": parties, "status27": status27, "policies": policies, "mayor": mayor,

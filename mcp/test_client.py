@@ -24,7 +24,10 @@ CALLS = [
     ("search_members", {"query": "石川"}),
     ("get_member_speeches", {"person_id": "P0016", "kind": "一般質問", "limit": 10}),     # 12/28 B40：会議録がまだ無い質問
     ("get_member_votes", {"person_id": "P0024", "choice": "欠席", "limit": 1}),           # 12/28 B40：欠席は日数を先に
-    ("get_pledges", {"person_id": "P0005", "election_id": "E2023", "limit": 2}),          # 12/28 B40：公約のその後をまだ調べていない人
+    ("get_pledges", {"person_id": "P0005", "election_id": "E2023", "limit": 50}),         # 12/28 B42：公約と、議会で取り上げた記録
+    ("get_pledges", {"person_id": "P0015", "election_id": "E2023", "limit": 50}),         # 12/28 B42：当てはめない項目がある人
+    ("get_pledges", {"person_id": "P0019", "limit": 50}),                                 # 12/28 B42：公報に公約の項目の一覧が無い人
+    ("get_pledges", {"kind": "いま公開している政策", "person_id": "P0006"}),              # 12/28 B42：立候補しない旨を表明した人
     ("get_expenses", {"person_id": "P0021"}),                                             # 12/28 B40：名前の突き合わせが推定の行
     ("get_member", {"person_id": "P0024"}),
     ("get_member", {"person_id": "P0001"}),
@@ -611,7 +614,7 @@ EXPECT = {
     ("get_candidates", "P0107"): lambda b: b["counts"]["candidates"] == 1 and b["items"][0]["endorsements"][0]["party"] == "日本保守党" and b["member_status"] == [],
     ("get_member", "P0101"): lambda b: (len(b["member"]["career"]) == 18 and len(b["member"]["media_accounts"]) == 4 and not b["member"]["is_incumbent"]
                                         and b["member"]["election_2027"]["announcements"][0]["party"] == "都民ファーストの会"),
-    ("get_pledges", "P0033"): lambda b: b["paging"]["total"] == 17 and all(w.get("text") for i in b["items"] for w in i["where"]),
+    ("get_pledges", "P0033"): lambda b: b["paging"]["total"] == 17 and all(w.get("text") for i in b["items"] for w in i["where"]) and all(i["followups_status"] == "まだ調べていません" for i in b["items"]),
     ("get_pledges", "いま公開"): lambda b: (len(b["people"]) == 36 and b["paging"]["total"] == 38 and sum(1 for p in b["people"] if p["result"] == "公開あり") == 11
                                           and all(i["time_basis"] and i["source_id"] for i in b["items"])),
     ("get_pledges", "P0106"): lambda b: b["paging"]["total"] == 0 and b["people"][0]["result"] == "見つかっていない",
@@ -655,7 +658,7 @@ EXPECT = {
                                           and "- 来訪・面会など：" in json.dumps(b, ensure_ascii=False) and "本人が参加・出席したとの記載がなくても数えます" in json.dumps(b, ensure_ascii=False))
                                          if b["rubric"]["is_current"] else
                                          ((b["rubric"]["id"], b["rubric"]["verdict_counts"]["数える"]) in {("RV0007", 5220), ("RV0008", 5243), ("RV0009", 5936)})),
-    ("get_rules", "このサイトについて"): lambda b: (len(b["sections"]) == 14 and b["sections"][0]["heading"] == "ご利用にあたって"
+    ("get_rules", "このサイトについて"): lambda b: (len(b["sections"]) == 15 and any(s["heading"] == "公約と、議会で取り上げた記録" for s in b["sections"]) and b["sections"][0]["heading"] == "ご利用にあたって"
                                              and "活動の日付・種類・要約と、投稿へのリンクを掲載します" in json.dumps(b["sections"], ensure_ascii=False)),
     ("get_rules", "出典を確認できた範囲"): lambda b: b["paging"]["total"] == 27 and len(b["items"]) == 27,
     ("get_rules", "分類のタグ"): lambda b: b["paging"]["total"] == 114,
@@ -683,7 +686,18 @@ EXPECT = {
     ("get_member_votes", "P0024"): lambda b: ([(a["term"], a["recorded_days"], a["absent_days"], a["absent_votes"], a["walkout_days"]) for a in b["honkaigi_attendance"]]
                                               == [("今の任期", 78, 4, 42, 0), ("前の任期", 89, 14, 48, 0)] and b["paging"]["total"] == 90),
     ("get_member", "P0024"): lambda b: b["member"]["counts"]["honkaigi_attendance"][0]["absent_days"] == 4,
-    ("get_pledges", "P0005"): lambda b: all(i["followups_status"] == "まだ調べていません" and not i["followups"] for i in b["items"]),
+    # 12/28 B42：状態と記録が合う・範囲と語と期間・会議録のその箇所・幅と上限の印は返さない・全員同じ注
+    ("get_pledges", "P0005"): lambda b: (len(b["items"]) == 12 and sum(len(i["followups"]) for i in b["items"]) == 28 and "truncated" not in b
+                                         and all((i["review"]["status"] == "見つかった") == bool(i["followups"]) and i["followups_status"] == i["review"]["status"] for i in b["items"])
+                                         and all(i["review"]["scope"] and i["review"]["keywords"] and i["review"]["searched_from"] == "2023-05-01" for i in b["items"])
+                                         and all(f["speech_id"] and f["minutes_url"] for i in b["items"] for f in i["followups"])
+                                         and not any({"breadth", "over_cap"} & set(i["review"]) for i in b["items"])
+                                         and [p["person_id"] for p in b["review_people"]] == ["P0005"] and any("記録の数で議員を比べることはできません" in n for n in b["notes"])),
+    ("get_pledges", "P0015"): lambda b: ([i["followups_status"] for i in b["items"]] == ["当てはめない", "当てはめない", "見つかった"] and "特定の施策や対象" in b["items"][0]["review"]["status_text"]
+                                         and "scope" not in b["items"][0]["review"] and "福祉保健委員会" in b["review_people"][0]["public_note"]),
+    ("get_pledges", "P0019"): lambda b: ("議会での活動" in b["review_people"][0]["public_note"] and all(i["review"] is None and not i["followups"] for i in b["items"])
+                                         and {i["followups_status"] for i in b["items"]} == {"公約の項目ではありません（前文）", "前の選挙の公約のため、つないでいません"}),
+    ("get_pledges", "P0006"): lambda b: b["people"][0]["declared_not_running"] is True and b["paging"]["total"] == 0,
     ("get_expenses", "P0021"): lambda b: b["paging"]["total"] == 3 and all(i.get("person_match") == "推定" for i in b["items"]) and any("推定" in n for n in b["notes"]),
     ("get_member", "P0016"): lambda b: (b["member"]["counts"]["activities_counted"] == 255
                                         and any(r.get("date_source_ids") for a in b["member"]["affiliations"] for r in a["roles"])
@@ -735,6 +749,8 @@ TABLE_PROBES = {
     "pledge_text": ("get_pledges", {"person_id": "P0001", "limit": 1}, lambda b: bool(b["items"][0]["where"][0].get("text"))),
     "pledge_followup": ("get_pledges", {"person_id": "P0001", "limit": 50}, lambda b: _any(b["items"], lambda i: i["followups"])),
     "pledge_indicator": ("get_mayor", {}, lambda b: _any([i for g in b["pledges"] for i in g["items"]], lambda i: i["indicators"])),   # 12/28 B41
+    "pledge_review": ("get_pledges", {"person_id": "P0001", "limit": 50}, lambda b: _any(b["items"], lambda i: i["review"])),   # 12/28 B42
+    "pledge_review_person": ("get_pledges", {"person_id": "P0019", "limit": 1}, lambda b: bool(b["review_people"][0]["public_note"])),
     "published_policy": ("get_pledges", {"kind": "いま公開している政策", "limit": 1}, lambda b: b["paging"]["total"] == 38),
     "election_check": ("get_candidates", {}, lambda b: _any(b["member_status"], lambda m: m["searched"])),
     "pledge_tag": ("get_rules", {"topic": "分類のタグ", "limit": 1}, lambda b: b["paging"]["total"] == 114),
