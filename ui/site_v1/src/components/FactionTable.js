@@ -23,7 +23,7 @@ export function FactionTable(data) {
  */
 export function PartyTable(data) {
   return join(data.parties, (p) => {
-    const head = `<p><b>${esc(p.name)}</b>　${esc(p.start ?? "")}〜　<span class="muted">現在：${esc(p.status ?? "未確認")}・確度：${esc(p.certainty)}</span></p>`;
+    const head = `<p><b>${esc(p.name)}</b>　${esc(p.start ?? "")}〜　<span class="muted">${p.end ? `終わり：${esc(p.end)}` : `現在：${esc(p.status ?? "未確認")}`}・確度：${esc(p.certainty)}</span></p>`;
     // 党の役職は表にする（期間が長い文の時に、文の中に入れると崩れるため）
     const roles = p.roles.length
       ? DataTable({

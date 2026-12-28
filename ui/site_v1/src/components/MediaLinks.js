@@ -15,7 +15,7 @@ export function MediaLinks(data) {
     const why = m.verified_how ? Tip("根拠", `<span class="tip__title">本人のアカウントと判断した根拠</span>${linkSourceIds(data.sources, m.verified_how)}`) : "";
     const account = `<a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(name)}</a>${why}`;
     const metric = m.metric ? esc(m.metric.label) : "";
-    const num = m.metric ? n(m.metric.value) : `<span class="muted">${esc(m.metric_note)}</span>`;
+    const num = m.metric ? n(m.metric.value) : (m.metric_note ? `<span class="muted">${esc(m.metric_note)}</span>` : "");
     const at = m.metric ? `${esc(ymd(m.metric.as_of))}${SourceLink(data.sources, m.metric.source_ids, { label: "出典" })}` : "";
     return [`${esc(m.label)}${m.personal ? "" : `<div class="cell-note">本人個人のアカウントではありません</div>`}`, account, metric, num, at];
   };

@@ -18,7 +18,7 @@ export function BillsPage({ bills: B, year = null }) {
   const list = [...B.bills].filter((b) => !year || billYear(b) === year).reverse(); // 新しい順
   const split = list.filter((b) => !b.unanimous).length;
   const rows = list.map((b) => [
-    `${esc(ymd(b.date_sort))}`,
+    esc(b.date_uncertain ? "会期中（日は未確認）" : ymd(b.date_sort)),
     `<a href="${href(`gian/${b.id}.html`)}">${esc(b.title)}</a><div class="cell-note">${esc(b.session ?? "")}${b.number ? `・${esc(b.number)}` : ""}</div>`,
     esc(b.result),
     b.unanimous ? `<span class="muted">全会一致</span>` : esc(b.opposed_by.join("、") || "—"),

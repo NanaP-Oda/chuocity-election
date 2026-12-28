@@ -19,12 +19,14 @@ export function ExpenseTable(data) {
   const facName = facs.length === 1 && facs[0] ? `（${esc(facs[0])}）` : "";
   const lead = e.by_faction
     ? `<p class="cap">この議員の所属会派${facName}は、政務活動費を会派として一括して受領・報告しています。下の表は会派の報告（会派の所属議員全員分）であり、この議員個人の額ではありません。</p>` : "";
-  return lead + DataTable({
+  const inferred = e.rows.some((r) => r.person_inferred)
+    ? `<p class="cap">「（推定）」の年度は、総括表に記載の氏名が議員名簿の氏名と異なり、ほかの議員の分との突き合わせから、この議員の分と推定したものです。同じ人であると記載した資料は確認できていません。</p>` : "";
+  return lead + inferred + DataTable({
     mode: "scroll", cls: "t-num",
     columns: [{ label: "年度", cls: "nw l" }, ...(facCol ? [{ label: "会派", cls: "nw l" }] : []), { label: "交付額" }, { label: "支出計" }, { label: "残額" }, { label: "返還額" },
       ...e.categories.map((c) => ({ label: c })), { label: "出典", cls: "l" }],
     rows: e.rows.map((r) => [
-      yearLabel(r.label), ...(facCol ? [esc(r.faction ?? "")] : []), yen(r.granted), `<b>${yen(r.spent)}</b>`, neg(r.remaining), yen(r.returned),
+      `${yearLabel(r.label)}${r.person_inferred ? `<span class="tag">（推定）</span>` : ""}`, ...(facCol ? [esc(r.faction ?? "")] : []), yen(r.granted), `<b>${yen(r.spent)}</b>`, neg(r.remaining), yen(r.returned),
       ...e.categories.map((c) => yen(r.items[c])),
       SourceLink(data.sources, r.source_ids),
     ]),

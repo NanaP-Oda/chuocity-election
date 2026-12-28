@@ -48,10 +48,13 @@ P0001,S000050,アゴラ 2020-12-03 記事（中田智之）懲罰動議につい
 P0001,S000052,【晴海まちづくり協議会】黎明小橋開通！…（2024-03-25。埋め込みXの表示名「高橋元気（中央区議会議員/出張鮨職人見習）」）,本人の公式サイト,一次,本人,https://www.genki-takahashi.com/2024/03/25/harumi-3/,,2026-12-08,1,occupation_claim
 P0001,S000053,選挙ドットコム内ブログの投稿（高橋元気、2026-10-01）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/168756/posts/1521281,,2026-12-08,2,career;occupation_claim
 P0001,S000054,いよいよ明日から住吉神社例祭がスタート！！（2023-08-03）,本人の公式サイト,一次,本人,https://www.genki-takahashi.com/2023/08/03/sumiyosi/,,2026-12-08,1,career
+P0001,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,speech
 P0001,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,2,committee_member;pledge_followup
+P0001,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,speech
 P0001,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
+P0001,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,speech
 P0001,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
-P0001,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,pledge_followup
+P0001,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,2,pledge_followup;speech
 P0001,S000201,いよいよ明日から住吉神社例祭がスタート！！,本人の公式サイト,一次,本人,https://www.genki-takahashi.com/2023/08/03/sumiyosi/,,2026-12-08,4,activity_participant;activity_report
 P0001,S000202,【管外視察①】中央区立伊豆高原荘,本人の公式サイト,一次,本人,https://www.genki-takahashi.com/2023/07/11/sisatsu1/,,2026-12-08,2,activity_participant;activity_report
 P0001,S000203,【管外視察②】宇佐美学園,本人の公式サイト,一次,本人,https://www.genki-takahashi.com/2023/07/20/usami/,,2026-12-08,1,activity_report
@@ -1359,6 +1362,8 @@ P0001,S013444,X のプロフィールの投稿と返信の一覧（genki_takahas
 P0001,S013468,X のプロフィールの投稿と返信の一覧（genki_takahashi、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/genki_takahashi,,2026-12-26,1,media_collection
 P0001,S013499,X のプロフィールの投稿と返信の一覧（genki_takahashi、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/genki_takahashi,,2026-12-27,1,media_collection
 P0001,S013524,X のプロフィールの投稿と返信の一覧（genki_takahashi、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/genki_takahashi,,2026-12-27,1,media_collection
+P0001,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,1,speech
+P0001,S013554,会議録 令和8年　福祉保健委員会(9月2日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/hukushi20260902.html,,2026-12-28,2,speech
 P0002,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0002,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0002,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -1374,12 +1379,16 @@ P0002,S000025,令和7年度政務活動費収支報告書総括表,中央区議�
 P0002,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,10,affiliation;candidacy;media_account;person;term
 P0002,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0002,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0002,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
 P0002,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0002,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,2,committee_member
 P0002,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0002,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,speech
 P0002,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,4,committee_member
+P0002,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,speech
 P0002,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
 P0002,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
+P0002,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0002,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0002,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0002,S000441,「日本維新の会」の会派名に変更がありました（令和7年5月1日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20250501.html,,2026-12-08,3,affiliation
@@ -1575,6 +1584,7 @@ P0002,S003669,X の投稿（2026-11-30 17:14）,X,一次,本人,https://x.com/ue
 P0002,S003670,X の投稿（2026-12-08 15:50）,X,一次,本人,https://x.com/ueda_politics/status/2130193263521059294,,2026-12-10,1,activity_report
 P0002,S003671,X の投稿（2026-08-28 18:03）,X,一次,本人,https://x.com/ueda_politics/status/2093263235864760759,,2026-12-10,1,activity_report
 P0002,S003672,X の投稿（2026-12-09 10:48）,X,一次,本人,https://x.com/ueda_politics/status/2130479575356612839,,2026-12-10,1,activity_report
+P0002,S003676,会議録 令和8年第二回定例会会議録（第2日　6月19日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-2.html,,2026-12-11,1,speech
 P0002,S003683,YouTube「上田かずき_中央区議」（チャンネルのトップ）,YouTube,一次,本人,https://www.youtube.com/@uedapolitics,,2026-12-11,1,media_snapshot
 P0002,S003695,X の検索結果（from:ueda_politics、2023-05-01〜2026-04-16）,X,一次,本人,https://x.com/search?q=from%3Aueda_politics&f=live,,2026-12-11,246,media_collection;media_monthly
 P0002,S003696,X の投稿（2023-05-14 23:45）,X,一次,本人,https://x.com/ueda_politics/status/1657759032889982978,,2026-12-11,2,activity_participant;activity_report
@@ -2019,6 +2029,10 @@ P0002,S013445,X のプロフィールの投稿と返信の一覧（ueda_politics
 P0002,S013469,X のプロフィールの投稿と返信の一覧（ueda_politics、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/ueda_politics,,2026-12-26,1,media_collection
 P0002,S013500,X のプロフィールの投稿と返信の一覧（ueda_politics、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/ueda_politics,,2026-12-27,1,media_collection
 P0002,S013525,X のプロフィールの投稿と返信の一覧（ueda_politics、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/ueda_politics,,2026-12-27,1,media_collection
+P0002,S013556,会議録 令和8年　企画総務委員会(9月4日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260904.html,,2026-12-28,2,speech
+P0002,S013557,会議録 令和8年　子ども・教育環境整備対策特別委員会(9月7日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kodomokyoiku20260907.html,,2026-12-28,1,speech
+P0002,S013563,会議録 令和8年　企画総務委員会(9月18日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260918.html,,2026-12-28,1,speech
+P0002,S013564,会議録 令和8年　企画総務委員会(9月24日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260924.html,,2026-12-28,1,speech
 P0003,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0003,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0003,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,3,committee_member
@@ -2036,23 +2050,26 @@ P0003,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0003,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0003,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0003,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,3,committee_member
-P0003,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
+P0003,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,2,committee_member;speech
 P0003,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,5,committee_member
+P0003,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
 P0003,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0003,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,4,committee_member
+P0003,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
 P0003,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
 P0003,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,2,committee_member
+P0003,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0003,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0003,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0003,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0003,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,3,affiliation;committee_member
-P0003,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,1,affiliation
-P0003,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,1,affiliation
+P0003,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;speech
+P0003,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;speech
 P0003,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
-P0003,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,1,affiliation
+P0003,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;speech
 P0003,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,3,affiliation;committee_member
 P0003,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,3,affiliation;committee_member
-P0003,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,1,affiliation
+P0003,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,2,affiliation;speech
 P0003,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
 P0003,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0003,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,2,committee_member
@@ -2293,6 +2310,7 @@ P0003,S002777,選挙ドットコム内ブログの投稿（かみや俊宏、202
 P0003,S002778,選挙ドットコム内ブログの投稿（かみや俊宏、2026-08-10）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/164120/posts/1480147,,2026-12-10,2,activity_participant;activity_report
 P0003,S002779,選挙ドットコム内ブログの投稿（かみや俊宏、2026-08-19）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/164120/posts/1480152,,2026-12-10,2,activity_participant;activity_report
 P0003,S002780,選挙ドットコム内ブログの投稿（かみや俊宏、2026-11-08）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/164120/posts/1574867,,2026-12-09,12,activity_participant;activity_report
+P0003,S003676,会議録 令和8年第二回定例会会議録（第2日　6月19日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-2.html,,2026-12-11,1,speech
 P0003,S003691,かみや俊宏 公式サイト｜中央区議会議員（投稿 31件）,本人の公式サイト,一次,本人,https://kamiya-toshihiro.com/,,2026-12-11,1,media_snapshot
 P0003,S004087,X の検索結果（from:kamiya_chuo、2023-05-01〜2026-12-11）,X,一次,本人,https://x.com/search?q=from%3Akamiya_chuo&f=live,,2026-12-11,309,media_collection;media_monthly
 P0003,S004088,X の投稿（2023-05-01 08:52）,X,一次,本人,https://x.com/kamiya_chuo/status/1652823223678169088,,2026-12-11,2,activity_participant;activity_report
@@ -3793,6 +3811,7 @@ P0003,S005582,X の投稿（2026-08-18 20:50）,X,一次,本人,https://x.com/ka
 P0003,S005583,X の投稿（2026-10-18 13:01）,X,一次,本人,https://x.com/kamiya_chuo/status/2111669076225601719,,2026-12-11,2,activity_participant;activity_report
 P0003,S005584,X の投稿（2026-08-30 11:15）,X,一次,本人,https://x.com/kamiya_chuo/status/2093885201508405281,,2026-12-11,2,activity_participant;activity_report
 P0003,S005585,X の投稿（2026-08-31 00:59）,X,一次,本人,https://x.com/kamiya_chuo/status/2094092583857492174,,2026-12-11,1,activity_report
+P0003,S010584,R9統一選 全公認・推薦決定者一覧（PDF）,自由民主党東京都支部連合会,一次,政党,https://election-special.tokyo-jimin.jp/wp-content/uploads/2026/12/☆資料：R9統一選_全公認・推薦決定者一覧20261215.pdf,,2026-12-15,1,person
 P0003,S010667,かみや俊宏 note の記事の一覧（20件、2025-06-28〜2026-11-06）,note（本人の記事）,一次,本人,https://note.com/kamiya_chuo,,2026-12-15,2,media_collection;media_snapshot
 P0003,S010677,会派構成（最終更新 令和3年5月31日。保存記録 2021-09-23）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20210923181417/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,1,org_role
 P0003,S010678,会派構成（最終更新 令和4年5月6日。保存記録 2022-05-24）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20220524033449/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,2,org_role
@@ -3850,6 +3869,7 @@ P0003,S013472,X の投稿（2026-12-26 13:44）,X,一次,本人,https://x.com/ka
 P0003,S013501,X のプロフィールの投稿と返信の一覧（kamiya_chuo、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/kamiya_chuo,,2026-12-27,1,media_collection
 P0003,S013502,X の投稿（2026-12-26 20:29）,X,一次,本人,https://x.com/kamiya_chuo/status/2136786387991253010,,2026-12-27,2,activity_participant;activity_report
 P0003,S013526,X のプロフィールの投稿と返信の一覧（kamiya_chuo、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/kamiya_chuo,,2026-12-27,1,media_collection
+P0003,S013559,会議録 令和8年　区民生活等安全・安心対策特別委員会(9月9日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kuminseikatsu20260909.html,,2026-12-28,1,speech
 P0004,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0004,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0004,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -3859,6 +3879,7 @@ P0004,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0004,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0004,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,6,committee_member
 P0004,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
+P0004,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0004,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0004,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0004,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -3868,25 +3889,29 @@ P0004,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0004,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0004,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,candidacy;term
 P0004,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
-P0004,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
+P0004,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,2,committee_member;speech
+P0004,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,speech
 P0004,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,5,committee_member
-P0004,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0004,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,2,committee_member;speech
+P0004,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,2,speech
 P0004,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,5,committee_member
-P0004,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
+P0004,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,2,committee_member;speech
+P0004,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,speech
 P0004,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
-P0004,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
+P0004,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,2,committee_member;speech
 P0004,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,1,candidacy
 P0004,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0004,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
 P0004,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0004,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0004,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
+P0004,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,1,speech
 P0004,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,1,committee_member
-P0004,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation
-P0004,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
-P0004,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
-P0004,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,1,affiliation
-P0004,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,1,affiliation
+P0004,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,3,affiliation;speech
+P0004,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,3,affiliation;committee_member;speech
+P0004,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,3,affiliation;committee_member;speech
+P0004,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;speech
+P0004,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,2,affiliation;speech
 P0004,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0004,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0004,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,1,committee_member
@@ -4272,6 +4297,9 @@ P0004,S013447,X のプロフィールの投稿と返信の一覧（yamarie0324�
 P0004,S013473,X のプロフィールの投稿と返信の一覧（yamarie0324、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/yamarie0324,,2026-12-26,1,media_collection
 P0004,S013503,X のプロフィールの投稿と返信の一覧（yamarie0324、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/yamarie0324,,2026-12-27,1,media_collection
 P0004,S013527,X のプロフィールの投稿と返信の一覧（yamarie0324、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/yamarie0324,,2026-12-27,1,media_collection
+P0004,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,2,speech
+P0004,S013556,会議録 令和8年　企画総務委員会(9月4日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260904.html,,2026-12-28,1,speech
+P0004,S013563,会議録 令和8年　企画総務委員会(9月18日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260918.html,,2026-12-28,1,speech
 P0005,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0005,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0005,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -4281,7 +4309,8 @@ P0005,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0005,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0005,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0005,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
-P0005,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,1,affiliation
+P0005,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,2,speech
+P0005,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,2,affiliation;speech
 P0005,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0005,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0005,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -4291,23 +4320,30 @@ P0005,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0005,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0005,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,candidacy;term
 P0005,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
-P0005,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
+P0005,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
+P0005,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,2,committee_member;speech
 P0005,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
+P0005,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,speech
+P0005,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
 P0005,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
+P0005,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
 P0005,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
+P0005,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
+P0005,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,speech
 P0005,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,2,committee_member
+P0005,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0005,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0005,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0005,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0005,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0005,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,2,affiliation
+P0005,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,3,affiliation;speech
 P0005,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,2,affiliation;committee_member
-P0005,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,2,affiliation
+P0005,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,3,affiliation;speech
 P0005,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
-P0005,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,2,affiliation
-P0005,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,1,affiliation
+P0005,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,3,affiliation;speech
+P0005,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,2,affiliation;speech
 P0005,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;committee_member
-P0005,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,2,affiliation
+P0005,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,3,affiliation;speech
 P0005,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0005,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0005,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,2,committee_member
@@ -4380,7 +4416,7 @@ P0005,S001250,会議録 令和7年第二回定例会会議録（第1日　6月24
 P0005,S001252,会議録 令和7年第二回定例会会議録（第3日　6月26日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202502-3.html,,2026-12-09,1,speech
 P0005,S001258,会議録 令和7年　築地等都市基盤対策特別委員会(9月5日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/toshikiban20250905.html,,2026-12-09,1,speech
 P0005,S001266,会議録 令和7年　築地等都市基盤対策特別委員会(11月12日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/toshikiban20251112.html,,2026-12-09,1,speech
-P0005,S001268,会議録 令和7年第四回定例会会議録（第3日　11月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202504-3.html,,2026-12-09,2,speech
+P0005,S001268,会議録 令和7年第四回定例会会議録（第3日　11月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202504-3.html,,2026-12-09,1,speech
 P0005,S001276,会議録 令和8年　築地等都市基盤対策特別委員会(2月13日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/toshikiban20260213.html,,2026-12-09,1,speech
 P0005,S001280,会議録 令和8年第一回定例会会議録（第4日　2月27日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202601-4.html,,2026-12-09,1,speech
 P0005,S001297,会議録 令和8年　築地等都市基盤対策特別委員会(4月17日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/toshikiban20260417.html,,2026-12-09,5,speech
@@ -4569,6 +4605,7 @@ P0005,S002892,中央区の若者の課題について（2025-07-26）,小坂ク�
 P0005,S002893,大森自治体行政学　東京大学金井利之先生によるご講演（2025-07-26）,小坂クリニックのサイト（本人の「ブログ（新）」）,一次,本人,https://kosaka.clinic/2025/07/26/post-1157/,,2026-12-09,2,activity_participant;activity_report
 P0005,S002894,夏休み企画！地域勉強会＆子ども・若者の意見を聴く会　８月25日（月）に、開催します。（2025-08-19）,小坂クリニックのサイト（本人の「ブログ（新）」）,一次,本人,https://kosaka.clinic/2025/08/19/post-1208/,,2026-12-09,2,activity_participant;activity_report
 P0005,S002895,第34回日本外来小児科学会、年次集会、高松市。 お礼と決意。（2025-09-01）,小坂クリニックのサイト（本人の「ブログ（新）」）,一次,本人,https://kosaka.clinic/2025/09/01/post-1221/,,2026-12-09,2,activity_participant;activity_report
+P0005,S003676,会議録 令和8年第二回定例会会議録（第2日　6月19日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-2.html,,2026-12-11,1,speech
 P0005,S005855,X の検索結果（from:kosakakazuki、2023-05-01〜2026-12-12）,X,一次,本人,https://x.com/search?q=from%3Akosakakazuki&f=live,,2026-12-12,309,media_collection;media_monthly
 P0005,S005856,X の投稿（2023-05-11 18:59）,X,一次,本人,https://x.com/kosakakazuki/status/1656599908424749056,,2026-12-12,1,activity_report
 P0005,S005857,X の投稿（2023-07-11 17:34）,X,一次,本人,https://x.com/kosakakazuki/status/1678684225246199808,,2026-12-12,1,activity_report
@@ -5516,6 +5553,9 @@ P0005,S013448,X のプロフィールの投稿と返信の一覧（kosakakazuki�
 P0005,S013474,X のプロフィールの投稿と返信の一覧（kosakakazuki、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/kosakakazuki,,2026-12-26,1,media_collection
 P0005,S013504,X のプロフィールの投稿と返信の一覧（kosakakazuki、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/kosakakazuki,,2026-12-27,1,media_collection
 P0005,S013528,X のプロフィールの投稿と返信の一覧（kosakakazuki、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/kosakakazuki,,2026-12-27,1,media_collection
+P0005,S013553,会議録 令和8年　区民文教委員会(9月1日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/bunkyou20260901.html,,2026-12-28,2,speech
+P0005,S013558,会議録 令和8年　築地まちづくり・環境対策特別委員会(9月8日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/tsukijimachi20260908.html,,2026-12-28,1,speech
+P0005,S013565,会議録 令和8年　区民文教委員会(9月28日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/bunkyou20260928.html,,2026-12-28,1,speech
 P0006,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0006,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0006,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -5525,6 +5565,7 @@ P0006,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0006,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0006,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,5,committee_member
 P0006,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,5,committee_member
+P0006,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0006,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0006,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0006,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -5534,26 +5575,31 @@ P0006,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0006,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0006,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,candidacy;term
 P0006,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0006,S000101,本会議の結果 r05_teirei-0502,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0502.html,,2026-12-08,1,speech
 P0006,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
 P0006,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,3,committee_member
+P0006,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
 P0006,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0006,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,speech
 P0006,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,4,committee_member
-P0006,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
+P0006,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
+P0006,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,2,committee_member;speech
 P0006,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
+P0006,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,speech
 P0006,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,1,candidacy
 P0006,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0006,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
 P0006,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0006,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0006,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0006,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,2,affiliation
+P0006,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,3,affiliation;speech
 P0006,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,2,affiliation;committee_member
-P0006,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,1,affiliation
-P0006,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,1,affiliation
-P0006,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
-P0006,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,3,affiliation;committee_member
-P0006,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,1,affiliation
-P0006,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,1,affiliation
+P0006,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;speech
+P0006,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;speech
+P0006,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,3,affiliation;committee_member;speech
+P0006,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,4,affiliation;committee_member;speech
+P0006,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;speech
+P0006,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation;speech
 P0006,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0006,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0006,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,2,committee_member
@@ -6206,6 +6252,8 @@ P0006,S013449,X のプロフィールの投稿と返信の一覧（kanoaoki、20
 P0006,S013475,X のプロフィールの投稿と返信の一覧（kanoaoki、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/kanoaoki,,2026-12-26,1,media_collection
 P0006,S013505,X のプロフィールの投稿と返信の一覧（kanoaoki、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/kanoaoki,,2026-12-27,1,media_collection
 P0006,S013529,X のプロフィールの投稿と返信の一覧（kanoaoki、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/kanoaoki,,2026-12-27,1,media_collection
+P0006,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,1,speech
+P0006,S013555,会議録 令和8年　環境建設委員会(9月3日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kankyou20260903.html,,2026-12-28,2,speech
 P0007,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,6,candidacy;person
 P0007,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0007,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
@@ -6609,32 +6657,37 @@ P0008,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0008,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0008,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0008,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
+P0008,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0008,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,9,affiliation;candidacy;media_account;person;term
 P0008,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0008,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0008,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
-P0008,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
+P0008,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,2,committee_member;speech
 P0008,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
+P0008,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
 P0008,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0008,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
 P0008,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0008,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
+P0008,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
+P0008,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
 P0008,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
 P0008,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
-P0008,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
+P0008,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,2,committee_member;speech
 P0008,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,1,candidacy
 P0008,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0008,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
 P0008,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0008,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0008,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0008,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,2,affiliation
-P0008,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
-P0008,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,1,affiliation
-P0008,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,1,affiliation
-P0008,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
-P0008,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;committee_member
-P0008,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,1,affiliation
-P0008,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,1,affiliation
+P0008,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,3,affiliation;speech
+P0008,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,3,affiliation;committee_member;speech
+P0008,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;speech
+P0008,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;speech
+P0008,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,3,affiliation;committee_member;speech
+P0008,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,3,affiliation;committee_member;speech
+P0008,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation;speech
+P0008,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;speech
 P0008,S000447,会議録 令和7年第四回定例会（第2日 11月21日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202504-2.html,,2026-12-08,1,speech
 P0008,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0008,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,1,committee_member
@@ -7380,6 +7433,12 @@ P0008,S013450,X のプロフィールの投稿と返信の一覧（ogurimaron、
 P0008,S013476,X のプロフィールの投稿と返信の一覧（ogurimaron、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/ogurimaron,,2026-12-26,1,media_collection
 P0008,S013506,X のプロフィールの投稿と返信の一覧（ogurimaron、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/ogurimaron,,2026-12-27,1,media_collection
 P0008,S013530,X のプロフィールの投稿と返信の一覧（ogurimaron、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/ogurimaron,,2026-12-27,1,media_collection
+P0008,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,2,speech
+P0008,S013556,会議録 令和8年　企画総務委員会(9月4日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260904.html,,2026-12-28,2,speech
+P0008,S013558,会議録 令和8年　築地まちづくり・環境対策特別委員会(9月8日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/tsukijimachi20260908.html,,2026-12-28,1,speech
+P0008,S013561,会議録 令和8年　議会運営委員会(9月16日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260916.html,,2026-12-28,1,speech
+P0008,S013563,会議録 令和8年　企画総務委員会(9月18日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260918.html,,2026-12-28,1,speech
+P0008,S013564,会議録 令和8年　企画総務委員会(9月24日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260924.html,,2026-12-28,1,speech
 P0009,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0009,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0009,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,4,committee_member
@@ -7388,7 +7447,7 @@ P0009,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議�
 P0009,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0009,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0009,S000011,会派名に変更がありました（令和8年2月10日付ほか）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20260213.html,,2026-12-08,4,affiliation
-P0009,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,1,affiliation
+P0009,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,2,affiliation;speech
 P0009,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0009,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0009,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -7398,11 +7457,14 @@ P0009,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0009,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0009,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0009,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0009,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
 P0009,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0009,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
+P0009,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,speech
 P0009,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0009,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,4,committee_member
 P0009,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
+P0009,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
 P0009,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
 P0009,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,2,affiliation;candidacy
 P0009,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,affiliation;candidacy
@@ -7412,9 +7474,9 @@ P0009,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙�
 P0009,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0009,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,3,affiliation;committee_member
 P0009,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
-P0009,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,2,affiliation
+P0009,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,3,affiliation;speech
 P0009,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;committee_member
-P0009,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,2,affiliation
+P0009,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,3,affiliation;speech
 P0009,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0009,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
 P0009,S000447,会議録 令和7年第四回定例会（第2日 11月21日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202504-2.html,,2026-12-08,1,speech
@@ -7653,7 +7715,8 @@ P0010,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議�
 P0010,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,6,committee_member
 P0010,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0010,S000011,会派名に変更がありました（令和8年2月10日付ほか）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20260213.html,,2026-12-08,4,affiliation
-P0010,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,1,affiliation
+P0010,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
+P0010,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,2,affiliation;speech
 P0010,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0010,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0010,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -7664,12 +7727,16 @@ P0010,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央�
 P0010,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0010,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
 P0010,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
+P0010,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,speech
 P0010,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,5,committee_member
+P0010,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
 P0010,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
 P0010,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0010,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,5,committee_member
+P0010,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
 P0010,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
 P0010,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
+P0010,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,speech
 P0010,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,2,affiliation;candidacy
 P0010,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,affiliation;candidacy
 P0010,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
@@ -7677,11 +7744,11 @@ P0010,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙�
 P0010,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0010,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0010,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,3,affiliation;committee_member
-P0010,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,1,affiliation
+P0010,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,2,affiliation;speech
 P0010,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
 P0010,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
-P0010,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,2,affiliation
-P0010,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation
+P0010,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,3,affiliation;speech
+P0010,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,3,affiliation;speech
 P0010,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0010,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
 P0010,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
@@ -7913,6 +7980,9 @@ P0010,S013452,X のプロフィールの投稿と返信の一覧（chuo_futoshi�
 P0010,S013478,X のプロフィールの投稿と返信の一覧（chuo_futoshi、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/chuo_futoshi,,2026-12-26,1,media_collection
 P0010,S013508,X のプロフィールの投稿と返信の一覧（chuo_futoshi、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/chuo_futoshi,,2026-12-27,1,media_collection
 P0010,S013532,X のプロフィールの投稿と返信の一覧（chuo_futoshi、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/chuo_futoshi,,2026-12-27,1,media_collection
+P0010,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,1,speech
+P0010,S013553,会議録 令和8年　区民文教委員会(9月1日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/bunkyou20260901.html,,2026-12-28,2,speech
+P0010,S013558,会議録 令和8年　築地まちづくり・環境対策特別委員会(9月8日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/tsukijimachi20260908.html,,2026-12-28,1,speech
 P0011,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0011,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0011,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -7922,32 +7992,39 @@ P0011,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0011,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
 P0011,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
 P0011,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
-P0011,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,1,affiliation
+P0011,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
+P0011,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,2,affiliation;speech
 P0011,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,9,affiliation;candidacy;media_account;person;term
 P0011,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0011,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0011,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,3,committee_member
-P0011,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
+P0011,S000101,本会議の結果 r05_teirei-0502,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0502.html,,2026-12-08,1,speech
+P0011,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
+P0011,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,2,committee_member;speech
+P0011,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,speech
+P0011,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,2,speech
 P0011,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
-P0011,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
+P0011,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,2,committee_member;speech
+P0011,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,2,speech
 P0011,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
+P0011,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0011,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,1,candidacy
 P0011,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0011,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
 P0011,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0011,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0011,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0011,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,2,affiliation
+P0011,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,3,affiliation;speech
 P0011,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,2,affiliation;committee_member
-P0011,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,1,affiliation
-P0011,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,1,affiliation
+P0011,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,2,affiliation;speech
+P0011,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,2,affiliation;speech
 P0011,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
 P0011,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
-P0011,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,1,affiliation
-P0011,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,1,affiliation
-P0011,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,1,affiliation
+P0011,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,2,affiliation;speech
+P0011,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,2,affiliation;speech
+P0011,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,2,affiliation;speech
 P0011,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation;committee_member
-P0011,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,1,affiliation
+P0011,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,2,affiliation;speech
 P0011,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0011,S000446,会議録 令和7年 企画総務委員会（2月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r06/kikaku20250207.html,,2026-12-08,1,speech
 P0011,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
@@ -8212,6 +8289,7 @@ P0011,S001897,６／４ 学習会のお知らせ（2019-06-04）,Blogger（本�
 P0011,S001898,６／９ くらしに希望を（2019-06-09）,Blogger（本人のブログ）,一次,本人,http://okumuraakikoblog.blogspot.com/2019/06/blog-post_9.html,,2026-12-09,2,activity_participant;activity_report
 P0011,S001899,６／13 フジマート前で街宣（2019-06-13）,Blogger（本人のブログ）,一次,本人,http://okumuraakikoblog.blogspot.com/2019/06/13.html,,2026-12-09,2,activity_participant;activity_report
 P0011,S001900,６／15 イトシア前にて街宣（2019-06-15）,Blogger（本人のブログ）,一次,本人,http://okumuraakikoblog.blogspot.com/2019/06/15.html,,2026-12-09,2,activity_participant;activity_report
+P0011,S003677,会議録 令和8年第二回定例会会議録（第3日　6月22日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-3.html,,2026-12-11,1,speech
 P0011,S007820,X の検索結果（from:akiko3okumura、2023-05-01〜2026-12-12）,X,一次,本人,https://x.com/search?q=from%3Aakiko3okumura&f=live,,2026-12-13,288,media_collection;media_monthly
 P0011,S007821,X の投稿（2023-05-09 08:54）,X,一次,本人,https://x.com/akiko3okumura/status/1655722879223488513,,2026-12-13,2,activity_participant;activity_report
 P0011,S007822,X の投稿（2023-05-18 12:18）,X,一次,本人,https://x.com/akiko3okumura/status/1659035589415690240,,2026-12-13,2,activity_participant;activity_report
@@ -8359,6 +8437,8 @@ P0011,S013453,X のプロフィールの投稿と返信の一覧（akiko3okumura
 P0011,S013479,X のプロフィールの投稿と返信の一覧（akiko3okumura、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/akiko3okumura,,2026-12-26,1,media_collection
 P0011,S013509,X のプロフィールの投稿と返信の一覧（akiko3okumura、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/akiko3okumura,,2026-12-27,1,media_collection
 P0011,S013533,X のプロフィールの投稿と返信の一覧（akiko3okumura、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/akiko3okumura,,2026-12-27,1,media_collection
+P0011,S013554,会議録 令和8年　福祉保健委員会(9月2日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/hukushi20260902.html,,2026-12-28,2,speech
+P0011,S013557,会議録 令和8年　子ども・教育環境整備対策特別委員会(9月7日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kodomokyoiku20260907.html,,2026-12-28,1,speech
 P0012,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0012,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0012,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -8368,6 +8448,7 @@ P0012,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0012,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0012,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0012,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
+P0012,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,2,speech
 P0012,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,1,expense_report
 P0012,S000024,令和6年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku06.pdf,,2026-12-08,1,expense_report
 P0012,S000025,令和7年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku07.pdf,,2026-12-08,2,expense_report;person_name
@@ -8375,13 +8456,19 @@ P0012,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0012,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0012,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0012,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0012,S000101,本会議の結果 r05_teirei-0502,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0502.html,,2026-12-08,1,speech
+P0012,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
 P0012,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0012,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
+P0012,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
 P0012,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0012,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,speech
 P0012,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
-P0012,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
+P0012,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
+P0012,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,speech
+P0012,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,2,committee_member;speech
 P0012,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
-P0012,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
+P0012,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,2,committee_member;speech
 P0012,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0012,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0012,S001125,会議録 令和5年第一回臨時会会議録（第1日　5月26日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r05/rinjikai202301-1.html,,2026-12-09,1,term
@@ -9132,6 +9219,9 @@ P0012,S013480,X のプロフィールの投稿と返信の一覧（ninofku、202
 P0012,S013481,X の投稿（2026-12-26 10:51）,X,一次,本人,https://x.com/ninofku/status/2136641110185525262,,2026-12-26,2,activity_participant;activity_report
 P0012,S013510,X のプロフィールの投稿と返信の一覧（ninofku、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/ninofku,,2026-12-27,1,media_collection
 P0012,S013534,X のプロフィールの投稿と返信の一覧（ninofku、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/ninofku,,2026-12-27,1,media_collection
+P0012,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,3,speech
+P0012,S013554,会議録 令和8年　福祉保健委員会(9月2日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/hukushi20260902.html,,2026-12-28,2,speech
+P0012,S013560,会議録 令和8年　区制施行80周年等にぎわいの向上・創出対策特別委員会(9月10日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kusei8020260910.html,,2026-12-28,1,speech
 P0013,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0013,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0013,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,3,committee_member
@@ -9153,6 +9243,7 @@ P0013,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的�
 P0013,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
 P0013,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,4,committee_member
 P0013,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
+P0013,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,speech
 P0013,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,2,committee_member
 P0013,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,1,candidacy
 P0013,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
@@ -9161,12 +9252,12 @@ P0013,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙�
 P0013,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0013,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0013,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,3,affiliation;committee_member
-P0013,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,1,affiliation
+P0013,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,2,affiliation;speech
 P0013,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
 P0013,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
 P0013,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
 P0013,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
-P0013,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,5,affiliation;committee_member
+P0013,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,6,affiliation;committee_member;speech
 P0013,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
 P0013,S000446,会議録 令和7年 企画総務委員会（2月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r06/kikaku20250207.html,,2026-12-08,1,speech
 P0013,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
@@ -9980,17 +10071,24 @@ P0014,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議�
 P0014,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
 P0014,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
 P0014,S000010,所属会派に変更がありました（令和7年2月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20250212.html,,2026-12-08,2,affiliation
+P0014,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0014,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,1,expense_report
 P0014,S000024,令和6年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku06.pdf,,2026-12-08,1,expense_report
 P0014,S000025,令和7年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku07.pdf,,2026-12-08,1,expense_report
 P0014,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,10,affiliation;candidacy;media_account;person;term
 P0014,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0014,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0014,S000101,本会議の結果 r05_teirei-0502,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0502.html,,2026-12-08,1,speech
+P0014,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
 P0014,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0014,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,2,committee_member
+P0014,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
+P0014,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
 P0014,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
+P0014,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
 P0014,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
 P0014,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
+P0014,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0014,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0014,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0014,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
@@ -10062,6 +10160,7 @@ P0014,S003002,ながいかよ 立憲民主党・中央区 officialweb（保存�
 P0014,S003003,ながいかよ 立憲民主党・中央区 officialweb（保存記録 2026-02-08。立憲民主党の表示のまま）,本人の公式サイト,一次,本人,https://nagaikayo.com/,https://web.archive.org/web/20260208155946/https://nagaikayo.com/,2026-12-09,2,affiliation
 P0014,S003004,メンテナンス中 - ながいかよ 立憲民主党・中央区 officialweb（保存記録 2026-03-08）,本人の公式サイト,一次,本人,https://nagaikayo.com/,https://web.archive.org/web/20260308233711/https://nagaikayo.com/,2026-12-09,1,affiliation
 P0014,S003005,メンテナンス中 - ながいかよ 立憲民主党・中央区 officialweb（2026-12-09 時点）,本人の公式サイト,一次,本人,https://nagaikayo.com/,,2026-12-09,2,affiliation;media_account
+P0014,S003676,会議録 令和8年第二回定例会会議録（第2日　6月19日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-2.html,,2026-12-11,1,speech
 P0014,S009230,X の検索結果（from:Nagai_Kayo_、2023-05-01〜2026-12-14）,X,一次,本人,https://x.com/search?q=from%3ANagai_Kayo_&f=live,,2026-12-14,267,media_collection;media_monthly
 P0014,S009231,X の投稿（2023-05-21 20:21）,X,一次,本人,https://x.com/Nagai_Kayo_/status/1660244488261079042,,2026-12-14,2,activity_participant;activity_report
 P0014,S009232,X の投稿（2023-06-10 14:56）,X,一次,本人,https://x.com/Nagai_Kayo_/status/1667410491726233602,,2026-12-14,2,activity_participant;activity_report
@@ -10159,6 +10258,7 @@ P0014,S009323,X の投稿（2026-08-09 20:57）,X,一次,本人,https://x.com/Na
 P0014,S009324,X の投稿（2026-09-13 20:28）,X,一次,本人,https://x.com/Nagai_Kayo_/status/2099097971942178832,,2026-12-14,2,activity_participant;activity_report
 P0014,S009325,X の投稿（2026-09-27 20:23）,X,一次,本人,https://x.com/Nagai_Kayo_/status/2104170171233718444,,2026-12-14,2,activity_participant;activity_report
 P0014,S009326,X の投稿（2026-10-18 18:44）,X,一次,本人,https://x.com/Nagai_Kayo_/status/2111755261077839881,,2026-12-14,4,activity_participant;activity_report
+P0014,S010582,R9統一選 第3次公認・推薦 候補予定者名簿（PDF）,自由民主党東京都支部連合会,一次,政党,https://www.tokyo-jimin.jp/cms/wp-content/uploads/2026/12/c98092f3cb83562fe783ae1f24fd8fcf.pdf,,2026-12-15,1,affiliation
 P0014,S013173,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-14〜2026-12-21）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-21,8,media_collection;media_monthly
 P0014,S013209,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-21〜2026-12-21）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-21,1,media_collection
 P0014,S013233,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-21〜2026-12-21）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-21,1,media_collection
@@ -10173,6 +10273,8 @@ P0014,S013456,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_�
 P0014,S013483,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-26,1,media_collection
 P0014,S013512,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-27,1,media_collection
 P0014,S013536,X のプロフィールの投稿と返信の一覧（Nagai_Kayo_、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/Nagai_Kayo_,,2026-12-27,1,media_collection
+P0014,S013557,会議録 令和8年　子ども・教育環境整備対策特別委員会(9月7日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kodomokyoiku20260907.html,,2026-12-28,1,speech
+P0014,S013559,会議録 令和8年　区民生活等安全・安心対策特別委員会(9月9日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kuminseikatsu20260909.html,,2026-12-28,1,speech
 P0015,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0015,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0015,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -10182,31 +10284,36 @@ P0015,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0015,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
 P0015,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,5,committee_member
 P0015,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
+P0015,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0015,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,9,affiliation;candidacy;media_account;person;term
 P0015,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0015,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0015,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,3,committee_member
+P0015,S000101,本会議の結果 r05_teirei-0502,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0502.html,,2026-12-08,1,speech
 P0015,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0015,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
-P0015,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
+P0015,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
+P0015,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,2,committee_member;speech
 P0015,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
-P0015,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
+P0015,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
+P0015,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
+P0015,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,2,committee_member;speech
 P0015,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
-P0015,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
+P0015,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,2,committee_member;speech
 P0015,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,2,affiliation;candidacy
 P0015,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,affiliation;candidacy
 P0015,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
 P0015,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0015,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0015,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0015,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,2,affiliation
+P0015,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,3,affiliation;speech
 P0015,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
-P0015,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,1,affiliation
+P0015,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,2,affiliation;speech
 P0015,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
-P0015,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,1,affiliation
+P0015,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;speech
 P0015,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
 P0015,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;committee_member
-P0015,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,1,affiliation
+P0015,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation;speech
 P0015,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0015,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0015,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,1,committee_member
@@ -10397,6 +10504,8 @@ P0015,S013457,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJC
 P0015,S013484,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJCAB、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/8AYFtHjFO6WJCAB,,2026-12-26,1,media_collection
 P0015,S013513,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJCAB、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/8AYFtHjFO6WJCAB,,2026-12-27,1,media_collection
 P0015,S013537,X のプロフィールの投稿と返信の一覧（8AYFtHjFO6WJCAB、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/8AYFtHjFO6WJCAB,,2026-12-27,1,media_collection
+P0015,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,3,speech
+P0015,S013556,会議録 令和8年　企画総務委員会(9月4日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260904.html,,2026-12-28,1,speech
 P0016,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0016,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0016,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -10406,31 +10515,35 @@ P0016,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0016,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0016,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0016,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
+P0016,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0016,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,9,affiliation;candidacy;media_account;person;term
 P0016,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0016,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0016,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
 P0016,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
+P0016,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
 P0016,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0016,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
 P0016,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0016,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
 P0016,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0016,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
 P0016,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
 P0016,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
 P0016,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
+P0016,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0016,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,1,candidacy
 P0016,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0016,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
 P0016,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0016,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0016,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0016,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,2,affiliation
+P0016,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,3,affiliation;speech
 P0016,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
-P0016,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,1,affiliation
-P0016,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,1,affiliation
+P0016,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,2,affiliation;speech
+P0016,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;speech
 P0016,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation;committee_member
-P0016,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,1,affiliation
+P0016,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,2,affiliation;speech
 P0016,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0016,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0016,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,2,committee_member
@@ -10820,7 +10933,8 @@ P0016,S002204,区議選3日目（2023-04-18）,アメーバブログ（本人の
 P0016,S002205,区議選4日目（2023-04-19）,アメーバブログ（本人のブログ）,一次,本人,https://ameblo.jp/koichi-tanaka/entry-12799378037.html,,2026-12-09,2,activity_participant;activity_report
 P0016,S002206,区議選6日目（2023-04-21）,アメーバブログ（本人のブログ）,一次,本人,https://ameblo.jp/koichi-tanaka/entry-12799676495.html,,2026-12-09,2,activity_participant;activity_report
 P0016,S002207,区議選最終日（2023-04-22）,アメーバブログ（本人のブログ）,一次,本人,https://ameblo.jp/koichi-tanaka/entry-12799821411.html,,2026-12-09,2,activity_participant;activity_report
-P0016,S003673,田中こういち OFFICIAL SITE 経歴,本人の公式サイト,一次,本人,https://www.tanaka-koichi.com/career,,2026-12-10,12,career
+P0016,S003673,田中こういち OFFICIAL SITE 経歴,本人の公式サイト,一次,本人,https://www.tanaka-koichi.com/career,,2026-12-10,10,career
+P0016,S003677,会議録 令和8年第二回定例会会議録（第3日　6月22日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-3.html,,2026-12-11,1,speech
 P0016,S009342,X の検索結果（from:vFJISD28na5cDlp、2023-05-01〜2026-12-14）,X,一次,本人,https://x.com/search?q=from%3AvFJISD28na5cDlp&f=live,,2026-12-14,274,media_collection;media_monthly
 P0016,S009343,X の投稿（2023-05-03 18:53）,X,一次,本人,https://x.com/vFJISD28na5cDlp/status/1653699186821566466,,2026-12-14,1,activity_report
 P0016,S009344,X の投稿（2023-05-05 21:28）,X,一次,本人,https://x.com/vFJISD28na5cDlp/status/1654463014152863746,,2026-12-14,2,activity_participant;activity_report
@@ -10983,6 +11097,8 @@ P0016,S013458,X のプロフィールの投稿と返信の一覧（vFJISD28na5cD
 P0016,S013485,X のプロフィールの投稿と返信の一覧（vFJISD28na5cDlp、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/vFJISD28na5cDlp,,2026-12-26,1,media_collection
 P0016,S013514,X のプロフィールの投稿と返信の一覧（vFJISD28na5cDlp、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/vFJISD28na5cDlp,,2026-12-27,1,media_collection
 P0016,S013538,X のプロフィールの投稿と返信の一覧（vFJISD28na5cDlp、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/vFJISD28na5cDlp,,2026-12-27,1,media_collection
+P0016,S013554,会議録 令和8年　福祉保健委員会(9月2日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/hukushi20260902.html,,2026-12-28,1,speech
+P0016,S013563,会議録 令和8年　企画総務委員会(9月18日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260918.html,,2026-12-28,1,speech
 P0017,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0017,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0017,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,4,committee_member
@@ -11000,23 +11116,25 @@ P0017,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0017,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0017,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0017,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0017,S000101,本会議の結果 r05_teirei-0502,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0502.html,,2026-12-08,1,speech
 P0017,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0017,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,5,committee_member
 P0017,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0017,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,speech
 P0017,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,5,committee_member
 P0017,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
-P0017,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
+P0017,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,2,committee_member;speech
 P0017,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,6,committee_member
 P0017,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0017,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0017,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0017,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,2,affiliation
+P0017,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,3,affiliation;speech
 P0017,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
-P0017,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,1,affiliation
+P0017,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,2,affiliation;speech
 P0017,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
-P0017,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,1,affiliation
+P0017,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,2,affiliation;speech
 P0017,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
-P0017,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,2,affiliation
+P0017,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,3,affiliation;speech
 P0017,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,3,affiliation;committee_member
 P0017,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
 P0017,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
@@ -11062,6 +11180,7 @@ P0017,S001243,会議録 令和7年　子ども子育て・高齢者対策特別�
 P0017,S001266,会議録 令和7年　築地等都市基盤対策特別委員会(11月12日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/toshikiban20251112.html,,2026-12-09,1,speech
 P0017,S001276,会議録 令和8年　築地等都市基盤対策特別委員会(2月13日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/toshikiban20260213.html,,2026-12-09,1,speech
 P0017,S001278,会議録 令和8年第一回定例会会議録（第2日　2月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202601-2.html,,2026-12-09,1,term
+P0017,S001279,会議録 令和8年第一回定例会会議録（第3日　2月26日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202601-3.html,,2026-12-09,1,speech
 P0017,S001284,会議録 令和8年　予算特別委員会(第2日　3月6日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/yosan20260306.html,,2026-12-09,1,speech
 P0017,S001285,会議録 令和8年　予算特別委員会(第3日　3月9日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/yosan20260309.html,,2026-12-09,2,speech
 P0017,S001286,会議録 令和8年　予算特別委員会(第4日　3月10日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/yosan20260310.html,,2026-12-09,1,speech
@@ -11309,22 +11428,26 @@ P0018,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央�
 P0018,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,4,affiliation;candidacy;term
 P0018,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
 P0018,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
+P0018,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,speech
 P0018,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
 P0018,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0018,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
 P0018,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,4,committee_member
+P0018,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
 P0018,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
 P0018,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
+P0018,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0018,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0018,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0018,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0018,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0018,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0018,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,3,affiliation;committee_member
+P0018,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,4,affiliation;committee_member;speech
 P0018,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
-P0018,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,1,affiliation
-P0018,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,1,affiliation
+P0018,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;speech
+P0018,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,2,affiliation;speech
 P0018,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;committee_member
-P0018,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation;committee_member
+P0018,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,3,affiliation;committee_member;speech
 P0018,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0018,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,2,committee_member
 P0018,S000949,会議録 令和2年第一回定例会会議録（第3日　3月3日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r02/teireikai202001-3.html,,2026-12-09,1,speech
@@ -11490,8 +11613,11 @@ P0018,S002854,5月の活動報告（白須夏 活動報告、2026-05-28）,本�
 P0018,S002855,6月の活動報告（白須夏 活動報告、2026-06-26）,本人の公式サイト,一次,本人,https://shirasu-natsu.net/reports/reports-3253/,,2026-12-09,4,activity_participant;activity_report
 P0018,S002856,7月の活動報告（白須夏 活動報告、2026-07-28）,本人の公式サイト,一次,本人,https://shirasu-natsu.net/reports/reports-3274/,,2026-12-09,4,activity_participant;activity_report
 P0018,S002857,10月の活動報告（白須夏 活動報告、2026-10-28）,本人の公式サイト,一次,本人,https://shirasu-natsu.net/reports/reports-3348/,,2026-12-09,2,activity_participant;activity_report
+P0018,S003677,会議録 令和8年第二回定例会会議録（第3日　6月22日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-3.html,,2026-12-11,1,speech
 P0018,S010673,会派構成（最終更新 令和元年5月27日。保存記録 2019-06-04）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20190604054105/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,2,affiliation;org_role
 P0018,S010680,会派構成（最終更新 令和5年1月23日。保存記録 2023-02-05）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230205050248/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,2,affiliation;org_role
+P0018,S013555,会議録 令和8年　環境建設委員会(9月3日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kankyou20260903.html,,2026-12-28,1,speech
+P0018,S013559,会議録 令和8年　区民生活等安全・安心対策特別委員会(9月9日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kuminseikatsu20260909.html,,2026-12-28,1,speech
 P0019,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0019,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0019,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -11505,8 +11631,14 @@ P0019,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0019,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0019,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0019,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0019,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,speech
+P0019,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,speech
 P0019,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
+P0019,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,speech
+P0019,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,speech
 P0019,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
+P0019,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,speech
+P0019,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,speech
 P0019,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,2,committee_member
 P0019,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,2,affiliation;candidacy
 P0019,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,affiliation;candidacy
@@ -11514,17 +11646,17 @@ P0019,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙�
 P0019,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0019,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0019,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0019,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,2,affiliation
+P0019,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,3,affiliation;speech
 P0019,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,2,affiliation;committee_member
-P0019,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,1,affiliation
+P0019,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,2,affiliation;speech
 P0019,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
-P0019,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,1,affiliation
+P0019,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;speech
 P0019,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
-P0019,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,1,affiliation
+P0019,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;speech
 P0019,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;committee_member
-P0019,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,1,affiliation
+P0019,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,2,affiliation;speech
 P0019,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation;committee_member
-P0019,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,1,affiliation
+P0019,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;speech
 P0019,S000446,会議録 令和7年 企画総務委員会（2月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r06/kikaku20250207.html,,2026-12-08,1,speech
 P0019,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0019,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,1,committee_member
@@ -11970,6 +12102,8 @@ P0019,S013460,X のプロフィールの投稿と返信の一覧（KoichiSumiya�
 P0019,S013487,X のプロフィールの投稿と返信の一覧（KoichiSumiya、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/KoichiSumiya,,2026-12-26,1,media_collection
 P0019,S013516,X のプロフィールの投稿と返信の一覧（KoichiSumiya、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/KoichiSumiya,,2026-12-27,1,media_collection
 P0019,S013540,X のプロフィールの投稿と返信の一覧（KoichiSumiya、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/KoichiSumiya,,2026-12-27,1,media_collection
+P0019,S013555,会議録 令和8年　環境建設委員会(9月3日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kankyou20260903.html,,2026-12-28,2,speech
+P0019,S013559,会議録 令和8年　区民生活等安全・安心対策特別委員会(9月9日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kuminseikatsu20260909.html,,2026-12-28,1,speech
 P0020,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0020,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0020,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -11979,6 +12113,7 @@ P0020,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0020,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
 P0020,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0020,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,6,committee_member
+P0020,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0020,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0020,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0020,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -11988,26 +12123,33 @@ P0020,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0020,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0020,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,5,affiliation;candidacy;term
 P0020,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,3,committee_member
+P0020,S000101,本会議の結果 r05_teirei-0502,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0502.html,,2026-12-08,1,speech
+P0020,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
 P0020,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0020,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,5,committee_member
+P0020,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
+P0020,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
 P0020,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0020,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,5,committee_member
-P0020,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
+P0020,S000113,本会議の結果 r07_teirei-0702,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0702.html,,2026-12-08,1,speech
+P0020,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
+P0020,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,2,committee_member;speech
 P0020,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
+P0020,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0020,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,1,candidacy
 P0020,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,affiliation;candidacy
 P0020,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
 P0020,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0020,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0020,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0020,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,2,affiliation
-P0020,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
-P0020,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
-P0020,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
-P0020,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,1,affiliation
+P0020,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,3,affiliation;speech
+P0020,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,3,affiliation;committee_member;speech
+P0020,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,3,affiliation;committee_member;speech
+P0020,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,3,affiliation;committee_member;speech
+P0020,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,2,affiliation;speech
 P0020,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
-P0020,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,2,affiliation;committee_member
-P0020,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,1,affiliation
+P0020,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,3,affiliation;committee_member;speech
+P0020,S000437,本会議の結果 r04_teirei-0404,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0404.html,,2026-12-08,2,affiliation;speech
 P0020,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,3,affiliation;committee_member
 P0020,S000447,会議録 令和7年第四回定例会（第2日 11月21日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202504-2.html,,2026-12-08,1,speech
 P0020,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
@@ -12178,6 +12320,7 @@ P0020,S003037,選挙ドットコム内ブログの投稿（わたなべ恵子、
 P0020,S003038,選挙ドットコム内ブログの投稿（わたなべ恵子、2022-07-05）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/30659/posts/424901,,2026-12-09,2,activity_participant;activity_report
 P0020,S003039,選挙ドットコム内ブログの投稿（わたなべ恵子、2022-08-04）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/30659/posts/437073,,2026-12-09,2,activity_participant;activity_report
 P0020,S003674,わたなべ 恵子 | 東京都 | 議員 | 国民民主党,国民民主党,一次,政党,https://new-kokumin.jp/member/watanabe-keiko,,2026-12-10,2,affiliation;person
+P0020,S003677,会議録 令和8年第二回定例会会議録（第3日　6月22日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-3.html,,2026-12-11,1,speech
 P0020,S003687,YouTube「渡部恵子」（チャンネルのトップ）,YouTube,一次,本人,https://www.youtube.com/channel/UCNyJGJJvNy7FqqUK3sFAXQQ,,2026-12-11,1,media_snapshot
 P0020,S010627,選挙ドットコム内ブログの投稿（わたなべ恵子、2022-04-01）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/30659/posts/380866,,2026-12-16,2,activity_participant;activity_report
 P0020,S010628,選挙ドットコム内ブログの投稿（わたなべ恵子、2022-08-26）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/30659/posts/445120,,2026-12-16,2,activity_participant;activity_report
@@ -12189,6 +12332,7 @@ P0020,S010680,会派構成（最終更新 令和5年1月23日。保存記録 202
 P0020,S010681,委員会構成（最終更新 令和元年6月3日。保存記録 2019-06-04）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20190604054124/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-16,1,committee_member
 P0020,S010685,委員会構成（最終更新 令和4年9月28日。保存記録 2022-12-07）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20221207231144/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-16,1,committee_member
 P0020,S010686,委員会構成（最終更新 令和5年2月27日。保存記録 2023-03-06）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20230306221111/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-16,1,committee_member
+P0020,S013553,会議録 令和8年　区民文教委員会(9月1日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/bunkyou20260901.html,,2026-12-28,2,speech
 P0021,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0021,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,2,affiliation
 P0021,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -12198,6 +12342,7 @@ P0021,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0021,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0021,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0021,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,3,committee_member
+P0021,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0021,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,1,expense_report
 P0021,S000024,令和6年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku06.pdf,,2026-12-08,1,expense_report
 P0021,S000025,令和7年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku07.pdf,,2026-12-08,1,expense_report
@@ -12205,10 +12350,12 @@ P0021,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0021,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0021,S000029,令和5年 中央区議会議員選挙 選挙公報（p.1）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/1147/r5_kugi_senkyokuhou.pdf,,2026-12-08,3,affiliation;occupation_claim
 P0021,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
-P0021,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
+P0021,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,2,committee_member;speech
+P0021,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
 P0021,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0021,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
 P0021,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
+P0021,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
 P0021,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
 P0021,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0021,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
@@ -12716,6 +12863,8 @@ P0021,S013461,X のプロフィールの投稿と返信の一覧（UtakoCo、202
 P0021,S013488,X のプロフィールの投稿と返信の一覧（UtakoCo、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/UtakoCo,,2026-12-26,1,media_collection
 P0021,S013517,X のプロフィールの投稿と返信の一覧（UtakoCo、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/UtakoCo,,2026-12-27,1,media_collection
 P0021,S013541,X のプロフィールの投稿と返信の一覧（UtakoCo、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/UtakoCo,,2026-12-27,1,media_collection
+P0021,S013553,会議録 令和8年　区民文教委員会(9月1日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/bunkyou20260901.html,,2026-12-28,1,speech
+P0021,S013559,会議録 令和8年　区民生活等安全・安心対策特別委員会(9月9日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kuminseikatsu20260909.html,,2026-12-28,1,speech
 P0022,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,6,candidacy;person
 P0022,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0022,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
@@ -12743,7 +12892,7 @@ P0024,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一
 P0024,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0024,S000010,所属会派に変更がありました（令和7年2月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20250212.html,,2026-12-08,3,affiliation
 P0024,S000011,会派名に変更がありました（令和8年2月10日付ほか）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20260213.html,,2026-12-08,3,affiliation
-P0024,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,1,affiliation
+P0024,S000020,令和2年第四回定例会 本会議の結果（懲罰の議決）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0204.html,,2026-12-08,2,affiliation;speech
 P0024,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0024,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0024,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -12753,22 +12902,25 @@ P0024,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0024,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0024,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0024,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,3,committee_member
-P0024,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
-P0024,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
-P0024,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
+P0024,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,2,committee_member;speech
+P0024,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,speech
+P0024,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,2,committee_member;speech
+P0024,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,3,committee_member;speech
 P0024,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
-P0024,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
+P0024,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
+P0024,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,3,committee_member;speech
 P0024,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
+P0024,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0024,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0024,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0024,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0024,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,2,affiliation
+P0024,S000421,本会議の結果 r01_teirei-0104,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0104.html,,2026-12-08,3,affiliation;speech
 P0024,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
-P0024,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,1,affiliation
-P0024,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,1,affiliation
-P0024,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,1,affiliation
-P0024,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,1,affiliation
-P0024,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,2,affiliation;committee_member
+P0024,S000424,本会議の結果 r02_teirei-0202,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0202.html,,2026-12-08,2,affiliation;speech
+P0024,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;speech
+P0024,S000432,本会議の結果 r03_teirei-0304,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0304.html,,2026-12-08,2,affiliation;speech
+P0024,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,2,affiliation;speech
+P0024,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,3,affiliation;committee_member;speech
 P0024,S000446,会議録 令和7年 企画総務委員会（2月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r06/kikaku20250207.html,,2026-12-08,1,speech
 P0024,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0024,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,2,committee_member
@@ -12914,6 +13066,7 @@ P0024,S002311,かじゆかを知る - かじがや優香（プロフィール）
 P0024,S002312,お問い合わせ - かじがや優香,本人の公式サイト,一次,本人,https://kajiyuka.jp/contact.html,,2026-12-09,1,contact
 P0024,S002313,新着情報 - かじがや優香,本人の公式サイト,一次,本人,https://kajiyuka.jp/news.html,,2026-12-09,1,media_collection
 P0024,S002314,広報紙を更新しました。（2023-03-27）,本人の公式サイト,一次,本人,https://kajiyuka.jp/article-2399.html,,2026-12-09,2,activity_participant;activity_report
+P0024,S003676,会議録 令和8年第二回定例会会議録（第2日　6月19日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-2.html,,2026-12-11,1,speech
 P0024,S003681,YouTube「かじがや優香」（チャンネルのトップ）,YouTube,一次,本人,https://www.youtube.com/channel/UCco9a8IQ5wvmQft8a6f88zQ,,2026-12-11,1,media_snapshot
 P0024,S010000,X の検索結果（from:kajiyuka_chuo、2023-05-01〜2026-12-15）,X,一次,本人,https://x.com/search?q=from%3Akajiyuka_chuo&f=live,,2026-12-15,260,media_collection;media_monthly
 P0024,S010001,X の投稿（2023-05-28 12:04）,X,一次,本人,https://x.com/kajiyuka_chuo/status/1662656122334101506,,2026-12-15,2,activity_participant;activity_report
@@ -12949,6 +13102,8 @@ P0024,S013462,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo
 P0024,S013489,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/kajiyuka_chuo,,2026-12-26,1,media_collection
 P0024,S013518,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/kajiyuka_chuo,,2026-12-27,1,media_collection
 P0024,S013542,X のプロフィールの投稿と返信の一覧（kajiyuka_chuo、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/kajiyuka_chuo,,2026-12-27,1,media_collection
+P0024,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,1,speech
+P0024,S013557,会議録 令和8年　子ども・教育環境整備対策特別委員会(9月7日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kodomokyoiku20260907.html,,2026-12-28,1,speech
 P0025,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0025,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0025,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,4,committee_member
@@ -12957,6 +13112,7 @@ P0025,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議�
 P0025,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,1,committee_member
 P0025,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0025,S000011,会派名に変更がありました（令和8年2月10日付ほか）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20260213.html,,2026-12-08,4,affiliation
+P0025,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0025,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0025,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0025,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -12967,16 +13123,18 @@ P0025,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央�
 P0025,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0025,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,1,committee_member
 P0025,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,3,committee_member
+P0025,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,speech
 P0025,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
 P0025,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
+P0025,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,speech
 P0025,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,2,affiliation;candidacy
 P0025,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
 P0025,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9873,,2026-12-08,4,candidacy
 P0025,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0025,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0025,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0025,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation
-P0025,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,3,affiliation;committee_member
+P0025,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,3,affiliation;speech
+P0025,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,4,affiliation;committee_member;speech
 P0025,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,3,affiliation;committee_member
 P0025,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
 P0025,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
@@ -13028,7 +13186,7 @@ P0025,S001828,会議録 令和8年　子ども・教育環境整備対策特別�
 P0025,S001861,選挙ドットコム 政治家ページ うりう正高,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/seijika/25389,,2026-12-09,4,affiliation;external_id;media_account;occupation_claim
 P0025,S001867,議員紹介（中央区議会自由民主党議員団。自由民主党中央区総支部のサイト）,自由民主党中央区総支部,一次,政党,https://www.chuou-jimin.com/member,,2026-12-09,1,affiliation
 P0025,S002818,うりう正高 公式ウェブサイト（トップ）,本人の公式サイト,一次,本人,https://uriu-chuo.jp/,,2026-12-09,4,affiliation;media_account
-P0025,S002819,プロフィール – うりう正高 公式ウェブサイト,本人の公式サイト,一次,本人,https://uriu-chuo.jp/profile/,,2026-12-09,14,affiliation;career;occupation_claim;org_role;person
+P0025,S002819,プロフィール – うりう正高 公式ウェブサイト,本人の公式サイト,一次,本人,https://uriu-chuo.jp/profile/,,2026-12-09,12,affiliation;career;occupation_claim;org_role;person
 P0025,S002820,お問い合わせ窓口 – うりう正高 公式ウェブサイト,本人の公式サイト,一次,本人,https://uriu-chuo.jp/contact/,,2026-12-09,1,contact
 P0025,S002821,うりう正高 公式ウェブサイト（2019-04-21 以降の投稿 全8件）,本人の公式サイト,一次,本人,https://uriu-chuo.jp/,,2026-12-09,1,media_collection
 P0025,S002822,選挙ドットコム内ブログ うりう正高 投稿の一覧（47件、2023-04-15〜2023-05-26）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/25389/posts,,2026-12-09,3,media_account;media_collection;media_snapshot
@@ -13542,6 +13700,8 @@ P0025,S013463,X のプロフィールの投稿と返信の一覧（uriumasataka�
 P0025,S013490,X のプロフィールの投稿と返信の一覧（uriumasataka、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/uriumasataka,,2026-12-26,1,media_collection
 P0025,S013519,X のプロフィールの投稿と返信の一覧（uriumasataka、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/uriumasataka,,2026-12-27,1,media_collection
 P0025,S013543,X のプロフィールの投稿と返信の一覧（uriumasataka、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/uriumasataka,,2026-12-27,1,media_collection
+P0025,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,1,speech
+P0025,S013557,会議録 令和8年　子ども・教育環境整備対策特別委員会(9月7日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kodomokyoiku20260907.html,,2026-12-28,1,speech
 P0026,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0026,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0026,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,6,committee_member
@@ -13550,6 +13710,7 @@ P0026,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議�
 P0026,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0026,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0026,S000011,会派名に変更がありました（令和8年2月10日付ほか）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20260213.html,,2026-12-08,4,affiliation
+P0026,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0026,S000021,令和3年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku03.pdf,,2026-12-08,1,expense_report
 P0026,S000022,令和4年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku04.pdf,,2026-12-08,1,expense_report
 P0026,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,2,expense_report
@@ -13560,27 +13721,28 @@ P0026,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央�
 P0026,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0026,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,3,committee_member
 P0026,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
-P0026,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
+P0026,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,2,committee_member;speech
 P0026,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,2,committee_member
 P0026,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
-P0026,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
+P0026,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
+P0026,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,2,committee_member;speech
 P0026,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
-P0026,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
-P0026,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
-P0026,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,3,committee_member
+P0026,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,2,committee_member;speech
+P0026,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,2,committee_member;speech
+P0026,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,2,committee_member
 P0026,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0026,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,affiliation;candidacy
 P0026,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0026,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0026,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0026,S000420,本会議の結果 r01_teirei-0103,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0103.html,,2026-12-08,3,affiliation;committee_member
-P0026,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
+P0026,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,3,affiliation;committee_member;speech
 P0026,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
 P0026,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;committee_member
-P0026,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,1,affiliation
+P0026,S000430,本会議の結果 r03_teirei-0302,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0302.html,,2026-12-08,2,affiliation;speech
 P0026,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
 P0026,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,3,affiliation;committee_member
-P0026,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,1,affiliation
+P0026,S000435,本会議の結果 r04_teirei-0402,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0402.html,,2026-12-08,2,affiliation;speech
 P0026,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,3,affiliation;committee_member
 P0026,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
 P0026,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
@@ -13722,6 +13884,7 @@ P0026,S010145,X の検索結果（from:ebiharatakasato、2026-08-22〜2026-12-15
 P0026,S010146,X の投稿（2026-08-31 13:43）,X,一次,本人,https://x.com/ebiharatakasato/status/2094284948744335519,,2026-12-15,2,activity_participant;activity_report
 P0026,S010147,X の投稿（2026-11-29 10:48）,X,一次,本人,https://x.com/ebiharatakasato/status/2126855903576268905,,2026-12-15,2,activity_participant;activity_report
 P0026,S010148,X の投稿（2026-11-29 14:10）,X,一次,本人,https://x.com/ebiharatakasato/status/2126906579446571278,,2026-12-15,4,activity_participant;activity_report
+P0026,S010584,R9統一選 全公認・推薦決定者一覧（PDF）,自由民主党東京都支部連合会,一次,政党,https://election-special.tokyo-jimin.jp/wp-content/uploads/2026/12/☆資料：R9統一選_全公認・推薦決定者一覧20261215.pdf,,2026-12-15,1,person
 P0026,S010673,会派構成（最終更新 令和元年5月27日。保存記録 2019-06-04）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20190604054105/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,2,affiliation;org_role
 P0026,S010675,会派構成（最終更新 令和2年6月1日。保存記録 2020-12-02）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20201202115002/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,2,org_role
 P0026,S010676,会派構成（最終更新 令和3年5月7日。保存記録 2021-05-08）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20210508042036/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,1,org_role
@@ -13799,6 +13962,11 @@ P0026,S013464,X のプロフィールの投稿と返信の一覧（ebiharatakasa
 P0026,S013491,X のプロフィールの投稿と返信の一覧（ebiharatakasato、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/ebiharatakasato,,2026-12-26,1,media_collection
 P0026,S013520,X のプロフィールの投稿と返信の一覧（ebiharatakasato、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/ebiharatakasato,,2026-12-27,1,media_collection
 P0026,S013544,X のプロフィールの投稿と返信の一覧（ebiharatakasato、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/ebiharatakasato,,2026-12-27,1,media_collection
+P0026,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,1,speech
+P0026,S013556,会議録 令和8年　企画総務委員会(9月4日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260904.html,,2026-12-28,2,speech
+P0026,S013560,会議録 令和8年　区制施行80周年等にぎわいの向上・創出対策特別委員会(9月10日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kusei8020260910.html,,2026-12-28,1,committee_member
+P0026,S013561,会議録 令和8年　議会運営委員会(9月16日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260916.html,,2026-12-28,1,speech
+P0026,S013563,会議録 令和8年　企画総務委員会(9月18日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260918.html,,2026-12-28,1,speech
 P0027,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0027,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0027,S000005,委員会構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,,2026-12-08,2,committee_member
@@ -13816,23 +13984,25 @@ P0027,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0027,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0027,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0027,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0027,S000101,本会議の結果 r05_teirei-0502,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0502.html,,2026-12-08,1,speech
 P0027,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0027,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
 P0027,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0027,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,speech
 P0027,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,4,committee_member
 P0027,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,3,committee_member
 P0027,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,2,affiliation;candidacy
 P0027,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0027,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0027,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0027,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,2,affiliation
+P0027,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,3,affiliation;speech
 P0027,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
 P0027,S000425,本会議の結果 r02_teirei-0203,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0203.html,,2026-12-08,2,affiliation;committee_member
-P0027,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,1,affiliation
+P0027,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,2,affiliation;speech
 P0027,S000431,本会議の結果 r03_teirei-0303,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0303.html,,2026-12-08,2,affiliation;committee_member
 P0027,S000434,本会議の結果 r04_teirei-0401,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0401.html,,2026-12-08,3,affiliation;committee_member
 P0027,S000436,本会議の結果 r04_teirei-0403,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r04/teirei-0403.html,,2026-12-08,3,affiliation;committee_member
-P0027,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,2,affiliation;committee_member
+P0027,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,3,affiliation;committee_member;speech
 P0027,S000445,「中央区議会自由民主党議員団・政策の会」の会派名に変更がありました（令和8年11月12日付）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20261112.html,,2026-12-08,3,affiliation
 P0027,S000916,会議録 令和元年第一回臨時会会議録（第1日　5月28日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-1.html,,2026-12-09,1,term
 P0027,S000917,会議録 令和元年第一回臨時会会議録（第2日　5月31日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/rinjikai201901-2.html,,2026-12-09,1,committee_member
@@ -14034,6 +14204,7 @@ P0027,S010227,X の投稿（2026-12-08 07:58）,X,一次,本人,https://x.com/ts
 P0027,S010228,X の投稿（2026-12-08 22:13）,X,一次,本人,https://x.com/tsukadahidenobu/status/2130289632655155527,,2026-12-15,1,activity_report
 P0027,S010229,X の投稿（2026-12-12 15:35）,X,一次,本人,https://x.com/tsukadahidenobu/status/2131638955154219421,,2026-12-15,2,activity_participant;activity_report
 P0027,S010230,X の投稿（2026-12-12 16:51）,X,一次,本人,https://x.com/tsukadahidenobu/status/2131658277692010872,,2026-12-15,2,activity_participant;activity_report
+P0027,S010584,R9統一選 全公認・推薦決定者一覧（PDF）,自由民主党東京都支部連合会,一次,政党,https://election-special.tokyo-jimin.jp/wp-content/uploads/2026/12/☆資料：R9統一選_全公認・推薦決定者一覧20261215.pdf,,2026-12-15,1,person
 P0027,S010613,選挙ドットコム内ブログの投稿（塚田ひでのぶ、2023-06-01）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/155798/posts/709007,,2026-12-16,2,activity_participant;activity_report
 P0027,S010614,選挙ドットコム内ブログの投稿（塚田ひでのぶ、2023-03-18）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/155798/posts/599556,,2026-12-16,2,activity_participant;activity_report
 P0027,S010615,選挙ドットコム内ブログの投稿（塚田ひでのぶ、2023-05-05）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/155798/posts/693328,,2026-12-16,1,activity_report
@@ -15011,11 +15182,14 @@ P0028,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0028,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0028,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,3,affiliation;candidacy;term
 P0028,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
+P0028,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,speech
 P0028,S000105,本会議の結果 r06_teirei-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0601.html,,2026-12-08,1,committee_member
 P0028,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
 P0028,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,committee_member
+P0028,S000109,本会議の結果 r06_teirei-0604,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0604.html,,2026-12-08,1,speech
 P0028,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,3,committee_member
-P0028,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,5,committee_member
+P0028,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,4,committee_member
+P0028,S000119,本会議の結果 r08_teirei-0802,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0802.html,,2026-12-08,1,speech
 P0028,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,committee_member
 P0028,S000401,平成23年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h23kugikaikuchou/kugikaihyo.html,,2026-12-08,1,candidacy
 P0028,S000403,平成27年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h27kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy
@@ -15023,7 +15197,7 @@ P0028,S000410,選挙ドットコム 2011年 中央区議会議員選挙,選挙�
 P0028,S000411,選挙ドットコム 2015年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/9872,,2026-12-08,4,candidacy
 P0028,S000412,選挙ドットコム 2019年 中央区議会議員選挙,選挙ドットコム（イチニ株式会社）,二次,第三者,https://go2senkyo.com/local/senkyo/17971,,2026-12-08,4,candidacy
 P0028,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
-P0028,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,2,affiliation
+P0028,S000419,本会議の結果 r01_teirei-0102,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r01/teirei-0102.html,,2026-12-08,3,affiliation;speech
 P0028,S000423,本会議の結果 r02_teirei-0201,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r02/teirei-0201.html,,2026-12-08,2,affiliation;committee_member
 P0028,S000429,本会議の結果 r03_teirei-0301,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r03/teirei-0301.html,,2026-12-08,3,affiliation;committee_member
 P0028,S000438,本会議の結果 r05_teirei-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0501.html,,2026-12-08,3,affiliation;committee_member
@@ -15102,6 +15276,7 @@ P0028,S001924,【動画】選挙4日目4/19月島商店街遊説【中央区議�
 P0028,S001925,選挙5日目4/20報告：月島・佃地区へのご挨拶【中央区議会議員選挙2023】（2023-04-20）,アメーバブログ（本人のブログ）,一次,本人,https://ameblo.jp/kenichi-harada/entry-12799509737.html,,2026-12-09,2,activity_participant;activity_report
 P0028,S001926,選挙6日目4/21報告：月島地区へのご挨拶【中央区議会議員選挙2023】（2023-04-21）,アメーバブログ（本人のブログ）,一次,本人,https://ameblo.jp/kenichi-harada/entry-12799654623.html,,2026-12-09,2,activity_participant;activity_report
 P0028,S001927,選挙最終日4/22報告：月島地区へのご挨拶【中央区議会議員選挙2023】（2023-04-22）,アメーバブログ（本人のブログ）,一次,本人,https://ameblo.jp/kenichi-harada/entry-12799798290.html,,2026-12-09,2,activity_participant;activity_report
+P0028,S003676,会議録 令和8年第二回定例会会議録（第2日　6月19日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-2.html,,2026-12-11,1,speech
 P0028,S010673,会派構成（最終更新 令和元年5月27日。保存記録 2019-06-04）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20190604054105/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,3,affiliation;org_role
 P0028,S010675,会派構成（最終更新 令和2年6月1日。保存記録 2020-12-02）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20201202115002/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,4,affiliation;org_role
 P0028,S010677,会派構成（最終更新 令和3年5月31日。保存記録 2021-09-23）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20210923181417/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-16,1,org_role
@@ -15109,6 +15284,7 @@ P0028,S010678,会派構成（最終更新 令和4年5月6日。保存記録 2022
 P0028,S010683,委員会構成（最終更新 令和3年5月31日。保存記録 2021-06-01）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20210601000333/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-16,1,committee_member
 P0028,S010684,委員会構成（最終更新 令和4年5月31日。保存記録 2022-07-07）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20220707102315/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-16,1,committee_member
 P0028,S010686,委員会構成（最終更新 令和5年2月27日。保存記録 2023-03-06）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20230306221111/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-16,1,committee_member
+P0028,S013555,会議録 令和8年　環境建設委員会(9月3日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kankyou20260903.html,,2026-12-28,1,committee_member
 P0029,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0029,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,1,affiliation
 P0029,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -15118,18 +15294,22 @@ P0029,S000006,委員会構成（最終更新 令和5年5月26日）,中央区議
 P0029,S000007,委員会構成（最終更新 令和6年5月7日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20240528005405/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,2,committee_member
 P0029,S000008,委員会構成（令和7年4月30日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20250522222314/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
 P0029,S000009,委員会構成（令和7年10月16日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,https://web.archive.org/web/20251205174036/https://www.kugikai.city.chuo.lg.jp/kugikai/iinkaikousei.html,2026-12-08,4,committee_member
+P0029,S000015,質問事項（令和8年）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/shitsumon/r08_shitsumon.html,,2026-12-08,1,speech
 P0029,S000023,令和5年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku05.pdf,,2026-12-08,1,expense_report
 P0029,S000024,令和6年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku06.pdf,,2026-12-08,1,expense_report
 P0029,S000025,令和7年度政務活動費収支報告書総括表,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/files/seimukatsudouhi_houkoku07.pdf,,2026-12-08,1,expense_report
 P0029,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,9,affiliation;candidacy;media_account;person;term
 P0029,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0029,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
-P0029,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
+P0029,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,2,committee_member;speech
 P0029,S000106,本会議の結果 r06_rinji-0601,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/rinji-0601.html,,2026-12-08,4,committee_member
+P0029,S000108,本会議の結果 r06_teirei-0603,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0603.html,,2026-12-08,1,speech
 P0029,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0029,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,4,committee_member
+P0029,S000115,本会議の結果 r07_teirei-0704,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0704.html,,2026-12-08,1,speech
 P0029,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,committee_member
 P0029,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,2,committee_member
+P0029,S000120,本会議の結果 r08_teirei-0803,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0803.html,,2026-12-08,1,speech
 P0029,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0029,S001125,会議録 令和5年第一回臨時会会議録（第1日　5月26日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r05/rinjikai202301-1.html,,2026-12-09,1,term
 P0029,S001143,会議録 令和5年第三回定例会会議録（第3日　9月21日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r05/teireikai202303-3.html,,2026-12-09,1,speech
@@ -15218,6 +15398,7 @@ P0029,S003032,選挙ドットコム内ブログの投稿（くろはらゆうじ
 P0029,S003033,選挙ドットコム内ブログの投稿（くろはらゆうじ、2023-04-22）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/186203/posts/682337,,2026-12-09,1,activity_report
 P0029,S003034,選挙ドットコム内ブログの投稿（くろはらゆうじ、2023-04-25）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/186203/posts/688647,,2026-12-09,2,activity_participant;activity_report
 P0029,S003035,選挙ドットコム内ブログの投稿（くろはらゆうじ、2023-04-08）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/186203/posts/645034,,2026-12-09,1,affiliation
+P0029,S010577,地方選挙 公認候補予定者一覧,参政党,一次,政党,https://sanseito.jp/2020/candidate/,,2026-12-15,1,person
 P0029,S010637,選挙ドットコム内ブログの投稿（くろはらゆうじ、2023-03-22）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/186203/posts/577249,,2026-12-15,2,activity_participant;activity_report
 P0029,S010638,選挙ドットコム内ブログの投稿（くろはらゆうじ、2023-03-12）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/186203/posts/602450,,2026-12-15,2,activity_participant;activity_report
 P0029,S010639,選挙ドットコム内ブログの投稿（くろはらゆうじ、2023-01-24）,選挙ドットコム（本人のブログ）,一次,本人,https://go2senkyo.com/seijika/186203/posts/541046,,2026-12-15,2,activity_participant;activity_report
@@ -15447,6 +15628,9 @@ P0029,S013496,X のプロフィールの投稿と返信の一覧（kuroharayuji�
 P0029,S013497,X の投稿（2026-12-25 21:30）,X,一次,本人,https://x.com/kuroharayuji/status/2136439401152733288,,2026-12-26,2,activity_participant;activity_report
 P0029,S013522,X のプロフィールの投稿と返信の一覧（kuroharayuji、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/kuroharayuji,,2026-12-27,1,media_collection
 P0029,S013546,X のプロフィールの投稿と返信の一覧（kuroharayuji、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/kuroharayuji,,2026-12-27,1,media_collection
+P0029,S013548,会議録 令和8年　議会運営委員会(9月15日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,,2026-12-28,1,speech
+P0029,S013554,会議録 令和8年　福祉保健委員会(9月2日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/hukushi20260902.html,,2026-12-28,1,speech
+P0029,S013558,会議録 令和8年　築地まちづくり・環境対策特別委員会(9月8日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/tsukijimachi20260908.html,,2026-12-28,1,speech
 P0030,S000001,議員名簿（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/meibo.html,,2026-12-08,7,contact;person;person_name;term
 P0030,S000002,会派構成（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,,2026-12-08,2,affiliation
 P0030,S000003,会派構成（最終更新 令和5年5月25日）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,https://web.archive.org/web/20230606203923/https://www.kugikai.city.chuo.lg.jp/kugikai/kaihakousei.html,2026-12-08,2,affiliation
@@ -15463,9 +15647,12 @@ P0030,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央�
 P0030,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0030,S000100,本会議の結果 r05_rinji-0501,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/rinji-0501.html,,2026-12-08,2,committee_member
 P0030,S000102,本会議の結果 r05_teirei-0503,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0503.html,,2026-12-08,1,committee_member
+P0030,S000103,本会議の結果 r05_teirei-0504,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r05/teirei-0504.html,,2026-12-08,1,speech
+P0030,S000107,本会議の結果 r06_teirei-0602,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r06/teirei-0602.html,,2026-12-08,1,speech
 P0030,S000111,本会議の結果 r07_teirei-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0701.html,,2026-12-08,1,committee_member
 P0030,S000112,本会議の結果 r07_rinji-0701,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/rinji-0701.html,,2026-12-08,2,committee_member
 P0030,S000114,本会議の結果 r07_teirei-0703,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r07/teirei-0703.html,,2026-12-08,1,committee_member
+P0030,S000117,本会議の結果 r08_teirei-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/teirei-0801.html,,2026-12-08,1,speech
 P0030,S000118,本会議の結果 r08_rinji-0801,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/honkaigi/r08/rinji-0801.html,,2026-12-08,2,committee_member
 P0030,S000417,議席配列（令和8年11月24日現在）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kugikai/gisekihairetu.html,,2026-12-08,1,term
 P0030,S000444,会派名に変更がありました（令和8年6月22日付。れいわ新選組→改革の会）,中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/news/news_20260622.html,,2026-12-08,3,affiliation
@@ -16067,6 +16254,8 @@ P0030,S013467,X のプロフィールの投稿と返信の一覧（senkyo_kawaha
 P0030,S013498,X のプロフィールの投稿と返信の一覧（senkyo_kawahata、2026-12-25〜2026-12-26）,X,一次,本人,https://x.com/senkyo_kawahata,,2026-12-26,1,media_collection
 P0030,S013523,X のプロフィールの投稿と返信の一覧（senkyo_kawahata、2026-12-26〜2026-12-27）,X,一次,本人,https://x.com/senkyo_kawahata,,2026-12-27,1,media_collection
 P0030,S013547,X のプロフィールの投稿と返信の一覧（senkyo_kawahata、2026-12-27〜2026-12-27）,X,一次,本人,https://x.com/senkyo_kawahata,,2026-12-27,1,media_collection
+P0030,S013555,会議録 令和8年　環境建設委員会(9月3日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kankyou20260903.html,,2026-12-28,1,speech
+P0030,S013560,会議録 令和8年　区制施行80周年等にぎわいの向上・創出対策特別委員会(9月10日),中央区議会,一次,公的機関,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kusei8020260910.html,,2026-12-28,1,speech
 P0031,S000026,令和5年執行 選挙の記録（候補者一覧 p.13）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/15420/2023sennkyonokiroku.pdf,,2026-12-08,6,candidacy;person
 P0031,S000027,令和5年 区議会議員選挙 開票結果（確定）,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/documents/14174/kugikakutei.pdf,,2026-12-08,2,candidacy;person
 P0031,S000028,平成31年 区議会議員選挙 開票結果,中央区選挙管理委員会,一次,公的機関,https://www.city.chuo.lg.jp/a0053/kusei/senkyo/kekka/kugikaikuchou/h31kugikaikuchou/kugikaihyousokuhou.html,,2026-12-08,1,candidacy

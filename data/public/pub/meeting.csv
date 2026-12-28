@@ -2,7 +2,7 @@
 M0001,SS0004,2023-09-20,本会議,,令和5年第三回定例会（一般質問1日目）,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r05/teireikai202303-2.html,S000012,
 M0002,SS0010,2024-09-19,本会議,,令和6年第三回定例会（一般質問1日目）,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r06/teireikai202403-2.html,S000013,
 M0003,SS0016,2025-09-19,本会議,,令和7年第三回定例会（一般質問2日目）,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r07/teireikai202503-3.html,S000014,
-M0004,SS0022,2026-09-17,本会議,,令和8年第三回定例会（一般質問）,,S000015,
+M0004,SS0022,2026-09-17,本会議,,令和8年第三回定例会（一般質問2日目）,,S000015,
 M0005,SS0023,2026-11-24,本会議,,令和8年第四回定例会（一般質問2日目）,,S000015,
 M0006,SS0026,2019-09-20,本会議,,令和元年第三回定例会（一般質問）,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/teireikai201903-2.html,S000420,一般質問は 2019-09-20・2019-09-24 の2日。高橋元気の質問は 2019-09-20（会議録で確かめた。2026-12-09。結果ページの質問の順は3番目／8人、その日の登壇は 3 番目）。もう1日の本会議は別の行
 M0007,SS0027,2019-11-25,本会議,,令和元年第四回定例会（一般質問）,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r01/teireikai201904-2.html,S000421,一般質問は 2019-11-25・2019-11-26 の2日。高橋元気の質問は 2019-11-25（会議録で確かめた。2026-12-09。結果ページの質問の順は2番目／7人、その日の登壇は 2 番目）。もう1日の本会議は別の行
@@ -926,3 +926,23 @@ M0924,SS0021,2026-06-18,本会議,,令和8年第二回定例会（第1日）,htt
 M0925,SS0021,2026-06-19,本会議,,令和8年第二回定例会（第2日）,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-2.html,S003676,
 M0926,SS0021,2026-06-22,本会議,,令和8年第二回定例会（第3日）,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-3.html,S003677,
 M0927,SS0021,2026-06-30,本会議,,令和8年第二回定例会（第4日）,https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/teireikai202602-4.html,S003678,
+M0928,SS0022,2026-09-16,本会議,,令和8年第三回定例会（一般質問1日目）,,S000015,会議録は区議会の一覧に未掲載（2026-12-28 時点）。日は質問事項の一覧による
+M0929,SS0023,2026-11-20,本会議,,令和8年第四回定例会（一般質問1日目）,,S000015,会議録は区議会の一覧に未掲載（2026-12-28 時点）。日は質問事項の一覧による
+M0930,SS0021,2026-08-05,特別委員会,CM0033,区民生活等安全・安心対策特別委員会(8月5日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kuminseikatsu20260805.html,S013551,管内視察（東京晴海水素ステーション、ＨＡＲＵＭＩ ＦＬＡＧ ＰＡＲＫ ＶＩＬＬＡＧＥ）の日。会議録の別紙に視察先での質疑応答の記載があるが、中身は載っていない。閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0931,SS0021,2026-08-28,議会運営委員会,CM0003,議会運営委員会(8月28日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260828.html,S013552,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0932,SS0021,2026-09-01,常任委員会,CM0014,区民文教委員会(9月1日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/bunkyou20260901.html,S013553,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0933,SS0021,2026-09-02,常任委員会,CM0002,福祉保健委員会(9月2日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/hukushi20260902.html,S013554,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0934,SS0021,2026-09-03,常任委員会,CM0019,環境建設委員会(9月3日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kankyou20260903.html,S013555,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0935,SS0021,2026-09-04,常任委員会,CM0001,企画総務委員会(9月4日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260904.html,S013556,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0936,SS0021,2026-09-07,特別委員会,CM0032,子ども・教育環境整備対策特別委員会(9月7日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kodomokyoiku20260907.html,S013557,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0937,SS0021,2026-09-08,特別委員会,CM0034,築地まちづくり・環境対策特別委員会(9月8日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/tsukijimachi20260908.html,S013558,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0938,SS0021,2026-09-09,特別委員会,CM0033,区民生活等安全・安心対策特別委員会(9月9日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kuminseikatsu20260909.html,S013559,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0939,SS0021,2026-09-10,特別委員会,CM0006,区制施行80周年等にぎわいの向上・創出対策特別委員会(9月10日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kusei8020260910.html,S013560,閉会中の委員会。session_id は空にできないので、直前の会期（令和8年第二回定例会）を仮に入れた
+M0940,SS0022,2026-09-15,議会運営委員会,CM0003,議会運営委員会(9月15日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260915.html,S013548,
+M0941,SS0022,2026-09-16,議会運営委員会,CM0003,議会運営委員会(9月16日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260916.html,S013561,
+M0942,SS0022,2026-09-17,議会運営委員会,CM0003,議会運営委員会(9月17日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260917.html,S013562,
+M0943,SS0022,2026-09-18,常任委員会,CM0001,企画総務委員会(9月18日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260918.html,S013563,
+M0944,SS0022,2026-09-24,常任委員会,CM0001,企画総務委員会(9月24日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/kikaku20260924.html,S013564,
+M0945,SS0022,2026-09-25,議会運営委員会,CM0003,議会運営委員会(9月25日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20260925.html,S013549,
+M0946,SS0022,2026-09-28,常任委員会,CM0014,区民文教委員会(9月28日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/bunkyou20260928.html,S013565,
+M0947,SS0022,2026-10-16,議会運営委員会,CM0003,議会運営委員会(10月16日),https://www.kugikai.city.chuo.lg.jp/kaigiroku.cgi/r08/gikaiunei20261016.html,S013550,

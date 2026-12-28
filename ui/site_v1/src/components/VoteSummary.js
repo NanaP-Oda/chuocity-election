@@ -17,12 +17,25 @@ export function VoteSummary(data) {
   const derived = (label) => (label.startsWith("導出値")
     ? `導出値<span class="muted">（${esc(label.replace(/^導出値：/, ""))}から）</span>` : esc(label));
 
+  // 本会議の欠席・退席（任期ごと）：開会日の日数を先に、その日の議決の件数をかっこで
+  const att = v.attendance ?? [];
+  const attTable = att.length ? DataTable({
+    mode: "plain", cls: "t-att",
+    columns: [{ label: "本会議の出欠", cls: "nw" }, { label: "欠席" }, { label: "採決での退席" }],
+    rows: att.map((a) => [`${esc(a.label)}<div class="cell-note">出欠を確認できた${n(a.recorded_days)}日</div>`,
+      `<b>${n(a.absent_days)}日</b><span class="nw">（議決${n(a.absent_votes)}件）</span>`,
+      `<b>${n(a.walkout_days)}日</b><span class="nw">（議決${n(a.walkout_votes)}件）</span>`]),
+  }) : "";
+
   // 内訳（区分 → 根拠ごと）。数は右そろえ
   const rows = [];
   const cls = [];
   for (const b of v.breakdown) {
     const one = b.subs.length === 1 ? b.subs[0] : null;
-    rows.push([`<b>${esc(b.label)}</b>`, `<b>${n(b.count)}</b>`, one ? derived(one.basis) : (b.subs.length ? "" : `<span class="muted">—</span>`)]);
+    // 欠席・退席は議決の件数だけだと休んだ回数に見えるので、日数を添える（12/28 B40）
+    const days = b.count && { "欠席": "absent_vote_days", "退席": "walkout_days" }[b.label];
+    const dayNote = days ? `<span class="muted">（${n(att.reduce((x, a) => x + a[days], 0))}日分）</span>` : "";
+    rows.push([`<b>${esc(b.label)}</b>${dayNote}`, `<b>${n(b.count)}</b>`, one ? derived(one.basis) : (b.subs.length ? "" : `<span class="muted">—</span>`)]);
     cls.push("is-group");
     if (!one) for (const s of b.subs) {
       rows.push([`<span class="ind">${esc(s.display_text)}</span>`, n(s.count), derived(s.basis)]);
@@ -80,6 +93,7 @@ export function VoteSummary(data) {
   ];
 
   return `<p class="cap">対象は ${esc(ymd(v.first_date))}〜${esc(ymd(v.last_date))} の本会議の議決 ${n(v.total)}件です。議員個人の賛否は、大半が会派の賛否等から導いた導出値です。${MethodLink("method-votes")}</p>
+${attTable}
 ${table}
 <h4 id="opposed">会派として反対した議案（${v.opposed.length}件）</h4>${opposed}
 ${special ? `<h4>記録・本人の申告による賛否と、欠席・除斥</h4>${special}` : ""}

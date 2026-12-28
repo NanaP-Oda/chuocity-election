@@ -399,18 +399,22 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "platform": m["platform"], "label": media_label(m),
             "url": m["url"], "handle": m["handle"], "display_name": m["display_name"],
             "personal": m["is_personal"], "metric": metric,
-            "metric_note": None if metric else ("非公開" if m["platform"] == "line" else "未確認"),
+            "metric_note": None if metric else ("非公開" if m["platform"] == "line" else None),   # 数を見ていないアカウントには何も出さない（12/28 B40。前は「未確認」）
             "verified_how": old_ids_to_new(m["verified_how"]), "verified_source_ids": S(m["source_id"]),
         })
     out["media"] = media
 
     # ---------------------------------------------------------------- 経歴
+    fs_career = defaultdict(list)   # 同じ記載のある別の出典・時期の根拠（12/28 B40：2019年と2023年の選挙公報の同じ行を1行にまとめた）
+    for f in db.q("""select fs.target_id, fs.source_id from pub.fact_source fs join pub.career c on c.id = fs.target_id
+                     where fs.target_table='career' and fs.role='根拠' and c.person_id = %s order by fs.id""", (pid,)):
+        fs_career[f["target_id"]].append(f["source_id"])
     out["career"] = [{
         "kind": c["kind"], "title": c["organization"], "role": c["role"], "note": c["description"],
         "start": when_text(c["start_earliest"], c["start_latest"], c["start_text"]),
         "end": when_text(c["end_earliest"], c["end_latest"], c["end_text"]),
         "estimated": bool(c["start_estimated"] or c["end_estimated"]),
-        "source_ids": S(c["source_id"]),
+        "source_ids": S(c["source_id"], *fs_career[c["id"]]),
     } for c in db.q("select * from pub.career where person_id=%s order by coalesce(start_earliest, start_latest) nulls last, id", (pid,))]
 
     # ---------------------------------------------------------------- 会派・党籍
@@ -448,6 +452,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "name": a["org_name"], "basis": a["basis"], "certainty": a["certainty"],
             "start": when_text(a["start_earliest"], a["start_latest"], a["start_text"]),
             "status": next((c["status_text"] for c in cur_aff if c["affiliation_id"] == a["id"]), None),
+            # 終わった党籍は終わりの時期を出す（前は「現在：未確認」と出ていた。12/28 B40）
+            "end": when_text(a["end_earliest"], a["end_latest"], a["end_text"]) if a["is_ongoing"] is False else None,
             "roles": [{"title": r["title"],
                        "start": when_text(r["start_earliest"], r["start_latest"], r["start_text"]),
                        "end": None if r["is_ongoing"] else when_text(r["end_earliest"], r["end_latest"], r["end_text"]),
@@ -515,6 +521,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "n_remarks": s["n_remarks"], "n_chars": s["n_chars"],
             "remarks_file": f"remarks/{pid}/{s['id']}.json" if s["n_remarks"] else None,
             "this_term": s["held_on"] >= term_start,
+            # 会議録がまだ無い質問（件名と日は質問事項の一覧・結果ページから）の、会議録の一覧を確かめた日（12/28 B40）
+            "minutes_checked_on": (re.search(r"未掲載。(\d{4}-\d{2}-\d{2}) 時点", s["note"] or "") or [None, None])[1] if not s["n_remarks"] else None,
             "source_ids": S(s["source_id"], *[f["source_id"] for f in fs_speech[s["id"]]]),
         }
 
@@ -633,6 +641,23 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
 
     special = [vote_item(r) for r in rows if r["basis"] != "導出" or category(r) in ("欠席", "除斥", "不明", "退席", "棄権")]
 
+    # 本会議の欠席・退席を日数で（12/28 B40）。会議録の出席議員・欠席議員の欄に名前のある開会日を1日とする（同じ日は1日。委員会は入れない）。
+    # MCP の honkaigi_attendance（mcp/server.py）と同じ数え方
+    att = db.q("""select distinct m.held_on, a.status from pub.meeting_attendance a join pub.meeting m on m.id = a.meeting_id
+                  where a.person_id = %s and m.body_kind = '本会議'""", (pid,))
+    att_rows = []
+    for key, label, inside in (("this", "今の任期", lambda d: d >= term_start), ("prev", "前の任期", lambda d: d < term_start)):
+        days = {a["held_on"] for a in att if inside(a["held_on"])}
+        if not days:
+            continue
+        ab = [r for r in rows if category(r) == "欠席" and inside(r["decided_latest"])]
+        wo = [r for r in rows if category(r) == "退席" and inside(r["decided_latest"])]
+        att_rows.append({"term": key, "label": label, "recorded_days": len(days),
+                         "absent_days": len({a["held_on"] for a in att if a["status"] == "欠席" and inside(a["held_on"])}),
+                         "absent_votes": len(ab), "absent_vote_days": len({r["decided_latest"] for r in ab}),
+                         "walkout_days": len({r["decided_latest"] for r in wo}), "walkout_votes": len(wo),
+                         "first_day": iso(min(days)), "last_day": iso(max(days))})
+
     stances = db.q("""select fs.*, o.name org_name, ss.name session_name, p.display_name speaker
                       from pub.faction_stance fs join pub.org o on o.id=fs.org_id left join pub.session ss on ss.id=fs.session_id
                       left join pub.person p on p.id=fs.speaker_person_id
@@ -645,6 +670,7 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
         "first_date": iso(rows[0]["decided_earliest"]) if rows else None,
         "last_date": iso(rows[-1]["decided_earliest"]) if rows else None,
         "breakdown": bd_rows,
+        "attendance": att_rows,
         "opposed": opposed,
         "special": special,
         "stances": [{
@@ -679,6 +705,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "faction": r.get("org_name"),
             "remaining": r["remaining"], "returned": r["returned"],
             "items": {c: items[r["id"]].get(c) for c in used_cats}, "source_ids": S(r["source_id"]),
+            # 総括表の氏名が議員名簿と違い、この議員の分であることが推定の行（注に「消去法による推定」。12/28 B40）
+            "person_inferred": "消去法による推定" in (r["note"] or ""),
         } for r in reps],
     }
 
@@ -822,6 +850,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "fields": sorted({f for p in main_items for f in (p["field"] or "").split(";") if f}),
         })
     out["pledges"] = {
+        # 関連する公開情報（議会での発言・区の発表など）を調べた人か。行が1つも無い人はまだ調べていない（0項目と書かない。12/28 B40）
+        "followups_checked": any(fus.get(p["id"]) for p in pitems),
         "elections": pledge_elections,
         "license_note": no_outreach(lic.get(("site", "pledge_text", "text"))),
         "followup_license_note": lic.get(("pub", "pledge_followup", "what")),

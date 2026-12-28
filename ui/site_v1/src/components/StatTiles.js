@@ -19,7 +19,7 @@ export function statsFor(data) {
   const ex = data.expenses.rows[data.expenses.rows.length - 1];
   const exTile = ex
     ? {
-      title: "政務活動費", period: `${ex.label}・支出額${data.expenses.by_faction ? `（${ex.faction}の報告。会派全体の額）` : ""}`,
+      title: "政務活動費", period: `${ex.label}・支出額${ex.person_inferred ? "（推定）" : ""}${data.expenses.by_faction ? `（${ex.faction}の報告。会派全体の額）` : ""}`,
       value: yen(ex.spent), unit: "円",
       lines: [["交付", `${yen(ex.granted)}円`], ["返還", `${yen(ex.returned)}円`],
         ...(data.expenses.categories[0] ? [[`うち${data.expenses.categories[0]}`, `${yen(ex.items[data.expenses.categories[0]])}円`]] : [])],
@@ -57,7 +57,7 @@ export function statsFor(data) {
       lines: [
         ["文書", `${n(pe.docs.length)}件`],
         ["分野", pe.fields && pe.fields.length ? `${n(pe.fields.length)}` : "—"],
-        ["関連する公開情報", `${n(pe.with_followups)}項目`],
+        ["関連する公開情報", data.pledges.followups_checked === false ? "まだ調べていません" : `${n(pe.with_followups)}項目`],
       ],
       foot: S(pe.docs.map((d) => d.source_id).slice(0, 2)), how: ["#pledge", "公約の原文へ"],
     }

@@ -65,7 +65,7 @@ export function PledgeList(data) {
     // 公約の項目が無く前文だけの選挙（12/19 B20）は、文書と項目の表を出さない
     if (!e.count) return `${preface}<ul class="notes"><li>公約の項目の一覧はありません。</li></ul>`;
     const notes = [
-      `${e.count}項目。${e.with_followups ? `関連する公開情報があるのは${e.with_followups}項目です。関連する公開情報が無い項目は、未調査であるか、該当する情報を確認できなかったものであり、取り組みが無いことを意味するものではありません。` : ""}`,
+      `${e.count}項目。${e.with_followups ? `関連する公開情報があるのは${e.with_followups}項目です。関連する公開情報が無い項目は、未調査であるか、該当する情報を確認できなかったものであり、取り組みが無いことを意味するものではありません。` : p.followups_checked === false ? "関連する公開情報（議会での発言・区の発表など）は、まだ調べていません。" : ""}`,
       e.themes_set ? "項目のまとまりは文書の見出しのとおりです。分野・テーマは、本サイトが項目の原文をもとに付与した分類です。" : "分野・テーマの分類は現在のところ付与していません。",
     ].filter(Boolean);
     return `${preface}<h4>文書</h4>${docs}<h4>項目（文書の見出しごと）</h4>${groups}<ul class="notes">${join(notes, (x) => `<li>${esc(x)}</li>`)}</ul>`;

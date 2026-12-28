@@ -14,23 +14,23 @@
 |---|---|---|
 | `search_members` | 議員（と過去の候補者）を名前・かな・会派で探す | query, current_only, faction, limit, offset |
 | `get_member` | 議員 1 人の全体（生年月日と根拠・補足の出典 birth_sources・任期・立候補と得票〈その選挙の定数・候補者数・最下位当選と次点の票・投票率 election_context〉・次の選挙への本人の表明〈立候補しない旨など。政党の発表ではない candidacy_intents〉・会派と党籍〈党籍の根拠・反証・補足 facts〉・役職・経歴・委員会・連絡先（公表分）・発信媒体〈確かめ方・最新の値〉・処分〈議決と根拠〉・外部の ID・議席の番号の移り変わり・未確認事項）。counts に政務活動費の報告の数・会議の出席と欠席の数 | person_id |
-| `get_member_speeches` | 議員 1 人の一般質問・委員会での質疑の一覧。先頭に件数の集計（種類 × 任期。サイトの議員のページと同じ数え方） | person_id, kind, period, date_from, date_to, limit, offset |
+| `get_member_speeches` | 議員 1 人の一般質問・委員会での質疑の一覧。先頭に件数の集計（種類 × 任期。サイトの議員のページと同じ数え方）。一般質問・代表質問は件名（topics）つき。会議録がまだ無い質問は minutes_status が「未掲載（…時点）」 | person_id, kind, period, date_from, date_to, limit, offset |
 | `get_member_activities` | 議員 1 人の議会の外の活動：運営者の暫定の数え方による件数（判定ごと・種類 × 年）と、活動の一覧（判定と理由・出典つき） | person_id, verdict, year, limit, offset |
 | `search_bills` | 議案・請願などを件名で探す（submitter="区長" で区長が出した議案だけ。12/18 B15） | query, year, kind, divided_only, submitter, limit, offset |
 | `get_bill_votes` | 議案 1 件の議決・会派ごとの賛否（反対の理由の記録 reasons）・議員ごとの賛否（記録と導出）・予算と決算の会派の態度表明（faction_stances）。会期の議決結果のページが未公開の時は notes で知らせる | bill_id |
-| `get_member_votes` | 議員 1 人の賛否の一覧と件数 | person_id, choice, divided_only, year, limit, offset |
+| `get_member_votes` | 議員 1 人の賛否の一覧と件数。本会議の欠席・退席の日数（honkaigi_attendance。任期ごと。get_member の counts にも） | person_id, choice, divided_only, year, limit, offset |
 | `search_speeches` | 会議録の発言を語で探す（発言の一部と speech_id を返す。speaker="区長" で区長本人の答弁だけ。その時は query が空でも一覧） | query, person_id, speaker, date_from, date_to, limit, offset |
 | `get_mayor` | 今の中央区長の任期の記録：任期（1期目・2期目）・届出の党派・推薦（2019年の選挙公報の記載）・約束の原文とその後の記録（所信表明・区の発表。判定なし）・所信表明・区長本人の答弁の数・区長が出した議案の数・区長交際費（区の集計）・海外出張。区長は search_members・get_member には出ない（議員の道具は区長・区長選だけの候補者を断って get_mayor に案内する）。12/18 B15 | term（1期目・2期目） |
 | `get_mayor_elections` | 中央区長選挙の結果（2011〜2023年。候補者・党派・得票・得票率〈計算した値〉・当落・投票率。2023年は無投票）と2027年の日程 | year |
 | `get_speech` | 質疑 1 つ（質問と答弁のセット）を原文のまま | speech_id, limit, offset |
-| `get_pledges` | 公約の項目・分野とテーマのタグ・原文と出典（1 回 50 件まで）・関連する公開情報（followups。日付・種類・中身・出典。評価ではない） | person_id, election_id, query, limit, offset |
+| `get_pledges` | 公約の項目・分野とテーマのタグ・原文と出典（1 回 50 件まで）・関連する公開情報（followups。日付・種類・中身・出典。評価ではない。1 件も調べていない人は followups_status が「まだ調べていません」） | person_id, election_id, query, limit, offset |
 | `get_member_petitions` | 請願と紹介議員。議員を指定すると、その議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧（件名・付託委員会・審査の結果・紹介議員） | person_id, query, term, limit, offset |
 | `get_candidates` | 2027年4月の中央区長選挙・中央区議会議員選挙の立候補予定者（政党が公式に発表した公認・推薦・支持のみ。立候補の届出ではない）と、政党ごとの発表の状況。議員本人の表明（立候補しない旨など）は含めず、person_id を指定した時だけ注記で知らせる（get_member の candidacy_intents） | election, party, person_id |
 | `get_orgs` | 会派・政党の一覧（今の所属議員つき）。org_id で 1 つ：出典ごとの書き方（aliases）・前後の会派（lineage）・所属した議員と役職・予算と決算の態度表明・会派別の賛否の数・政務活動費の報告の数と、会派として反対した議決と理由（items） | org_id, kind, current_only, query, limit, offset |
 | `get_committees` | 委員会の一覧（今の委員の数・会議の数）。committee_id で 1 つ：委員と役職の移り変わり | committee_id, kind, current_only, limit, offset |
 | `get_meetings` | 会議録のある会議の一覧（出席・欠席・質疑・議決の数）。meeting_id で 1 つ：出席・欠席の議員・質疑・議決。person_id でその議員の出欠と集計 | meeting_id, person_id, committee_id, session_id, body_kind, status, query, date_from, date_to, limit, offset |
 | `get_sessions` | 会期（定例会・臨時会）の一覧：期間・議案と議決と会議の数・態度表明の数・議決結果の公開の状況（results_published） | year, limit, offset |
-| `get_expenses` | 政務活動費の収支報告（総括表）：交付・確定・支出・残額・返還と、科目ごとの支出。person_id で議員（会派として一括して報告している会派の議員は会派の報告）、org_id で会派、fiscal_year で年度 | person_id, org_id, fiscal_year, limit, offset |
+| `get_expenses` | 政務活動費の収支報告（総括表）：交付・確定・支出・残額・返還と、科目ごとの支出。person_id で議員（会派として一括して報告している会派の議員は会派の報告）、org_id で会派、fiscal_year で年度。総括表の氏名との突き合わせが推定の行は person_match が「推定」 | person_id, org_id, fiscal_year, limit, offset |
 | `get_elections` | 中央区議会議員選挙（2011〜2023年の結果と2027年の日程）：定数・有権者・投票率・全候補者（届出の名前・党派・職業・年齢・得票・得票率・当落・推薦）・投票区別と年代別の投票率。区長選挙は get_mayor_elections | election_id, year |
 | `get_media_stats` | 議員 1 人の発信媒体（確かめ方・フォロワー数などの時点の値・確認できた期間）と X の月ごとの投稿の数 | person_id, platform, month_from, month_to, limit, offset |
 | `get_rules` | 数え方とサイトの説明：議会の外の活動の数え方（本文・版の一覧・判定の数）・発言の数え方・「このサイトについて」の各節・出典を確認できた範囲・分類のタグ・列のライセンス・訂正の記録。引数なしで項目の一覧 | topic, version, limit, offset |

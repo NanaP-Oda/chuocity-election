@@ -174,6 +174,8 @@ def build_bills(db, members):
             "date": pj.when_text(d["decided_earliest"], d["decided_latest"], d["decided_text"]),
             "date_sort": iso(d["decided_earliest"] or d["decided_latest"] or d["ss_start"]),
             "date_estimated": bool(d["decided_estimated"]),
+            # 議決の日が1つに決まらない時は、一覧と検索に幅の頭の日を出さない（12/28 B40）
+            "date_uncertain": not (d["decided_earliest"] and d["decided_earliest"] == d["decided_latest"]),
             "result": d["result"], "unanimous": d["is_unanimous"], "ballot": d["ballot"],
             "yes_count": d["yes_count"], "no_count": d["no_count"], "vote_text": d["vote_text"],
             "meeting": d["meeting_name"], "minutes_url": d["minutes_url"],
@@ -655,7 +657,7 @@ def main():
         "members": [{"id": m["id"], "name": m["name"], "kana": m["kana"], "faction": m["faction"],
                      "past": m["factions_past"], "seat": m["seat"]} for m in members],
         "factions": [{"name": k, "members": v} for k, v in sorted(factions.items(), key=lambda x: -len(x[1]))],
-        "bills": [{"id": b["id"], "t": b["title"], "n": b["number"], "d": b["date_sort"], "r": b["result"],
+        "bills": [{"id": b["id"], "t": b["title"], "n": b["number"], "d": None if b["date_uncertain"] else b["date_sort"], "r": b["result"],
                    "s": b["session"]} for b in bills["bills"]],
     }
     dump(DIST / "data" / "search.json", search)

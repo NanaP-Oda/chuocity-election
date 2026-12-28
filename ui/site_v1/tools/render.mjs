@@ -69,6 +69,7 @@ const years = [...new Set(bills.bills.map(billYear).filter(Boolean))].sort((a, b
 const nav = { members, years };
 
 let pages = 0;
+const sitemap = []; // sitemap.xml に載せるページ（404 と移動の控えの kihon.html は載せない。12/28 B40）
 function page(path, title, desc, bodyFn, rootOverride = null, billYearOf = null) {
   const depth = path.split("/").length - 1;
   setRoot(rootOverride ?? "../".repeat(depth)); // 相対パスの起点（12/9 運営者：サイトの中のリンクは相対で）
@@ -76,6 +77,7 @@ function page(path, title, desc, bodyFn, rootOverride = null, billYearOf = null)
   const out = join(dist, path);
   mkdirSync(dirname(out), { recursive: true });
   writeFileSync(out, html, "utf8");
+  if (path !== "404.html") sitemap.push(path);
   pages++;
 }
 
@@ -182,5 +184,13 @@ page("404.html", "ページが見つかりません", "", () => `<main class="wr
 <section class="section"><div class="section__h"><h1>ページが見つかりません</h1></div>
 <p>お探しのページは存在しないか、移動した可能性があります。<a href="/index.html">トップページ</a>からお探しください。</p></section></main>`,
   "/"); // 404 はどの深さの URL でも出るので、ここだけサイトの一番上からのパス
+
+// 検索エンジン向けの一覧（12/28 B40）。URL は Layout の canonical と同じ（トップは / ）。基準日を最後に変わった日とする
+{
+  const base = site.config.base_url.replace(/\/$/, "");
+  const urls = sitemap.map((p) => `  <url><loc>${base}/${p === "index.html" ? "" : p}</loc><lastmod>${site.as_of}</lastmod></url>`);
+  writeFileSync(join(dist, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>\n`, "utf8");
+  writeFileSync(join(dist, "robots.txt"), `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`, "utf8");
+}
 
 console.log(`HTML: ${pages} ページ（議員 ${members.length}・議案 ${bills.bills.length}）${GA4 ? `、アクセス解析 GA4 ${GA4}` : "、アクセス解析なし"}`);

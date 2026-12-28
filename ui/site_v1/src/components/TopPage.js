@@ -44,7 +44,7 @@ export function TopPage({ site, members }) {
   <noscript><p class="small">検索には JavaScript が必要です。下の議員の一覧と<a href="${href("gian/index.html")}">議案の賛否の一覧</a>からご覧いただけます。</p></noscript>
 </section>`;
 
-  const vac = site.vacancies ? `・欠員 ${n(site.vacancies)}` : "";
+  const vac = site.vacancies ? `・<a href="${href("about.html#vacancies")}">欠員 ${n(site.vacancies)}</a>` : "";
   // スマホでも表のまま（カードに積まない）。会派の列はスマホでは名前の下に移す（語の途中で折れないように、「中央区議会」の前後でだけ折り返す）。
   // 当選回数・一般質問の見出しはスマホでは 2 行（数の列を詰めて、氏名の列に幅を回す）
   const facSp = (f) => esc(f ?? "").replace(/中央区議会/, (x, i, s) => `${i ? "<wbr>" : ""}${x}${i + x.length < s.length ? "<wbr>" : ""}`);
@@ -75,7 +75,7 @@ export function TopPage({ site, members }) {
 
   const membersSec = Section({
     id: "members", title: "議員の一覧",
-    lead: `現職の中央区議会議員 ${members.length}人（定数 ${site.seats}${vac}）を議席番号順に掲載しています。`,
+    leadHtml: `現職の中央区議会議員 ${members.length}人（定数 ${site.seats}${vac}）を議席番号順に掲載しています。`,
     body: list +
       `<p class="small muted">年齢は、基準日時点の満年齢を生年月日から計算したものです。生年または生年月のみ判明している場合は幅で示し、不明な場合は「未確認」としています。一般質問は本会議での回数です（2019年5月以降）。</p>` +
       SubHead("会派の構成", "会派は議会内の議員のグループであり、政党の党籍とは異なります。") + factions,
