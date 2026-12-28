@@ -423,11 +423,18 @@ def mayor_t2(b):
             and [y["fiscal_year"] for y in b["expenses"]] == [2026, 2025, 2024, 2023] and b["endorsements"] == [] and no_birth(b))
 
 
+def nittei(b):
+    """2027年の選挙の告示日・投票日と、その出典（選挙管理委員会の日程のページ）。12/28 B44"""
+    e = b["elections"][0]
+    return ((e["notice_date"], e["vote_date"], e["source_id"]) == ("2027-04-18", "2027-04-25", "S013676")
+            and _any(b["sources"], lambda s: s["url"].endswith("/202704_kugikutyou/nittei.html")) and "見込み" not in json.dumps(b, ensure_ascii=False))
+
+
 def mayor_el(b):
     y = b["filter"]["year"]
     els = b["elections"]
     if y is None:
-        return [e["election_id"] for e in els] == ["E2027K", "E2023K", "E2019K", "E2015K", "E2011K"] and els[0]["status"] == "予定" and [v["place"] for v in els[0]["events"]] == ["中央区役所8階大会議室"]
+        return [e["election_id"] for e in els] == ["E2027K", "E2023K", "E2019K", "E2015K", "E2011K"] and els[0]["status"] == "予定" and [v["place"] for v in els[0]["events"]] == ["中央区役所8階大会議室"] and nittei(b)
     if y == 2023:
         e = els[0]
         return (len(els) == 1 and e["uncontested"] and len(e["candidates"]) == 1 and e["candidates"][0]["result"] == "無投票当選"
@@ -719,7 +726,7 @@ TABLE_PROBES = {
     "candidacy": ("get_elections", {"election_id": "E2023"}, lambda b: len(b["elections"][0]["candidates_list"]) == 41),
     "candidacy_status": ("get_elections", {"year": 2019}, lambda b: _any(b["elections"][0]["candidates_list"], lambda x: x.get("announcements"))),
     "candidacy_intent": ("get_member", {"person_id": "P0006"}, lambda b: len(b["member"]["candidacy_intents"]) == 1),   # 12/20 B21
-    "election": ("get_elections", {}, lambda b: len(b["elections"]) == 5),
+    "election": ("get_elections", {}, lambda b: len(b["elections"]) == 5 and nittei(b)),
     "election_event": ("get_elections", {}, lambda b: [(e["election_id"], [(v["kind"], v["held_on"], v["start_time"]) for v in e["events"]]) for e in b["elections"] if "events" in e]
                        == [("E2027", [("立候補予定者説明会", "2027-02-01", "13:30")])]),   # 12/28 B43
     "election_precinct": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["precincts"]) == 21),

@@ -1612,7 +1612,7 @@ def get_candidates(
             notes.append("条件に合う立候補予定者の政党の発表は見つかっていません。推測で補わず、その旨を回答してください。"
                          + (f"なお、{'・'.join(unknown)}は発表の一部を確認できていないため、中央区の立候補予定者の有無は確認できていません。"
                             if unknown else ""))
-    notes.append("告示日は統一地方選挙の期日による見込みです（正式な告示の前）。投票日は中央区選挙管理委員会のお知らせの記載と同じです。中央区長選挙と中央区議会議員選挙は同じ日です。elections の events は立候補予定者説明会の日時・会場です。"
+    notes.append("告示日・投票日は中央区選挙管理委員会が公表した日程によります（正式な告示の前）。中央区長選挙と中央区議会議員選挙は同じ日です。elections の events は立候補予定者説明会の日時・会場です。"
                  "過去の中央区長選挙の結果は get_mayor_elections、今の区長の任期の記録は get_mayor で参照できます。")
     return respond({"election": e[0] if e else None,
                     "elections": [x for x in els if not election or x["election_id"] == ("E2027K" if election == "区長選" else "E2027")],
@@ -1809,7 +1809,7 @@ def get_mayor_elections(
     if any(e["uncontested"] for e in els):
         notes.append("2023年の中央区長選挙は、立候補の届出が1人で、投票は行われませんでした（無投票）。")
     if any(e["status"] == "予定" for e in els):
-        notes.append("2027年の選挙の告示日は統一地方選挙の期日による見込みです（正式な告示の前）。投票日は中央区選挙管理委員会のお知らせの記載と同じです。中央区議会議員選挙と同じ日です。events は立候補予定者説明会の日時・会場です。"
+        notes.append("2027年の選挙の告示日・投票日は中央区選挙管理委員会が公表した日程によります（正式な告示の前）。中央区議会議員選挙と同じ日です。events は立候補予定者説明会の日時・会場です。"
                      "立候補予定者（政党の公式の発表）は get_candidates（election=\"区長選\"）で参照できます。")
     return respond({"filter": {"year": year or None}, "elections": els}, notes)
 
@@ -2330,7 +2330,7 @@ def get_elections(
     else:
         notes.append("候補者・投票区別・年代別の投票率は election_id（または year）を指定すると返します。")
     if any(e["status"] == "予定" for e in els):
-        notes.append("2027年の選挙の告示日は統一地方選挙の期日による見込みです（正式な告示の前）。投票日は中央区選挙管理委員会のお知らせの記載と同じです。events は立候補予定者説明会の日時・会場です。立候補予定者（政党の公式の発表）は get_candidates で参照できます。")
+        notes.append("2027年の選挙の告示日・投票日は中央区選挙管理委員会が公表した日程によります（正式な告示の前）。events は立候補予定者説明会の日時・会場です。立候補予定者（政党の公式の発表）は get_candidates で参照できます。")
     notes.append("中央区長選挙の結果は get_mayor_elections で参照できます。")
     return respond({"filter": {"election_id": election_id or None, "year": year or None}, "elections": els}, notes)
 
@@ -2502,7 +2502,7 @@ ABOUT_SECTIONS: list[tuple[str, list[str]]] = [
     ("データの収集（収集元と主な内容）", [
         "中央区議会ホームページ（会議録を含む）：議員名簿、会派、委員会、議決結果と会派別の賛否、請願の件名と審査結果、一般質問、会議録（質問・答弁の原文、出欠、請願の紹介議員、区長の所信表明）、政務活動費の収支報告書",
         "中央区議会ホームページ（議員名簿）：議員の写真",
-        "中央区選挙管理委員会（中央区ホームページ）：選挙結果、選挙の記録、選挙公報（公約の原文）",
+        "中央区選挙管理委員会（中央区ホームページ）：2027年の選挙の日程、選挙結果、選挙の記録、選挙公報（公約の原文）",
         "中央区ホームページ・中央区オープンデータ：人口・交通・施設・防災・財政の統計、施設の一覧、区長の就任あいさつ・交際費・海外出張、基本計画・予算（案）・行政評価",
         "議員本人の公式サイト・ブログ・note（選挙ドットコム・所属政党のサイトにある本人のページを含む）：経歴、連絡先、活動記録、公約、写真",
         "議員本人の X（旧 Twitter）：活動の日付・種類・要約、投稿の数",

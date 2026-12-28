@@ -580,7 +580,7 @@ def build_kucho(db, members, bills):
     for e in db.q("select * from pub.election where status = '予定' order by office desc, id"):  # 区長 → 区議会議員
         sched.append({"id": e["id"], "name": e["name"], "office": e["office"], "notice_date": iso(e["notice_date"]),
                       "vote_date": iso(e["vote_date"]), "seats": e["seats"],
-                      "source_ids": S(e["source_id"], *[f["source_id"] for f in db.q("select source_id from pub.fact_source where target_table = 'election' and target_id = %s and target_column = 'vote_date' order by id", (e["id"],))])})
+                      "source_ids": S(e["source_id"], *[f["source_id"] for f in db.q("select source_id from pub.fact_source where target_table = 'election' and target_id = %s and target_column in ('notice_date', 'vote_date') order by id", (e["id"],))])})
     events = election_events(db, ("区長",))
     S(*[x["source_id"] for x in events])
     cands = [{"name": c["announced_name"], "kana": c["announced_kana"], "id": c["id"]}
