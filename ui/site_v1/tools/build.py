@@ -338,9 +338,9 @@ def build_petitions(db, members):
 
 # ------------------------------------------------------------------ 立候補予定者（政党の発表。12/15）
 def build_candidates(db, members):
-    """次の選挙（2027年）の立候補予定者：政党が公式に発表した公認・推薦・支持だけ（pub.announced_*）。
-    並びはよみの五十音（政党でまとめない）。政党ごとの発表の状況は正式名のよみの五十音（「その他」は最後）。
-    写真・生年月日・経歴・報道は出さない。どの発表にも出てこない現職の一覧は作らない（運営者 12/15）"""
+    """次の選挙（2027年）の立候補予定者：政党が公式に発表した公認・推薦・支持（pub.announced_*）と、本人がはっきり公表した表明（12/28 B41 運営者の決め）。
+    並びはよみの五十音（政党でまとめない）。政党ごとの発表の状況は正式名のよみの五十音（「その他」は最後）。写真・報道は出さない。
+    status27＝現職 27 人の状況（議席番号順）、policies＝いま公開している政策（現職と、現職でない予定者を同じ形で。よみの五十音）、mayor＝今の区長の答弁"""
     cur = {m["id"] for m in members}
     used = set()
 
@@ -348,6 +348,9 @@ def build_candidates(db, members):
         out = [i for i in dict.fromkeys(ids) if i]
         used.update(out)
         return out
+
+    def page_of(pid):
+        return None if not pid else f"giin/{pid}.html" if pid in cur else f"yotei/{pid}.html"
 
     extra = defaultdict(list)
     for f in db.q("""select * from pub.fact_source where target_table in ('announced_endorsement', 'party_announcement')
@@ -363,7 +366,7 @@ def build_candidates(db, members):
         })
     cands = [{
         "id": c["id"], "election": c["election_kind"], "name": c["announced_name"], "kana": c["announced_kana"],
-        "person_id": c["person_id"], "member_page": c["person_id"] in cur, "incumbency": c["incumbency"],
+        "person_id": c["person_id"], "member_page": c["person_id"] in cur, "page": page_of(c["person_id"]), "incumbency": c["incumbency"],
         "term_count": c["term_count"], "age": c["age"], "age_basis": c["age_basis"], "occupation": c["occupation"],
         "note": c["note"], "endorsements": ends[c["id"]],
     } for c in db.q("select * from pub.announced_candidate where status = '予定' order by announced_kana, id")]
@@ -384,7 +387,31 @@ def build_candidates(db, members):
         e = e[0]
         election = {"id": e["id"], "name": e["name"], "notice_date": iso(e["notice_date"]), "vote_date": iso(e["vote_date"]),
                     "seats": e["seats"], "concurrent": e["concurrent_elections"], "source_ids": S(e["source_id"])}
-    return {"election": election, "candidates": cands, "parties": parties, "sources": source_dict(db, used)}
+    intents = intents_of(db, S)
+    e27 = {pid: pj.election2027_of(db, pid, S)
+           for pid in [m["id"] for m in members] + [c["person_id"] for c in cands if c["person_id"] and c["person_id"] not in cur]}
+    status27 = [{"id": m["id"], "seat": m["seat"], "name": m["name"], "kana": m["kana"], "announced": e27[m["id"]]["announced"],
+                 "intents": [i for i in intents[m["id"]] if i["election"] == "E2027"], "check": e27[m["id"]]["statement_check"]} for m in members]
+    names = {p["id"]: p for p in db.q("select id, display_name, display_kana from pub.person where id = any(%s)", (list(e27),))}
+    has_pledge = {r["person_id"] for r in db.q("select distinct c.person_id from pub.pledge_item pi join pub.candidacy c on c.id = pi.candidacy_id")}
+    policies = [{"id": pid, "name": names[pid]["display_name"], "kana": names[pid]["display_kana"], "current": pid in cur, "page": page_of(pid),
+                 "has_pledge": pid in has_pledge, "policies": e["policies"], "check": e["check"]} for pid, e in e27.items()]
+    policies.sort(key=lambda x: (x["kana"], x["id"]))
+    mayor = [{**i, "name": db.q("select display_name n from pub.person where id=%s", (pid,))[0]["n"]} for pid, xs in intents.items() for i in xs if i["election"] == "E2027K"]
+    return {"election": election, "candidates": cands, "parties": parties, "status27": status27, "policies": policies, "mayor": mayor,
+            "sources": source_dict(db, used)}
+
+
+def intents_of(db, S):
+    """次の選挙への本人の表明・答弁（pub.candidacy_intent。撤回した物は除く）。人 → 並び"""
+    fs = defaultdict(list)
+    for x in db.q("select target_id, source_id from pub.fact_source where target_table = 'candidacy_intent' order by id"):
+        fs[x["target_id"]].append(x["source_id"])
+    out = defaultdict(list)
+    for i in db.q("select * from pub.candidacy_intent where status = '表明' order by stated_earliest, id"):
+        out[i["person_id"]].append({"election": i["election_id"], "intent": i["intent"], "on": iso(i["stated_latest"] or i["stated_earliest"]),
+                                    "on_text": i["stated_text"], "summary": i["summary"], "note": i["note"], "source_ids": S(i["source_id"], *fs[i["id"]])})
+    return out
 
 
 # ------------------------------------------------------------------ 区長（12/18 B15）
@@ -444,18 +471,36 @@ def build_kucho(db, members, bills):
     # 約束とその後（約束の原文は site.v_pledge_text の display・text。議員の公約と同じ：削除の申し出があれば text は空で出典へのリンクだけ）
     pt = db.q("""select v.*, c.election_id, pi.field from site.v_pledge_text v join pub.candidacy c on c.id = v.candidacy_id
                   join pub.pledge_item pi on pi.id = v.pledge_item_id where v.candidacy_id = any(%s) order by v.pledge_item_id""", (cids,))
+    loc = defaultdict(list)   # 出典とページ番号（12/28 B41）
+    for x in db.q("select target_id, source_id, locator from pub.fact_source where target_table = 'pledge_followup' order by role, id"):
+        loc[x["target_id"]].append((x["source_id"], x["locator"]))
     fol = defaultdict(list)
     for f in db.q("""select f.* from pub.pledge_followup f join pub.pledge_item pi on pi.id = f.pledge_item_id
                       where pi.candidacy_id = any(%s) order by f.pledge_item_id, f.on_earliest, f.id""", (cids,)):
-        fol[f["pledge_item_id"]].append({"date": iso(f["on_earliest"]), "date_text": f["on_text"], "kind": f["kind"],
-                                         "what": f["what"], "source_ids": S(f["source_id"])})
+        fol[f["pledge_item_id"]].append({"date": iso(f["on_earliest"]), "date_text": f["on_text"], "kind": f["kind"], "type": f["record_type"],
+                                         "what": f["what"], "self_assessment": f["self_assessment"], "basis": f["value_basis"],
+                                         "note": f["note"] if f["record_type"] else None,
+                                         "source_ids": S(f["source_id"], *[s for s, _ in loc[f["id"]]]), "locators": {s: l for s, l in loc[f["id"]] if l}})
+    # 区の計画・行政評価の指標（基準・実績・目標を並べるだけ。判定・差は出さない。12/28 B41）
+    ind = defaultdict(dict)
+    for v in db.q("""select i.* from pub.pledge_indicator i join pub.pledge_item pi on pi.id = i.pledge_item_id
+                      where pi.candidacy_id = any(%s) order by i.id""", (cids,)):
+        g = ind[v["pledge_item_id"]].setdefault(v["indicator_key"], {"name": v["name"], "plan": v["plan"], "note": v["note"], "values": [], "source_ids": [], "locators": {}})
+        g["values"].append({"kind": v["value_kind"], "time": v["time_text"], "value": v["value_text"]})
+        s = S(v["source_id"])[0]
+        if s not in g["source_ids"]:
+            g["source_ids"].append(s)
+        ls = g["locators"].setdefault(s, [])
+        if v["locator"] and v["locator"] not in ls:
+            ls.append(v["locator"])
     pledges = {}
     for v in pt:
         g = pledges.setdefault(v["election_id"], {"election_id": v["election_id"], "preamble": None, "items": []})
         shown = v["display"] in ("原文", "原文（抜粋）")  # 議員の公約と同じ（person_json.text_row）
         it = {"id": v["pledge_item_id"], "seq": v["seq"], "text": v["text"] if shown else None, "url": v["url"],
               "display": v["display"], "locator": v["locator"], "field": v["field"],
-              "source_ids": S(v["source_id"]), "followups": fol[v["pledge_item_id"]]}
+              "source_ids": S(v["source_id"]), "followups": fol[v["pledge_item_id"]],
+              "indicators": [{**x, "locators": {s: "、".join(ls) for s, ls in x["locators"].items() if ls}} for x in ind[v["pledge_item_id"]].values()]}
         if v["item_kind"] == "前文・約束の仕方":
             g["preamble"] = it
         else:
@@ -538,6 +583,7 @@ def build_kucho(db, members, bills):
     cands = [{"name": c["announced_name"], "kana": c["announced_kana"], "id": c["id"]}
              for c in db.q("select * from pub.announced_candidate where status = '予定' and election_kind = '区長選' order by announced_kana")]
     return {
+        "intents": [i for i in intents_of(db, S)[pid] if i["election"] == "E2027K"],
         "mayor": {"id": pid, "name": me["display_name"], "kana": me["display_kana"], "source_ids": S(me["source_id"])},
         "terms": terms, "endorsements_2019": ends_of.get(next((t["cand_id"] for t in ts if t["election_id"] == "E2019K"), None), []),
         "pledges": [pledges[k] for k in sorted(pledges, reverse=True)],
@@ -632,6 +678,9 @@ def main():
           for s in db.q("select * from pub.source where id=%s", (e["source_id"],))],
     }
     site["methods"] = build_methods(db, members)
+    # 訂正の記録（about の表。12/28 B41）。日付は日本時間
+    site["corrections"] = [{"date": iso(c["d"]), "old": c["old_value"], "new": c["new_value"], "reason": c["reason"]}
+                           for c in db.q("select (corrected_at at time zone 'Asia/Tokyo')::date d, old_value, new_value, reason from pub.correction order by corrected_at desc, id")]
     dump(DIST / "data" / "site.json", site)
     dump(DIST / "data" / "members.json", members)
 
@@ -645,6 +694,9 @@ def main():
     dump(DIST / "data" / "petitions.json", petitions)
     candidates = build_candidates(db, members)
     dump(DIST / "data" / "candidates.json", candidates)
+    for c in candidates["candidates"]:   # 現職でない立候補予定者のページ（12/28 B41）
+        if (c["page"] or "").startswith("yotei/") and not a.only:
+            dump(DIST / "data" / "yotei" / f"{c['person_id']}.json", pj.profile(db, c["person_id"], as_of))
     kucho = build_kucho(db, members, bills)
     dump(DIST / "data" / "kucho.json", json.loads(json.dumps(kucho, default=num_or)))  # 数の列（Decimal）を JSON の数に
 

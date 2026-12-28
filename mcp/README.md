@@ -20,12 +20,12 @@
 | `get_bill_votes` | 議案 1 件の議決・会派ごとの賛否（反対の理由の記録 reasons）・議員ごとの賛否（記録と導出）・予算と決算の会派の態度表明（faction_stances）。会期の議決結果のページが未公開の時は notes で知らせる | bill_id |
 | `get_member_votes` | 議員 1 人の賛否の一覧と件数。本会議の欠席・退席の日数（honkaigi_attendance。任期ごと。get_member の counts にも） | person_id, choice, divided_only, year, limit, offset |
 | `search_speeches` | 会議録の発言を語で探す（発言の一部と speech_id を返す。speaker="区長" で区長本人の答弁だけ。その時は query が空でも一覧） | query, person_id, speaker, date_from, date_to, limit, offset |
-| `get_mayor` | 今の中央区長の任期の記録：任期（1期目・2期目）・届出の党派・推薦（2019年の選挙公報の記載）・約束の原文とその後の記録（所信表明・区の発表。判定なし）・所信表明・区長本人の答弁の数・区長が出した議案の数・区長交際費（区の集計）・海外出張。区長は search_members・get_member には出ない（議員の道具は区長・区長選だけの候補者を断って get_mayor に案内する）。12/18 B15 | term（1期目・2期目） |
+| `get_mayor` | 今の中央区長の任期の記録：任期（1期目・2期目）・届出の党派・推薦（2019年の選挙公報の記載）・約束の原文とその後の記録（所信表明・答弁・区の計画と予算・行政評価。記録の種類 record_type、区の自己評価 ward_self_assessment〈区の言葉の引用〉、出典のページ where。判定なし）・区の計画の指標 indicators（基準・実績・目標）・次の区長選挙についての答弁 candidacy_intents・所信表明・区長本人の答弁の数・区長が出した議案の数・区長交際費（区の集計）・海外出張。区長は search_members・get_member には出ない（議員の道具は区長・区長選だけの候補者を断って get_mayor に案内する）。12/18 B15 | term（1期目・2期目） |
 | `get_mayor_elections` | 中央区長選挙の結果（2011〜2023年。候補者・党派・得票・得票率〈計算した値〉・当落・投票率。2023年は無投票）と2027年の日程 | year |
 | `get_speech` | 質疑 1 つ（質問と答弁のセット）を原文のまま | speech_id, limit, offset |
-| `get_pledges` | 公約の項目・分野とテーマのタグ・原文と出典（1 回 50 件まで）・関連する公開情報（followups。日付・種類・中身・出典。評価ではない。1 件も調べていない人は followups_status が「まだ調べていません」） | person_id, election_id, query, limit, offset |
+| `get_pledges` | 公約の項目・分野とテーマのタグ・原文と出典（1 回 50 件まで）・関連する公開情報（followups。日付・種類・中身・出典。評価ではない。1 件も調べていない人は followups_status が「まだ調べていません」）。kind="いま公開している政策" で、本人・政党の公式のページにある政策を短く言い直した文と、探した全員の結果 people | person_id, election_id, query, limit, offset, kind |
 | `get_member_petitions` | 請願と紹介議員。議員を指定すると、その議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧（件名・付託委員会・審査の結果・紹介議員） | person_id, query, term, limit, offset |
-| `get_candidates` | 2027年4月の中央区長選挙・中央区議会議員選挙の立候補予定者（政党が公式に発表した公認・推薦・支持のみ。立候補の届出ではない）と、政党ごとの発表の状況。議員本人の表明（立候補しない旨など）は含めず、person_id を指定した時だけ注記で知らせる（get_member の candidacy_intents） | election, party, person_id |
+| `get_candidates` | 2027年4月の中央区長選挙・中央区議会議員選挙の立候補予定者（政党が公式に発表した公認・推薦・支持。立候補の届出ではない）、現職の議員 27 人の状況 member_status（政党の発表・本人の表明・探した所。議席番号順）、今の区長の区議会での答弁 mayor_statements、政党ごとの発表の状況。現職でない立候補予定者の経歴は person_id で get_member | election, party, person_id |
 | `get_orgs` | 会派・政党の一覧（今の所属議員つき）。org_id で 1 つ：出典ごとの書き方（aliases）・前後の会派（lineage）・所属した議員と役職・予算と決算の態度表明・会派別の賛否の数・政務活動費の報告の数と、会派として反対した議決と理由（items） | org_id, kind, current_only, query, limit, offset |
 | `get_committees` | 委員会の一覧（今の委員の数・会議の数）。committee_id で 1 つ：委員と役職の移り変わり | committee_id, kind, current_only, limit, offset |
 | `get_meetings` | 会議録のある会議の一覧（出席・欠席・質疑・議決の数）。meeting_id で 1 つ：出席・欠席の議員・質疑・議決。person_id でその議員の出欠と集計 | meeting_id, person_id, committee_id, session_id, body_kind, status, query, date_from, date_to, limit, offset |

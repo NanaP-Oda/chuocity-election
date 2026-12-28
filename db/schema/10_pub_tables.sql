@@ -815,9 +815,34 @@ CREATE TABLE pub.pledge_followup (
   decision_id     TEXT REFERENCES pub.decision(id),
   source_id       TEXT NOT NULL REFERENCES pub.source(id),
   note            TEXT,
+  record_type     TEXT CHECK (record_type IN ('計画','始めた・広げた','経過','予算','指標・実績','縮小・中止・遅れ','課題')),   -- 記録の種類（区長の約束。2026-12-28 B41）
+  self_assessment TEXT,                             -- 区の行政評価の言葉の引用（区の自己評価）。what（事実）とは分ける
+  value_basis     TEXT CHECK (value_basis IN ('資料から分かる','論理的に確定','推定')),
   CHECK (on_earliest IS NULL OR on_latest IS NULL OR on_earliest <= on_latest)
 );
 COMMENT ON TABLE pub.pledge_followup IS '公約の追跡記録（判定の材料）';
+COMMENT ON COLUMN pub.pledge_followup.self_assessment IS '区の自己評価（中央区の行政評価の文書からの引用）。運営者の評価ではない';
+
+-- 区長の約束に関わる、区の計画・行政評価の指標の値（2026-12-28 B41）。1 行＝1 つの指標の 1 つの時点の値（基準・実績・目標）
+-- 数・時点・期限を並べるだけ。達成・未達成の判定と差の計算は持たない。約束と指標のつながりは運営者が付けたもの
+CREATE TABLE pub.pledge_indicator (
+  id              TEXT PRIMARY KEY CHECK (id ~ '^IV[0-9]{4,}$'),
+  indicator_key   TEXT NOT NULL CHECK (indicator_key ~ '^IN[0-9]{3,}$'),   -- 同じ指標の行をまとめる
+  pledge_item_id  TEXT NOT NULL REFERENCES pub.pledge_item(id),
+  name            TEXT NOT NULL,
+  unit            TEXT NOT NULL,
+  plan            TEXT,                             -- 目標を決めた計画（目標の無い指標は空）
+  value_kind      TEXT NOT NULL CHECK (value_kind IN ('基準','実績','目標')),
+  fiscal_year     INT NOT NULL,
+  time_text       TEXT NOT NULL,                    -- 時点・期限（資料の書き方）
+  value           NUMERIC,                          -- 資料に値が無い年は空
+  value_text      TEXT NOT NULL,                    -- 画面に出す値（資料の書き方）
+  source_id       TEXT NOT NULL REFERENCES pub.source(id),
+  locator         TEXT,
+  value_basis     TEXT NOT NULL CHECK (value_basis IN ('資料から分かる','論理的に確定','推定')),
+  note            TEXT
+);
+COMMENT ON TABLE pub.pledge_indicator IS '区長の約束に関わる区の計画・行政評価の指標の値（基準・実績・目標）。達成の判定ではない';
 
 -- 区長（2026-12-18 MAYOR・B15）：所信表明・交際費・海外出張。議員の質疑 speech とは分ける（数を狂わせない）
 -- 所信表明の本文は持たない（会議録の範囲と区のページへのリンクだけ）
@@ -1289,13 +1314,54 @@ CREATE TABLE pub.candidacy_intent (
   id                TEXT PRIMARY KEY CHECK (id ~ '^CI[0-9]{4,}$'),
   person_id         TEXT NOT NULL REFERENCES pub.person(id),
   election_id       TEXT NOT NULL REFERENCES pub.election(id),   -- 表明が指す選挙（区議選 E2027 など。office は checks.sql で突き合わせる）
-  intent            TEXT NOT NULL CHECK (intent IN ('立候補しない','立候補する')),
+  intent            TEXT NOT NULL CHECK (intent IN ('立候補しない','立候補する','まだ決めていないと答弁')),   -- 3 つ目は区議会での答弁（立候補する・しないに数えない。2026-12-28 B41）
   stated_earliest   DATE, stated_latest DATE, stated_text TEXT, stated_estimated BOOLEAN NOT NULL DEFAULT FALSE,   -- 表明した日（〔幅〕）
   summary           TEXT NOT NULL,                              -- 表明の要旨（こちらで書いた中立の文）
   status            TEXT NOT NULL DEFAULT '表明' CHECK (status IN ('表明','撤回')),
-  source_id         TEXT NOT NULL REFERENCES pub.source(id),    -- 本人の表明そのもの（ほかの出典は fact_source）
+  source_id         TEXT NOT NULL REFERENCES pub.source(id),    -- 本人の表明そのもの（会議録が未公開の答弁は、質問した議員の記録。ほかの出典は fact_source）
   note              TEXT,
   UNIQUE (person_id, election_id, intent, source_id),
   CHECK (stated_earliest IS NULL OR stated_latest IS NULL OR stated_earliest <= stated_latest)
 );
 COMMENT ON TABLE pub.candidacy_intent IS '次の選挙への本人の表明（立候補する・しない。本人のブログ・SNS など。政党の発表・立候補の届出ではない）';
+
+-- =====================================================================
+-- O. いま公開している政策・2027年の選挙に向けた確認の状況（2026-12-28 B41）
+-- =====================================================================
+-- 現職の議員と、現職でない立候補予定者の、本人・政党の公式のページにある政策。柱 1 つを 1 行に、運営者が短く言い直した文（原文ではない）。
+-- 選挙公報などの公約の原文（pledge_item）とは分ける。前の選挙の時の政策は入れない（選挙公約に掲載）
+CREATE TABLE pub.published_policy (
+  id           TEXT PRIMARY KEY CHECK (id ~ '^PO[0-9]{4,}$'),
+  person_id    TEXT NOT NULL REFERENCES pub.person(id),
+  seq          INT NOT NULL,                        -- ページに並ぶ順
+  heading      TEXT NOT NULL,                       -- 柱の名前
+  text         TEXT NOT NULL,                       -- 運営者が短く言い直した文
+  field        TEXT,                                -- 分野のタグ（; で区切る。pledge_tag）
+  theme        TEXT,                                -- テーマのタグ（; で区切る。pledge_tag）
+  time_kind    TEXT NOT NULL CHECK (time_kind IN ('2027年の選挙に触れている','2026年の物','時期の記載なし')),
+  time_text    TEXT,                                -- いつの物か
+  time_basis   TEXT NOT NULL,                       -- 時期の根拠
+  value_basis  TEXT NOT NULL CHECK (value_basis IN ('資料から分かる','論理的に確定','推定')),
+  item_count   INT CHECK (item_count > 0),          -- 柱の下にある細かい項目の数（数えた物だけ）
+  source_id    TEXT NOT NULL REFERENCES pub.source(id),
+  checked_on   DATE NOT NULL,
+  note         TEXT,
+  UNIQUE (person_id, seq)
+);
+COMMENT ON TABLE pub.published_policy IS 'いま公開している政策（本人・政党の公式のページにある政策を、柱ごとに運営者が短く言い直した文。原文は出典）';
+
+-- 探した結果。「見つかっていない」は、立候補しない・政策が無いという意味ではない
+CREATE TABLE pub.election_check (
+  id           TEXT PRIMARY KEY CHECK (id ~ '^EK[0-9]{4,}$'),
+  person_id    TEXT NOT NULL REFERENCES pub.person(id),
+  election_id  TEXT NOT NULL REFERENCES pub.election(id),
+  topic        TEXT NOT NULL CHECK (topic IN ('立候補の表明','公開している政策')),
+  result       TEXT NOT NULL CHECK (result IN ('表明あり','党の公認を本人も報告','見つかっていない','確認していない','公開あり','前の選挙の時の物だけ')),
+  searched     TEXT NOT NULL,                       -- 探した所
+  checked_on   DATE NOT NULL,
+  source_id    TEXT REFERENCES pub.source(id),      -- 「党の公認を本人も報告」の投稿など
+  note         TEXT,
+  UNIQUE (person_id, election_id, topic),
+  CHECK ((topic = '立候補の表明') = (result IN ('表明あり','党の公認を本人も報告','確認していない')) OR result = '見つかっていない')
+);
+COMMENT ON TABLE pub.election_check IS '2027年の選挙に向けた本人の表明・公開している政策を探した結果（「見つかっていない」は、立候補しない・政策が無いという意味ではない）';

@@ -1,4 +1,4 @@
-import { esc, n, ymd, contactHtml } from "./util.js";
+import { esc, href, n, ymd, contactHtml } from "./util.js";
 import { Disclosure } from "./Section.js";
 import { DataTable } from "./DataTable.js";
 
@@ -40,8 +40,9 @@ export function SourceList(data) {
 /** 訂正の履歴（何をなぜ直したか）と、申し出の窓口 */
 export function CorrectionList(data) {
   return (data.corrections.length
-    ? DataTable({ cls: "t-sm", columns: [{ label: "日付", cls: "nw" }, { label: "訂正箇所" }, { label: "理由" }],
-      rows: data.corrections.map((c) => [esc(ymd(c.date)), esc(c.table), esc(c.reason)]) })
-    : `<p class="small">現在のところ、訂正の記録はありません。</p>`) +
+    ? DataTable({ cls: "t-sm", columns: [{ label: "日付", cls: "nw" }, { label: "訂正の内容と理由", cls: "txt" }],
+      rows: data.corrections.map((c) => [esc(ymd(c.date.slice(0, 10))), esc(c.reason)]) })
+    : `<p class="small">この議員だけに関わる訂正の記録はありません。</p>`) +
+    `<p class="small">複数の議員や議案にまたがる訂正は、<a href="${href("about.html#corrections")}">このサイトについて</a>の「訂正の記録」に掲載しています。</p>` +
     `<p class="small">訂正・削除のお申し出は、${contactHtml(data.contact)}。訂正した場合は、その内容と理由をこの欄に記録します。</p>`;
 }

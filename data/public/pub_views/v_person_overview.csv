@@ -31,8 +31,8 @@ P0029,くろはら ゆうじ,くろはら ゆうじ,1985-12-01,false,1,2026-11-2
 P0030,川畑 よしとも,かわはた よしとも,1963-11-06,true,1,2026-11-24,1,1,1,true,true,5,改革の会,false,0
 P0031,富永 一,とみなが はじめ,,false,,,1,0,2,false,false,,,false,0
 P0032,牧内 しんご,まきうち しんご,,false,,,0,0,1,false,false,,,false,0
-P0033,わたなべ ひろとし,わたなべ ひろとし,,false,,,3,0,4,false,false,,,false,0
-P0034,小島 こうたろう,こじま こうたろう,,false,,,0,0,1,false,false,,,false,0
+P0033,わたなべ ひろとし,わたなべ ひろとし,1961-04-24,false,,,3,0,4,false,false,,,false,0
+P0034,小島 こうたろう,こじま こうたろう,1995-05-31,true,,,0,0,1,false,false,,,false,0
 P0035,にへい 文徳,にへい ふみのり,,false,,,1,0,2,false,false,,,false,0
 P0036,豊田 りか,とよだ りか,,false,,,0,0,1,false,false,,,false,0
 P0037,染谷 まこと,そめや まこと,,false,,,2,0,4,false,false,,,false,0
@@ -98,3 +98,10 @@ P0097,梅原 よしひこ,,,false,,,0,0,0,false,false,,,false,2
 P0098,上杉 隆,,,false,,,0,0,0,false,false,,,false,1
 P0099,西田 ちから,,,false,,,0,0,0,false,false,,,false,1
 P0100,くまくら てつや,,,false,,,0,0,0,false,false,,,false,1
+P0101,伊藤 さとみ,いとう さとみ,1979-11-12,false,,,0,0,0,false,false,,,false,0
+P0102,小松 みきひで,こまつ みきひで,1996-03-13,true,,,0,0,0,false,false,,,false,0
+P0103,白井 久実代,しらい くみよ,1967-07-08,true,,,0,0,0,false,false,,,false,0
+P0104,藤井 よしゆき,ふじい よしゆき,1990-08-23,true,,,0,0,0,false,false,,,false,0
+P0105,船田 明子,ふなだ あきこ,1974-01-01,false,,,0,0,0,false,false,,,false,0
+P0106,堀内 せいじ,ほりうち せいじ,1974-01-17,true,,,0,0,0,false,false,,,false,0
+P0107,石川 正成,いしかわ まさなり,1990-11-02,true,,,0,0,0,false,false,,,false,0

@@ -34,7 +34,7 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 |---|---|---|
 | `priv.report_body` | 文章 | 10213 |
 | `site.person_photo` | 写真 | 27 |
-| `site.pledge_text` | 文章 | 489 |
+| `site.pledge_text` | 文章 | 513 |
 
 個人の情報（照会の相手の私的な連絡先・訂正を頼んだ人の名前と連絡先）は、サイトにもこのデータにも出しません。
 
@@ -65,6 +65,7 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 | `pub.decision.vote_text` | 配る（データのライセンスの対象外） |  | 中央区議会「本会議の結果」の記載のまま。念のためデータのライセンスの対象外とする | decision.source_id → source.url |
 | `pub.media_collection.method` | 配らない（取り方） |  | 出典・投稿の一覧をどう取ったかの記録。配布データと公開用 SQLite には含めない（列ごと除く） | source.url（出典そのもの） |
 | `pub.petition_introducer.quote` | 配らない（出典から取れる） |  | 会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄） | petition_introducer.speech_id → speech.minutes_url（会議録のその箇所）・source_id → source.url |
+| `pub.pledge_followup.self_assessment` | 配る（データのライセンスの対象外） |  | 中央区の行政評価の文書からの短い引用。データのライセンスの対象外 | pledge_followup.source_id → source.url |
 | `pub.pledge_followup.what` | 配る（データのライセンスの対象外） |  | 本人・区の文の短い引用を含む。引用の部分はデータのライセンスの対象外 | pledge_followup.source_id → source.url |
 | `pub.source.via` | 配らない（取り方） |  | 出典・投稿の一覧をどう取ったかの記録。配布データと公開用 SQLite には含めない（列ごと除く） | source.url（出典そのもの） |
 | `pub.speech.range_end` | 配らない（出典から取れる） |  | 会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄） | speech.minutes_url（会議録のその箇所）と speech_remark.remark_no（発言番号） |

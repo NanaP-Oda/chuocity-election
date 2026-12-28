@@ -534,3 +534,9 @@ html.is-resizing, html.is-resizing * { cursor: col-resize !important; user-selec
 .pledge-pre { font-size: var(--fs-sm); color: var(--c-ink-2); }
 .fol { list-style: none; padding: 0; margin: 0; }
 .fol li + li { margin-top: var(--sp-1); }
+/* 12/28 B41：立候補予定者の政策・区長の記録と指標・長い URL の折り返し */
+.pol { margin: 0; padding-left: 1.2em; }
+.pol li + li { margin-top: var(--sp-1); }
+.media-table td a { overflow-wrap: anywhere; }
+@media (max-width: 640px) { .tbl--stack td a, .tbl--plain td a, .tip__body a { overflow-wrap: anywhere; } }
+.h2sp .section > h2 { margin-top: var(--sp-8); }

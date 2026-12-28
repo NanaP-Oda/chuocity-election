@@ -326,6 +326,10 @@ WITH r0 AS (
   UNION ALL SELECT 'activity_participant', id, person_id, source_id FROM activity_participant
   UNION ALL SELECT 'pledge_item', pi.id, c.person_id, pi.source_id FROM pledge_item pi JOIN candidacy c ON c.id = pi.candidacy_id
   UNION ALL SELECT 'pledge_followup', f.id, c.person_id, f.source_id FROM pledge_followup f JOIN pledge_item pi ON pi.id = f.pledge_item_id JOIN candidacy c ON c.id = pi.candidacy_id
+  UNION ALL SELECT 'pledge_indicator', i.id, c.person_id, i.source_id FROM pledge_indicator i JOIN pledge_item pi ON pi.id = i.pledge_item_id JOIN candidacy c ON c.id = pi.candidacy_id
+  UNION ALL SELECT 'published_policy', id, person_id, source_id FROM published_policy
+  UNION ALL SELECT 'candidacy_intent', id, person_id, source_id FROM candidacy_intent
+  UNION ALL SELECT 'election_check', id, person_id, source_id FROM election_check WHERE source_id IS NOT NULL
   UNION ALL SELECT 'permission', id, person_id, source_id FROM permission WHERE source_id IS NOT NULL
   UNION ALL SELECT 'executive_statement', id, person_id, source_id FROM executive_statement
   UNION ALL SELECT 'mayor_expense_summary', id, person_id, source_id FROM mayor_expense_summary

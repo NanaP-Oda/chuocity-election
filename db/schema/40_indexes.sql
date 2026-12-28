@@ -69,3 +69,5 @@ CREATE INDEX ON pub.facility (facility_key);
 CREATE INDEX ON pub.petition_introducer (person_id);
 CREATE INDEX ON pub.announced_endorsement (candidate_id);
 CREATE INDEX ON pub.announced_candidate (person_id);
+CREATE INDEX ON pub.pledge_indicator (pledge_item_id);
+CREATE INDEX ON pub.published_policy (person_id);

@@ -17,16 +17,24 @@ const KINDS = ["代表質問", "一般質問", "質疑", "討論"];
 const CATS = ["儀礼", "賛助", "接遇", "弔慰", "慶祝", "見舞い・餞別", "その他", "計"];
 const tcls = (term) => (term ? `is-t${String(term).replace(/期目$/, "")}` : "");
 
-function srcRow(D, id) {
+function srcRow(D, id, loc = "") {
   const s = D.sources[id];
   if (!s) return "";
   const when = s.published_text || (s.published ? ymd(s.published) : "");
   return `<span class="tip__row"><a class="src" href="${esc(s.archive_url || s.url)}" title="${esc(`${id}／取得 ${s.retrieved_on}`)}" target="_blank" rel="noopener">${esc(s.title)}</a>` +
-    `<span class="cell-note">${esc(s.publisher)}${when ? `・${esc(when)}` : ""}</span></span>`;
+    `<span class="cell-note">${esc(s.publisher)}${when ? `・${esc(when)}` : ""}${loc ? `・${esc(loc)}` : ""}</span></span>`;
 }
 /** 出典のバルーン（ids は出典 ID の並び。extra はバルーンの中の説明の HTML） */
-const SrcTip = (D, ids, extra = "", label = "出典") =>
-  Tip(label, `<span class="tip__title">出典</span>${extra}${join([...new Set(ids || [])], (id) => srcRow(D, id))}`, { wide: true });
+const SrcTip = (D, ids, extra = "", label = "出典", locs = {}) =>
+  Tip(label, `<span class="tip__title">出典</span>${extra}${join([...new Set(ids || [])], (id) => srcRow(D, id, locs[id]))}`, { wide: true });
+const noteRow = (t) => (t ? `<span class="tip__row">${esc(t)}</span>` : "");
+/** その後の記録の時期。「2023年2月（基本計画2023の策定）」の説明は記録の文にあるので外す */
+const folWhen = (f) => String(f.date_text || ymd(f.date) || "").replace(/^(\d{4}年[^（]*)（.*）$/, "$1");
+/** 記録の種類。種類の無い行は、所信表明か、記録の出どころ（議会の記録・区の発表） */
+const folType = (f) => (f.type ? `${esc(f.type)}<div class="cell-note">${esc(f.kind)}</div>` : esc(/区長所信表明「/.test(f.what) ? "所信表明" : f.kind));
+const IND = ["基準", "実績", "目標"];
+/** 区の答弁の1行（次の区長選挙。12/28 B41。立候補する・しないの表明には数えない） */
+const Intent = (D) => join(D.intents, (i) => `<p>今の区長（${esc(D.mayor.name)}）は、${esc(jaDate(i.on))}の区議会で、次の選挙については熟慮を重ねており、今は申し上げる状況にない旨を答弁しました（質問した議員の記録による。会議録は未公開）。${SrcTip(D, i.source_ids, noteRow(i.note))}</p>`);
 
 const muted = `<span class="muted">—</span>`;
 const yearOf = (d) => (d ? Number(String(d).slice(0, 4)) : null);
@@ -63,13 +71,14 @@ export function KuchoIndexPage({ kucho: D }) {
       SrcTip(D, t.source_ids),
     ]),
   });
-  return `<main class="wrap">
+  return `<main class="wrap h2sp">
 ${Breadcrumb("区長", "2027年 中央区長選挙")}
 <section class="section">
   <div class="section__h"><h1>2027年 中央区長選挙</h1></div>
   <h2 id="schedule">選挙の日程</h2>
   ${sched}
   <h2 id="candidates">立候補予定者</h2>
+  ${Intent(D)}
   ${cands}
   <h2 id="prev">前回の選挙</h2>
   ${prev}
@@ -114,15 +123,27 @@ export function KuchoNinkiPage({ kucho: D }) {
       : "2019年の選挙公報の本文です。";
     const pre = g.preamble?.text
       ? `<p class="pledge-pre">前文：${esc(g.preamble.text)}${SrcTip(D, g.preamble.source_ids)}</p>` : "";
-    const table = DataTable({
-      cls: "t-sm t-pledge",
-      columns: [{ label: "約束（原文）", cls: "txt" }, { label: "その後の記録" }],
-      rows: g.items.map((it) => [
-        it.text ? `${esc(it.text)}${SrcTip(D, it.source_ids)}` : SrcTip(D, it.source_ids, "", "原文は出典で"),
-        it.followups.length
-          ? `<ul class="fol">${join(it.followups, (f) => `<li><span class="nw">${esc(ymd(f.date) || f.date_text || "")}</span> ${esc(f.kind)}：${esc(f.what)}${SrcTip(D, f.source_ids)}</li>`)}</ul>`
-          : muted,
-      ]),
+    // 約束ごとに、記録の表（日付の順）と、区の計画などの指標（基準・実績・目標を並べるだけ。判定・差は出さない。12/28 B41）
+    const table = join(g.items, (it) => {
+      const rec = it.followups.length ? DataTable({
+        cls: "t-sm t-fol",
+        columns: [{ label: "時期", cls: "wr" }, { label: "種類", cls: "nw" }, { label: "その後の記録", cls: "txt" }, { label: "出典", cls: "nw" }],
+        rows: it.followups.map((f) => [
+          folWhen(f).length <= 8 ? `<span class="nw">${esc(folWhen(f))}</span>` : esc(folWhen(f)), folType(f),
+          `${esc(f.what)}${f.basis === "推定" ? `<div class="cell-note">約束とのつながりは推定です</div>` : ""}${f.self_assessment ? `<div class="cell-note">区の自己評価：「${esc(f.self_assessment)}」</div>` : ""}`,
+          SrcTip(D, f.source_ids, noteRow(f.note), "出典", f.locators),
+        ]),
+      }) : `<p>${muted}</p>`;
+      const ind = it.indicators?.length ? Disclosure(`区の計画などの指標（${n(it.indicators.length)}件）`, DataTable({
+        cls: "t-sm t-ind",
+        columns: [{ label: "指標", cls: "txt" }, ...IND.map((k) => ({ label: k, cls: "wr" })), { label: "出典", cls: "nw" }],
+        rows: it.indicators.map((x) => [
+          `${esc(x.name)}${x.plan ? `<div class="cell-note">${esc(x.plan)}</div>` : ""}`,
+          ...IND.map((k) => join(x.values.filter((v) => v.kind === k), (v) => `<div><span class="muted">${esc(v.time)}</span> <span${v.value.length <= 12 ? ` class="nw"` : ""}>${esc(v.value)}</span></div>`) || muted),
+          SrcTip(D, x.source_ids, noteRow(x.note), "出典", x.locators),
+        ]),
+      })) : "";
+      return `<h4>約束：${it.text ? `「${esc(it.text)}」${SrcTip(D, it.source_ids)}` : SrcTip(D, it.source_ids, "", "原文は出典で")}</h4>${rec}${ind}`;
     });
     return `<div class="${tcls(t?.label)}"><h3>${esc(t?.label ?? "")}（${esc(t?.election_year ?? "")}年の約束）</h3>
   <p class="cap">${esc(cap)}</p>${pre}${table}</div>`;
@@ -210,7 +231,7 @@ export function KuchoNinkiPage({ kucho: D }) {
   }) : "";
 
   const remarksTotal = D.speeches.length;
-  return `<main class="wrap kucho-ninki">
+  return `<main class="wrap h2sp kucho-ninki">
 ${Breadcrumb(["区長", "kucho/index.html"], "今の区長の任期の記録")}
 <section class="section">
   <div class="section__h"><h1>今の区長の任期の記録</h1></div>
@@ -219,7 +240,7 @@ ${Breadcrumb(["区長", "kucho/index.html"], "今の区長の任期の記録")}
   ${switcher}
 
   <h2 id="pledges">約束とその後</h2>
-  <p class="cap">その後の記録は、区長の所信表明（会議録）と区の発表を日付の順に並べたものです。${MethodLink("method-kucho", "約束の範囲")}</p>
+  <p class="cap">その後の記録は、議会の会議録と、区の計画・予算・行政評価の記載を日付の順に並べたものです。約束と区の事業のつながりは本サイトが付けたもので、推定を含みます。「区の自己評価」は区の行政評価の文書の言葉で、本サイトの評価ではありません。${MethodLink("method-kucho", "約束の範囲と記録の選び方")}</p>
   ${pledges}
 
   <h2 id="statements">所信表明</h2>
@@ -279,7 +300,7 @@ export function KuchoKakoPage({ kucho: D }) {
   ${table}
   ${stats.length ? `<p class="small">${esc(stats.join("・"))}${SrcTip(D, e.source_ids)}</p>` : ""}`;
   });
-  return `<main class="wrap">
+  return `<main class="wrap h2sp">
 ${Breadcrumb(["区長", "kucho/index.html"], "過去の中央区長選挙")}
 <section class="section">
   <div class="section__h"><h1>過去の中央区長選挙</h1></div>

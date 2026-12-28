@@ -460,6 +460,10 @@ WITH rows AS (
   UNION ALL SELECT 'activity_participant', id, person_id, source_id FROM pub.activity_participant
   UNION ALL SELECT 'pledge_item', pi.id, c.person_id, pi.source_id FROM pub.pledge_item pi JOIN pub.candidacy c ON c.id = pi.candidacy_id
   UNION ALL SELECT 'pledge_followup', f.id, c.person_id, f.source_id FROM pub.pledge_followup f JOIN pub.pledge_item pi ON pi.id = f.pledge_item_id JOIN pub.candidacy c ON c.id = pi.candidacy_id
+  UNION ALL SELECT 'pledge_indicator', i.id, c.person_id, i.source_id FROM pub.pledge_indicator i JOIN pub.pledge_item pi ON pi.id = i.pledge_item_id JOIN pub.candidacy c ON c.id = pi.candidacy_id
+  UNION ALL SELECT 'published_policy', id, person_id, source_id FROM pub.published_policy
+  UNION ALL SELECT 'candidacy_intent', id, person_id, source_id FROM pub.candidacy_intent
+  UNION ALL SELECT 'election_check', id, person_id, source_id FROM pub.election_check WHERE source_id IS NOT NULL
   UNION ALL SELECT 'permission', id, person_id, source_id FROM pub.permission WHERE source_id IS NOT NULL
   UNION ALL SELECT 'executive_statement', id, person_id, source_id FROM pub.executive_statement
   UNION ALL SELECT 'mayor_expense_summary', id, person_id, source_id FROM pub.mayor_expense_summary

@@ -17,7 +17,8 @@
 //   kihon.html                前の URL からの移動の控え（Firebase では redirects が先に効く）
 //   giin/<P…>.html            議員ごと（現職全員）
 //   seigan/index.html         請願の一覧と、会議録で紹介議員として言及された議員（12/15）
-//   senkyo2027.html           2027年の選挙の立候補予定者（政党の公式の発表だけ。12/15）
+//   senkyo2027.html           2027年の選挙の立候補予定者（政党の公式の発表と本人の表明・現職の状況・いま公開している政策。12/15・12/28 B41）
+//   yotei/<P…>.html           現職でない立候補予定者（本人・政党が公開している経歴・政策・Web・SNS。12/28 B41）
 //   kucho/index.html          2027年 中央区長選挙（日程・立候補予定者・前回・今の区長の任期。12/18 B15）
 //   kucho/ninki.html          今の区長の任期の記録（約束とその後・所信表明・答弁・議案・交際費・海外出張）
 //   kucho/kako.html           過去の中央区長選挙（結果）
@@ -52,6 +53,7 @@ import { ZaiseiPage } from "../src/components/ZaiseiPage.js";
 import { SenkyoPage } from "../src/components/SenkyoPage.js";
 import { PetitionsPage } from "../src/components/PetitionsPage.js";
 import { CandidatesPage } from "../src/components/CandidatesPage.js";
+import { YoteiPage } from "../src/components/YoteiPage.js";
 import { KuchoIndexPage, KuchoNinkiPage, KuchoKakoPage } from "../src/components/KuchoPages.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -157,8 +159,16 @@ for (const m of members) {
 // 請願と紹介議員・立候補予定者（12/15）
 page("seigan/index.html", "請願", "中央区議会が受理した請願の件名・審査の結果と、会議録で紹介議員として言及された議員の一覧です。",
   () => PetitionsPage({ petitions: read("petitions.json") }));
-page("senkyo2027.html", "2027年の選挙 立候補予定者", "2027年の中央区長選挙・中央区議会議員選挙の立候補予定者のうち、政党が公式に発表した公認・推薦・支持の一覧です。",
-  () => CandidatesPage({ candidates: read("candidates.json") }));
+const candidates = read("candidates.json");
+page("senkyo2027.html", "2027年の選挙 立候補予定者", "2027年の中央区長選挙・中央区議会議員選挙について、政党が公式に発表した立候補予定者、現職の議員の状況、いま公開している政策を、出典を付けて掲載しています。",
+  () => CandidatesPage({ candidates }));
+for (const c of candidates.candidates.filter((x) => x.page?.startsWith("yotei/"))) {
+  const data = read(`yotei/${c.person_id}.json`);
+  data.contact = site.config.corrections_contact;
+  page(c.page, `${data.person.name}（立候補予定者）`,
+    `${data.person.name}（2027年の中央区議会議員選挙の立候補予定者。政党の発表）の、本人や政党が公開している経歴・政策等を、出典を付けて掲載しています。`,
+    () => YoteiPage(data));
+}
 
 // 中央区長（12/18 B15）
 const kucho = read("kucho.json");

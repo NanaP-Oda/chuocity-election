@@ -19,12 +19,14 @@ export function MediaLinks(data) {
     const at = m.metric ? `${esc(ymd(m.metric.as_of))}${SourceLink(data.sources, m.metric.source_ids, { label: "出典" })}` : "";
     return [`${esc(m.label)}${m.personal ? "" : `<div class="cell-note">本人個人のアカウントではありません</div>`}`, account, metric, num, at];
   };
+  const num = data.media.some((m) => m.metric || m.metric_note); // 数を1つも持っていない人は、媒体とアカウントだけの表に（12/28 B41）
+  const cut = (r) => (num ? r : r.slice(0, 2));
   return DataTable({
-    columns: [
+    columns: cut([
       { label: "媒体", cls: "nw" }, { label: "アカウント" }, { label: "指標", cls: "nw" }, { label: "数", cls: "r nw" },
       { label: "時点", cls: "nw" },
-    ],
-    rows: data.media.map(row),
+    ]),
+    rows: data.media.map((m) => cut(row(m))),
     cls: "media-table",
   });
 }

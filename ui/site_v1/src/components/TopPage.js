@@ -30,7 +30,7 @@ export function TopPage({ site, members }) {
       `<a class="src" href="${esc(e.source.url)}" target="_blank" rel="noopener" title="${esc(e.source.title)}">${esc(e.source.publisher)}</a>`,
     ]),
   })}
-  <p>中央区長選挙は<a href="${href("kucho/index.html")}">2027年 中央区長選挙</a>と<a href="${href("kucho/ninki.html")}">今の区長の任期の記録</a>、政党が公式に発表した立候補予定者（区長選挙・区議会議員選挙）は<a href="${href("senkyo2027.html")}">立候補予定者</a>のページに掲載しています。</p>
+  <p>中央区長選挙は<a href="${href("kucho/index.html")}">2027年 中央区長選挙</a>と<a href="${href("kucho/ninki.html")}">今の区長の任期の記録</a>、政党が公式に発表した立候補予定者（区長選挙・区議会議員選挙）、現職の議員の状況、いま公開している政策は<a href="${href("senkyo2027.html")}">立候補予定者</a>のページに掲載しています。</p>
   <p class="small">選挙に関する正式なお知らせは、<a href="${esc(cfg.election_commission.url)}" target="_blank" rel="noopener">${esc(cfg.election_commission.label)}</a>でご確認ください。</p>
 </section>` : "";
 

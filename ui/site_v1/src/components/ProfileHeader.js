@@ -56,11 +56,15 @@ export function ProfileHeader(data) {
       `<span class="tip__row">${SourceLink(data.sources, [id])}<span class="cell-note">${esc(data.sources[id].title)}</span></span>`).join("");
     const tip = Tip("出典", `<span class="tip__title">出典（本人の表明。政党の発表ではありません）</span>` +
       (it.note ? `<span class="tip__row">${esc(it.note)}</span>` : "") + rows, { wide: true });
-    return `<div class="profile__note">${esc(CHANNEL[first?.short] ?? "本人が、")}${esc(it.summary)}${when ? `（${esc(when)}）` : ""}${tip}</div>`;
+    return `<div class="profile__note">2027年の選挙：${esc(CHANNEL[first?.short] ?? "本人が、")}${esc(it.summary)}${when ? `（${esc(when)}）` : ""}${tip}</div>`;
   });
 
+  // 2027年の選挙の1行（12/28 B41）：政党の発表・本人の表明。どちらも無ければ「見つかっていません」（立候補予定者のページの表へ）
+  const announced = join(data.election2027.announced, (a) => `<div class="profile__note">2027年の選挙：${esc(a.party)}の${esc(a.kind)}${a.announced_on ? `（${esc(jaDate(a.announced_on))}発表）` : ""}${S(a.source_ids)}</div>`);
+  const none = announced || intents ? "" : `<div class="profile__note">2027年の選挙：政党の発表・本人の表明は<a href="${href("senkyo2027.html#genshoku")}">見つかっていません</a></div>`;
+
   const term = `${esc(p.term.start)} から${S(p.term.source_ids)}${p.next_election
-    ? `<div class="profile__note">次回の区議会議員選挙は ${esc(jaDate(p.next_election.vote_date))}投票（${esc(p.next_election.status)}）</div>` : ""}${intents}`;
+    ? `<div class="profile__note">次回の区議会議員選挙は ${esc(jaDate(p.next_election.vote_date))}投票（${esc(p.next_election.status)}）</div>` : ""}${announced}${intents}${none}`;
 
   const seat = p.seat.current != null
     ? `${esc(p.seat.current)}番 <a class="profile__more" href="#seat">変遷</a>`
