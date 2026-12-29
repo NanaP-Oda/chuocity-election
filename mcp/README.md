@@ -29,7 +29,7 @@
 | `get_orgs` | 会派・政党の一覧（今の所属議員つき）。org_id で 1 つ：出典ごとの書き方（aliases）・前後の会派（lineage）・所属した議員と役職・予算と決算の態度表明・会派別の賛否の数・政務活動費の報告の数と、会派として反対した議決と理由（items） | org_id, kind, current_only, query, limit, offset |
 | `get_committees` | 委員会の一覧（今の委員の数・会議の数）。committee_id で 1 つ：委員と役職の移り変わり | committee_id, kind, current_only, limit, offset |
 | `get_meetings` | 会議録のある会議の一覧（出席・欠席・質疑・議決の数）。meeting_id で 1 つ：出席・欠席の議員・質疑・議決。person_id でその議員の出欠と集計 | meeting_id, person_id, committee_id, session_id, body_kind, status, query, date_from, date_to, limit, offset |
-| `get_sessions` | 会期（定例会・臨時会）の一覧：期間・議案と議決と会議の数・態度表明の数・議決結果の公開の状況（results_published） | year, limit, offset |
+| `get_sessions` | 会期（定例会・臨時会）の一覧：期間・議案と議決と会議の数・態度表明の数・議決結果の公開の状況（results_published）・載っている区議会だよりの号。newsletters=true で区議会だよりの号の一覧（表 `newsletter`） | year, newsletters, limit, offset |
 | `get_expenses` | 政務活動費の収支報告（総括表）：交付・確定・支出・残額・返還と、科目ごとの支出。person_id で議員（会派として一括して報告している会派の議員は会派の報告）、org_id で会派、fiscal_year で年度。総括表の氏名との突き合わせが推定の行は person_match が「推定」 | person_id, org_id, fiscal_year, limit, offset |
 | `get_elections` | 中央区議会議員選挙（2011〜2023年の結果と2027年の日程〈events に立候補予定者説明会〉）：定数・有権者・投票率・全候補者（届出の名前・党派・職業・年齢・得票・得票率・当落・推薦）・投票区別と年代別の投票率。区長選挙は get_mayor_elections | election_id, year |
 | `get_media_stats` | 議員 1 人の発信媒体（確かめ方・フォロワー数などの時点の値・確認できた期間）と X の月ごとの投稿の数 | person_id, platform, month_from, month_to, limit, offset |

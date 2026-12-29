@@ -1,4 +1,4 @@
-import { esc, href, join, n, ymd, notesList } from "./util.js";
+import { billNote, esc, href, join, n, ymd, notesList } from "./util.js";
 import { SourceLink } from "./SourceLink.js";
 import { Disclosure } from "./Section.js";
 import { DataTable } from "./DataTable.js";
@@ -89,7 +89,7 @@ export function VoteSummary(data) {
   const notes = [
     ...v.unpublished_sessions.map((u) => `${u.name}の議決は、区議会の議決結果のページが未公開のため、掲載していません（${u.checked_on} 時点）。`),
     "同一の議決について、記録（会議録の個人名・本人の申告）と導出値の両方がある場合は、記録を優先して表示しています。",
-    "議案の要旨・議決の記録は、中央区議会「本会議の結果」の記載のとおりです。",
+    billNote(v.from_newsletter),
   ];
 
   return `<p class="cap">対象は ${esc(ymd(v.first_date))}〜${esc(ymd(v.last_date))} の本会議の議決 ${n(v.total)}件です。議員個人の賛否は、大半が会派の賛否等から導いた導出値です。${MethodLink("method-votes")}</p>

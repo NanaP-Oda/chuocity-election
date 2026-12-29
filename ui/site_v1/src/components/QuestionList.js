@@ -16,14 +16,14 @@ export function QuestionList(data) {
     const t = data.sources[id]?.title ?? "";
     return LABELS.find(([k]) => t.includes(k))?.[1] ?? data.sources[id]?.short ?? id;
   };
-  const srcs = (it) => join(it.source_ids.filter((id) => !(it.minutes_url && labelOf(id) === "会議録") && !(it.summary_url && data.sources[id]?.url === it.summary_url)), (id) => SourceLink(data.sources, [id], { label: labelOf(id) }));
+  const srcs = (it) => join(it.source_ids.filter((id) => !(it.minutes_url && labelOf(id) === "会議録") && !(it.summary_url && data.sources[id]?.url === it.summary_url) && data.sources[id]?.url !== it.newsletter?.url), (id) => SourceLink(data.sources, [id], { label: labelOf(id) }));
   const item = (it) => `
   <li class="qlist__item" id="${esc(it.id)}">
     <div class="qlist__h"><span class="qlist__date">${esc(ymd(it.date))}</span>
       <span>${esc(it.meeting)}${it.kind === "代表質問" ? "　代表質問" : ""}</span>
       <span class="muted small">${it.order != null ? `${esc(it.order)}番目` : ""}${it.org_label ? `${it.order != null ? "・" : ""}当時の会派「${esc(it.org_label)}」` : ""}</span></div>
     ${it.topics.length ? `<ol class="qlist__topics">${join(it.topics, (t) => `<li>${esc(t)}</li>`)}</ol>` : `<p class="small muted">質問項目は記録していません。</p>`}
-    <div class="qlist__src">${UrlLink(it.minutes_url, "会議録")}${UrlLink(it.summary_url, "質問と答弁の要旨（区議会）")}${srcs(it)}</div>
+    <div class="qlist__src">${UrlLink(it.minutes_url, "会議録")}${UrlLink(it.summary_url, "質問と答弁の要旨（区議会）")}${it.newsletter ? UrlLink(it.newsletter.url, `区議会だより 第${it.newsletter.number}号`) : ""}${srcs(it)}</div>
     ${it.minutes_checked_on ? `<p class="small muted">会議録は区議会のサイトに未掲載です（${esc(jaDate(it.minutes_checked_on))}時点）。</p>` : RemarkDisclosure(it, `質問と答弁の原文を開く <span class="muted">（${n(it.n_remarks)}発言・${n(it.n_chars)}字）</span>`)}
   </li>`;
   const items = [...q.items].reverse(); // 新しい順

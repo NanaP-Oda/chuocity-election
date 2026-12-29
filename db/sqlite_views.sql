@@ -69,6 +69,7 @@ cand AS (
     ON b.org_kind = '会派' AND b.s_poss <= d.d1 AND b.e_poss > d.d0
   WHERE NOT d.is_unanimous AND d.ballot = '通常'
     AND EXISTS (SELECT 1 FROM faction_vote fv WHERE fv.decision_id = d.decision_id)
+    AND EXISTS (SELECT 1 FROM term_bounds tb WHERE tb.person_id = b.person_id)
   GROUP BY d.decision_id, b.person_id, b.org_id
 ),
 per AS (

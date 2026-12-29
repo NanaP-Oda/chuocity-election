@@ -396,13 +396,18 @@ def source_rows(db, used):
     return out
 
 
+def newsletter_of(r):
+    """会期を載せた区議会だより（12/29 B48）：号と PDF の URL。無ければ None"""
+    return {"number": r["nl_number"], "url": r["nl_url"]} if r["nl_number"] else None
+
+
 def affiliations_of(db, pid):
     """会派・党籍の所属と役職、その幅の根拠"""
     affs = db.q("""select a.*, o.name org_name, o.short_name, o.kind org_kind from pub.affiliation a
                    join pub.org o on o.id=a.org_id where a.person_id=%s
                    order by coalesce(a.start_earliest, a.start_latest)""", (pid,))
     roles = db.q("""select r.* from pub.org_role r join pub.affiliation a on a.id=r.affiliation_id
-                    where a.person_id=%s order by coalesce(r.start_earliest, r.start_latest)""", (pid,))
+                    where a.person_id=%s order by coalesce(r.start_earliest, r.start_latest), r.title = '会計', r.id""", (pid,))
     roles_by_aff = defaultdict(list)
     for r in roles:
         roles_by_aff[r["affiliation_id"]].append(r)
@@ -476,10 +481,11 @@ def council_records(db, pid, terms, cur_term, term_start, affs, remarks_dir, S):
 
     # ---------------------------------------------------------------- 質問・質疑
     speeches = db.q("""select s.*, m.held_on, m.name meeting_name, m.body_kind, m.minutes_url meeting_minutes_url,
-                              o.name org_name,
+                              o.name org_name, nl.number nl_number, ns.url nl_url,
                               (select count(*) from pub.speech_remark r where r.speech_id=s.id) n_remarks,
                               (select coalesce(sum(length(r.text)),0) from pub.speech_remark r where r.speech_id=s.id) n_chars
                        from pub.speech s join pub.meeting m on m.id=s.meeting_id left join pub.org o on o.id=s.org_id
+                            left join pub.session ss on ss.id=m.session_id left join pub.newsletter nl on nl.id=ss.newsletter_id left join pub.source ns on ns.id=nl.source_id
                        where s.person_id=%s order by m.held_on, s.order_in_day nulls last, s.id""", (pid,))
     topics = defaultdict(list)
     for t in db.q("select t.* from pub.speech_topic t join pub.speech s on s.id=t.speech_id where s.person_id=%s order by t.speech_id, t.seq", (pid,)):
@@ -503,7 +509,7 @@ def council_records(db, pid, terms, cur_term, term_start, affs, remarks_dir, S):
         }
 
     rubric_q = db.q("select * from pub.rubric_version where id='RV0003'")
-    gq = [speech_row(s) for s in speeches if s["kind"] in ("一般質問", "代表質問")]
+    gq = [{**speech_row(s), "newsletter": newsletter_of(s)} for s in speeches if s["kind"] in ("一般質問", "代表質問")]   # 要旨の載った区議会だより（12/29 B48）
     out["questions"] = {
         "items": gq,
         "count": len(gq),
@@ -539,9 +545,9 @@ def council_records(db, pid, terms, cur_term, term_start, affs, remarks_dir, S):
 
     # ---------------------------------------------------------------- 賛否
     pv = db.q("""select v.*, d.decided_earliest, d.decided_latest, d.decided_text, d.result, d.vote_text, d.ballot,
-                        d.source_id d_source_id, d.is_unanimous, b.title, b.summary, b.number, b.kind bill_kind, ss.name session_name
+                        d.source_id d_source_id, d.is_unanimous, b.title, b.summary, b.number, b.kind bill_kind, ss.name session_name, nl.number nl_number, nl.source_id nl_source_id
                  from pub.v_person_vote v join pub.decision d on d.id=v.decision_id join pub.bill b on b.id=d.bill_id
-                 left join pub.session ss on ss.id=b.session_id
+                 left join pub.session ss on ss.id=b.session_id left join pub.newsletter nl on nl.id=ss.newsletter_id
                  where v.person_id=%s order by v.decision_id, v.basis_rank""", (pid,))
     chosen = {}
     for r in pv:  # 1つの議決に行が2つ以上ある時は basis_rank の小さい方（記録が導出より先）
@@ -639,7 +645,7 @@ def council_records(db, pid, terms, cur_term, term_start, affs, remarks_dir, S):
                       left join pub.person p on p.id=fs.speaker_person_id
                       where fs.org_id in (select org_id from pub.affiliation where person_id=%s)
                       order by ss.start_date""", (pid,))
-    unpublished = db.q("select name, results_checked_on, source_id from pub.session where results_status <> '取得済み' order by start_date nulls last")
+    unpublished = db.q("select name, results_checked_on, source_id from pub.session where decisions_loaded = 'なし' order by start_date nulls last")
 
     out["votes"] = {
         "total": len(rows),
@@ -654,6 +660,8 @@ def council_records(db, pid, terms, cur_term, term_start, affs, remarks_dir, S):
             "speaker": s["speaker"], "is_self": s["speaker_person_id"] == pid, "source_ids": S(s["source_id"]),
         } for s in stances],
         "unpublished_sessions": [{"name": u["name"], "checked_on": iso(u["results_checked_on"]), "source_ids": S(u["source_id"])} for u in unpublished],
+        # 議案と賛否の出典が区議会だよりの会期（結果のページが未公開。12/29 B48）
+        "from_newsletter": [{"session": s, "number": n} for s, n in dict.fromkeys((r["session_name"], r["nl_number"]) for r in rows if r["d_source_id"] == r["nl_source_id"])],
         "list": [{k: v for k, v in vote_item(r).items() if k in ("decision_id", "date", "session", "title", "result", "display_text", "basis_label", "derived", "source_ids")}
                  for r in rows],
     }
@@ -826,10 +834,9 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
 
     affs, roles_by_aff, fs_aff, fs_role = affiliations_of(db, pid)
 
-    cur_role = None
+    rs = []
     if cur_faction:
         rs = [r for r in roles_by_aff[cur_faction["affiliation_id"]] if r["is_ongoing"]]
-        cur_role = rs[0] if rs else None
 
     occ = db.q("""select * from pub.occupation_claim where person_id=%s
                   order by coalesce(stated_earliest, stated_latest), id""", (pid,))
@@ -888,8 +895,8 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                 "source_ids": S(i["source_id"], *[f["source_id"] for f in fs_intent[i["id"]]]),
             } for i in intents],
             "faction": ({"name": cur_faction["org_name"], "short_name": cur_faction["org_short_name"],
-                         "role": cur_role["title"] if cur_role else None,
-                         "source_ids": S(cur_faction["source_id"], *(cur_role and [cur_role["source_id"]] or []))}
+                         "role": "・".join(r["title"] for r in rs) or None,
+                         "source_ids": S(cur_faction["source_id"], *[r["source_id"] for r in rs])}
                         if cur_faction else None),
             "registered_party": {"label": last_c["filed_party"], "election": last_c["election_id"], "source_ids": S(last_c["source_id"])},
             "card_occupation": ({"main": card_occ["main_short"], "side": card_occ["side_short"],

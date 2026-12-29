@@ -22,6 +22,7 @@
 //   kucho/index.html          2027年 中央区長選挙（日程・立候補予定者・前回・今の区長の任期。12/18 B15）
 //   kucho/ninki.html          今の区長の任期の記録（約束とその後・所信表明・答弁・議案・交際費・海外出張）
 //   kucho/kako.html           過去の中央区長選挙（結果）
+//   dayori/index.html         区議会だよりの号の一覧
 //   gian/index.html           議案の賛否の一覧（全部・しぼりこみ）
 //   gian/y<年>.html           議案の賛否の一覧（その年）
 //   gian/<D…>.html            議案ごと
@@ -52,6 +53,7 @@ import { BosaiPage } from "../src/components/BosaiPage.js";
 import { ZaiseiPage } from "../src/components/ZaiseiPage.js";
 import { SenkyoPage } from "../src/components/SenkyoPage.js";
 import { PetitionsPage } from "../src/components/PetitionsPage.js";
+import { DayoriPage } from "../src/components/DayoriPage.js";
 import { CandidatesPage } from "../src/components/CandidatesPage.js";
 import { YoteiPage } from "../src/components/YoteiPage.js";
 import { KuchoIndexPage, KuchoNinkiPage, KuchoKakoPage } from "../src/components/KuchoPages.js";
@@ -159,6 +161,8 @@ for (const m of members) {
 // 請願と紹介議員・立候補予定者（12/15）
 page("seigan/index.html", "請願", "中央区議会が受理した請願の件名・審査の結果と、会議録で紹介議員として言及された議員の一覧です。",
   () => PetitionsPage({ petitions: read("petitions.json") }));
+// 区議会だより（12/29 B48）
+page("dayori/index.html", "区議会だより", "中央区議会の広報紙「区議会だより」の号・発行日・定例会の一覧です。", () => DayoriPage({ dayori: read("dayori.json") }));
 const candidates = read("candidates.json");
 page("senkyo2027.html", "2027年の選挙 立候補予定者", "2027年の中央区長選挙・中央区議会議員選挙について、政党が公式に発表した立候補予定者、現職の議員の状況、いま公開している政策を、出典を付けて掲載しています。",
   () => CandidatesPage({ candidates }));

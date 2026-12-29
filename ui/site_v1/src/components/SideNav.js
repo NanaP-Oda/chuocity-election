@@ -10,7 +10,8 @@ import { KIHON_FIELDS } from "./KihonPage.js";
  *   区長 ─ 2027年 中央区長選挙／今の区長の任期の記録／過去の中央区長選挙（kucho/。12/18 B15）
  *   中央区議会情報 ─ 議員情報 ─ 議員の一覧 ／ 会派 ─ 議員（議席の順）
  *                 ├ 議案の賛否 ─ すべて（絞り込み）／ 年ごと
- *                 └ 請願（seigan/index.html。12/15）
+ *                 ├ 請願（seigan/index.html。12/15）
+ *                 └ 区議会だより（dayori/index.html。12/29）
  *   中央区の基本情報 ─ 分野（人口 …。KIHON_FIELDS。分野ごとに1ページ kihon/<分野>.html）
  *   AI からの接続（MCP のページ）
  *   このサイトについて
@@ -45,11 +46,11 @@ export function SideNav({ members, years, path, billYear = null }) {
   });
 
   const membersOpen = inMembers || path === "index.html";
-  const gikai = group(membersOpen || inBills || path.startsWith("seigan/"), "中央区議会情報",
+  const gikai = group(membersOpen || inBills || path.startsWith("seigan/") || path.startsWith("dayori/"), "中央区議会情報",
     group(membersOpen, "議員情報",
       `<li><a href="${href("index.html#members")}">議員の一覧（議席番号順）</a></li>\n      ${memberTree}`, members.length) +
     group(inBills, "議案の賛否", `${leaf("gian/index.html", "すべて（絞り込み）")}\n      ${yearTree}`) +
-    leaf("seigan/index.html", "請願"));
+    leaf("seigan/index.html", "請願") + leaf("dayori/index.html", "区議会だより"));
 
   const kucho = group(path.startsWith("kucho/"), "区長",
     leaf("kucho/index.html", "2027年 中央区長選挙") + leaf("kucho/ninki.html", "今の区長の任期の記録") +

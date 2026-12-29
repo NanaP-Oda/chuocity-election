@@ -368,6 +368,15 @@ COMMENT ON TABLE pub.occupation_claim IS '職業の名乗り（届出の職業�
 -- =====================================================================
 -- D. 議会での活動
 -- =====================================================================
+CREATE TABLE pub.newsletter (
+  id             TEXT PRIMARY KEY CHECK (id ~ '^KD[0-9]{4,}$'),
+  number         INT  NOT NULL UNIQUE CHECK (number > 0),          -- 第○号
+  session_label  TEXT NOT NULL,                                    -- 区議会の一覧の号の名前（令和8年第四回定例会号）
+  published_on   DATE NOT NULL,                                    -- 紙面の発行日。発行日より前に公開される号がある
+  source_id      TEXT NOT NULL UNIQUE REFERENCES pub.source(id)    -- その号の PDF
+);
+COMMENT ON TABLE pub.newsletter IS '区議会だより（中央区議会の広報紙）の号の一覧';
+
 CREATE TABLE pub.session (
   id                  TEXT PRIMARY KEY CHECK (id ~ '^SS[0-9]{4,}$'),
   year                INT  NOT NULL,
@@ -381,6 +390,7 @@ CREATE TABLE pub.session (
   results_checked_on  DATE,
   source_id           TEXT NOT NULL REFERENCES pub.source(id),
   note                TEXT,
+  newsletter_id       TEXT REFERENCES pub.newsletter(id),          -- この会の議決・質問を載せた区議会だより（12月の臨時会は次の号など。1つの号が2つの会を載せることがある）
   UNIQUE (year, kind, number),
   CHECK (start_date IS NULL OR end_date IS NULL OR start_date <= end_date)
 );

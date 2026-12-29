@@ -26,6 +26,9 @@ export const jaDate = (s) => {
 
 export const join = (arr, fn) => (arr || []).map(fn).join("");
 
+/** 議案の要旨・議決の記録の出どころの注（結果のページが未公開の会期は区議会だよりの表から。12/29 B48）。from は [{session, number}] */
+export const billNote = (from = []) => `議案の要旨・議決の記録は、中央区議会「本会議の結果」の記載のとおりです。${(from ?? []).map((x) => `${x.session}は「区議会だより」第${x.number}号の表により、要旨は短くまとめています。`).join("")}`;
+
 export const notesList = (notes) =>
   notes && notes.length ? `<ul class="notes">${join(notes, (x) => `<li>${esc(x)}</li>`)}</ul>` : "";
 

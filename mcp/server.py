@@ -357,7 +357,7 @@ INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です�
 施設・場所（学校・交番・避難場所・駅・駐輪場・投票所・地価の地点など）の一覧は get_ward_facilities（件数は一覧を数えた計算した値で、公式の施設数は get_ward_stats の統計）。
 区長は get_mayor（任期・約束とその後の記録〈区の自己評価は区の言葉で、運営者の評価ではない〉・区の計画の指標・所信表明・答弁と議案の数・交際費）、区長選挙の結果は get_mayor_elections。区長本人の答弁は search_speeches（speaker="区長"。検索語なしで一覧）、区長が出した議案は search_bills（submitter="区長"）。区長は search_members・get_member には含みません。
 会派・政党は get_orgs（一覧。org_id で所属した議員と役職・前後の会派・予算と決算の態度表明・会派として反対した議決と理由）。委員会は get_committees（委員と役職の移り変わり）。
-会議と出欠は get_meetings（会議の一覧。meeting_id で出席・欠席の議員とその会議の質疑・議決、person_id でその議員の出欠と数）。会期は get_sessions（議決の結果の公開の状況つき）。
+会議と出欠は get_meetings（会議の一覧。meeting_id で出席・欠席の議員とその会議の質疑・議決、person_id でその議員の出欠と数）。会期は get_sessions（議決の結果の公開の状況と、その会期を載せた区議会だよりの号つき。newsletters=true で区議会だよりの一覧）。
 政務活動費は get_expenses（収支報告の総括表の値。会派として一括して報告している会派の議員は会派の報告）。区議会議員選挙の結果は get_elections（全候補者の得票・投票区別と年代別の投票率）。
 議員の発信媒体のフォロワー数などの時点の値と X の月ごとの投稿の数は get_media_stats。数え方・掲載の方針・訂正の窓口などサイトの「このサイトについて」の中身は get_rules。
 統計・一覧に条件に合う値が無い時は、推測や別の統計の値で補わず、確認できていない旨を回答してください。計算した値（computed・value_is_computed）を伝える際は、計算した値であることと式・材料（computed.note）を添えてください。
@@ -790,6 +790,23 @@ def minutes_status(note: str | None, has_text: bool) -> str:
     return f"未掲載（{m.group(1)} 時点）" if m else "原文なし"
 
 
+def fix_decided(i: dict) -> dict:
+    """議決の日が 1 つに決まらない議決（会議録・結果のページが未公開）は、decided_on を空にして、幅の文 decided_text を返す（12/29 B48）"""
+    first, words = i.pop("decided_from"), i.pop("decided_words")
+    if first != i["decided_on"]:
+        i["decided_on"], i["decided_text"] = None, words
+    return i
+
+
+def newsletters_by_session(c: sqlite3.Connection, sids: list[str]) -> dict[str, dict]:
+    """会期 → その会期の議決・一般質問の要旨を載せた区議会だより（号・発行日・出典。PDF の URL は sources。12/29 B48）"""
+    ids = sorted({s for s in sids if s})
+    if not ids:
+        return {}
+    return {r.pop("sid"): r for r in rows(c, f"""SELECT ss.id AS sid, n.number, n.published_on, n.source_id FROM session ss JOIN newsletter n ON n.id = ss.newsletter_id
+                                                  WHERE ss.id IN ({','.join('?' * len(ids))})""", ids)}
+
+
 def term_start_of(c: sqlite3.Connection, pid: str) -> str | None:
     ts = rows(c, "SELECT start_earliest, is_ongoing FROM term WHERE person_id = ? ORDER BY start_earliest", [pid])
     if not ts:
@@ -882,7 +899,7 @@ def get_member_speeches(
                    CASE WHEN s.kind IN ({gk}) THEN '一般質問' ELSE '委員会の質疑' END AS category,
                    COALESCE(o.name, s.org_label_at_time) AS faction_at_time,
                    (SELECT r.text FROM speech_remark r WHERE r.speech_id = s.id ORDER BY r.seq LIMIT 1) AS first_remark,
-                   COALESCE(s.minutes_url, m.minutes_url) AS minutes_url, s.summary_url, s.source_id, s.note AS speech_note
+                   COALESCE(s.minutes_url, m.minutes_url) AS minutes_url, s.summary_url, s.source_id, s.note AS speech_note, m.session_id AS sid
               FROM {frm}
              WHERE {w}
              ORDER BY m.held_on DESC, s.order_in_day DESC, s.id DESC
@@ -890,7 +907,11 @@ def get_member_speeches(
         ids = [i["speech_id"] for i in items]
         tps = rows(c, f"SELECT speech_id, topic FROM speech_topic WHERE speech_id IN ({','.join('?' * len(ids))}) "
                       "ORDER BY speech_id, seq", ids) if ids else []
+        nls = newsletters_by_session(c, [i["sid"] for i in items if i["category"] == "一般質問"])
     for i in items:
+        sid = i.pop("sid")
+        if i["category"] == "一般質問":
+            i["newsletter"] = nls.get(sid)
         i["topics"] = [t["topic"] for t in tps if t["speech_id"] == i["speech_id"]]
         t = re.sub(r"\s+", " ", i.pop("first_remark") or "").strip()
         i["opening"] = (t[:OPENING_CHARS] + ("…" if len(t) > OPENING_CHARS else "")) or None
@@ -900,7 +921,8 @@ def get_member_speeches(
                     "items": items, "paging": paging(limit, offset, len(items), total)},
                    past + [NOTE_SPEECH_COUNT, NOTE_PROCEDURAL,
                     "topics は一般質問・代表質問の項目（区議会の本会議の結果の「主な質問項目」、結果が未掲載の会期は質問事項の一覧の文言）、opening は会議録の最初の発言の冒頭です。全文は get_speech で確認してください。"
-                    "minutes_status が「未掲載」のものは会議録がまだ無く、質問の日と項目だけを掲載しています（opening は空）。",
+                    "minutes_status が「未掲載」のものは会議録がまだ無く、質問の日と項目だけを掲載しています（opening は空）。"
+                    "newsletter は、一般質問の要旨（区議会の記載）を載せた区議会だよりの号です（本サイトは要旨を転載していません）。",
                     NOTE_SPEECH])
 
 
@@ -1054,13 +1076,15 @@ def search_bills(
             SELECT b.id AS bill_id, b.number, b.kind, b.submitter, b.title, s.name AS session,
                    (SELECT d.result FROM decision d WHERE d.bill_id = b.id ORDER BY d.decided_latest DESC LIMIT 1) AS result,
                    (SELECT d.decided_latest FROM decision d WHERE d.bill_id = b.id ORDER BY d.decided_latest DESC LIMIT 1) AS decided_on,
+                   (SELECT d.decided_earliest FROM decision d WHERE d.bill_id = b.id ORDER BY d.decided_latest DESC LIMIT 1) AS decided_from,
+                   (SELECT d.decided_text FROM decision d WHERE d.bill_id = b.id ORDER BY d.decided_latest DESC LIMIT 1) AS decided_words,
                    (SELECT min(d.is_unanimous) FROM decision d WHERE d.bill_id = b.id) AS is_unanimous,
                    b.source_id
               FROM bill b JOIN session s ON s.id = b.session_id
              WHERE {w}
              ORDER BY s.start_date DESC, b.id DESC
              LIMIT ? OFFSET ?""", args + [limit, offset])
-    return respond({"items": items, "paging": paging(limit, offset, len(items), total)})
+    return respond({"items": [fix_decided(i) for i in items], "paging": paging(limit, offset, len(items), total)})
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -1072,7 +1096,8 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
                             FROM bill b JOIN session s ON s.id = b.session_id WHERE b.id = ?""", [bid])
         if not bill:
             raise ToolError(f"該当する議案がありません: {bid}")
-        ss = c.execute("SELECT s.results_status, s.results_checked_on FROM bill b JOIN session s ON s.id = b.session_id WHERE b.id = ?", [bid]).fetchone()
+        ss = c.execute("SELECT s.results_status, s.results_checked_on, s.id FROM bill b JOIN session s ON s.id = b.session_id WHERE b.id = ?", [bid]).fetchone()
+        bill[0]["newsletter"] = newsletters_by_session(c, [ss[2]]).get(ss[2])   # この会期を載せた区議会だより（12/29 B48）
         decs = rows(c, """SELECT d.id AS decision_id, m.name AS meeting, m.held_on, d.decided_earliest, d.decided_latest, d.decided_text,
                                  d.decided_estimated, d.result, d.is_unanimous, d.ballot, d.yes_count, d.no_count, d.vote_text,
                                  m.minutes_url, d.source_id
@@ -1114,7 +1139,7 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
         body["petition"] = pet
     notes = [NOTE_VOTE] + ([NOTE_PETITION, NOTE_PETITION_QUOTE] if pet else [])
     if ss[0] != "取得済み":
-        notes.append(f"{bill[0]['session']}の議決は、区議会の議決結果のページが未公開のため、掲載していません（{ss[1] or ''} 時点）。")
+        notes.append(f"{bill[0]['session']}は、区議会の議決結果のページが未公開のため（{ss[1] or ''} 時点）、区議会だより（newsletter）の「議案の審議結果」の表から掲載しています。要旨は短くまとめた文です。")
     if any(f.get("reasons") for d in decs for f in d["faction_votes"]):
         notes.append("faction_votes の reasons は会派の反対の理由の記録（会議録・会派の議員の公式サイトなど）です。" + NOTE_X_NOTE)
     if any(d.get("faction_stances") for d in decs):
@@ -1139,7 +1164,7 @@ def get_member_votes(
     with _Query() as c:
         check_member(c, pid)
         allv = rows(c, """SELECT v.decision_id, d.bill_id, b.title, b.kind AS bill_kind, d.result, d.is_unanimous,
-                                 d.decided_latest AS decided_on, v.display_text, v.choice, v.basis, v.derived_from, v.certainty,
+                                 d.decided_latest AS decided_on, d.decided_earliest AS decided_from, d.decided_text AS decided_words, v.display_text, v.choice, v.basis, v.derived_from, v.certainty,
                                  COALESCE(v.source_id, d.source_id) AS source_id
                             FROM v_person_vote v JOIN decision d ON d.id = v.decision_id JOIN bill b ON b.id = d.bill_id
                            WHERE v.person_id = ?
@@ -1153,7 +1178,7 @@ def get_member_votes(
     summary: dict[str, int] = {}
     for v in sel:
         summary[v["display_text"]] = summary.get(v["display_text"], 0) + 1
-    items = sel[offset:offset + limit]
+    items = [fix_decided(v) for v in sel[offset:offset + limit]]
     return respond({"person_id": pid, "honkaigi_attendance": attendance, "summary_by_display_text": summary, "items": items,
                     "paging": paging(limit, offset, len(items), len(sel))}, past + [NOTE_VOTE, NOTE_HONKAIGI])
 
@@ -1879,7 +1904,7 @@ NOTE_ORG = ("会派は区議会の会派、政党は議員の党籍の記録で�
             "出典ごとの書き方は aliases です。")
 NOTE_ORG_STANCE = ("stances は予算・決算特別委員会での会派の態度表明（会期・対象・賛否・読み上げた議員）で、summary は区議会の本会議の結果のページに載った"
                    "態度表明の要旨（区議会の記載のまま。本サイトのデータのライセンスの対象外）です。")
-NOTE_ORG_OPPOSED = ("items は、この会派が会派として反対した議決（区議会の本会議の結果の会派別の賛否）の一覧（新しい順）です。"
+NOTE_ORG_OPPOSED = ("items は、この会派が会派として反対した議決（区議会の本会議の結果の会派別の賛否。令和8年第四回定例会は区議会だよりの表）の一覧（新しい順）です。"
                     "reasons は反対の理由の記録（会議録・会派の議員の公式サイトなど）で、記録の無い議決は空です。賛否の全体は get_bill_votes で参照できます。")
 
 
@@ -1970,13 +1995,14 @@ def get_orgs(
                               WHERE fs.org_id = ? ORDER BY ss.start_date, fs.id""", [oid])
         votes = {r["choice"]: r["n"] for r in rows(c, "SELECT choice, count(*) AS n FROM faction_vote WHERE org_id = ? GROUP BY choice ORDER BY n DESC", [oid])}
         total = c.execute("SELECT count(*) FROM v_faction_opposed WHERE org_id = ?", [oid]).fetchone()[0]
-        items = rows(c, """SELECT fo.decision_id, fo.bill_id, fo.title, fo.result, d.decided_latest AS decided_on, fo.label_at_time, fo.source_id,
+        items = rows(c, """SELECT fo.decision_id, fo.bill_id, fo.title, fo.result, d.decided_latest AS decided_on, d.decided_earliest AS decided_from, d.decided_text AS decided_words, fo.label_at_time, fo.source_id,
                                   (SELECT fv.id FROM faction_vote fv WHERE fv.decision_id = fo.decision_id AND fv.org_id = fo.org_id AND fv.choice = '反対' LIMIT 1) AS fv_id
                              FROM v_faction_opposed fo JOIN decision d ON d.id = fo.decision_id
                             WHERE fo.org_id = ? ORDER BY d.decided_latest DESC, fo.decision_id DESC LIMIT ? OFFSET ?""", [oid, limit, offset])
         why = fact_notes(c, "faction_vote", [i["fv_id"] for i in items if i["fv_id"]], ("理由",))
         for i in items:
             i["reasons"] = why.get(i.pop("fv_id"), [])
+            fix_decided(i)
         n_exp = c.execute("SELECT count(*) FROM expense_report WHERE org_id = ?", [oid]).fetchone()[0]
     body = {"org": {**org, "aliases": aliases, "lineage": lineage, "members": mem, "stances": stances,
                     "faction_vote_counts": votes, "expense_reports": n_exp},
@@ -2169,17 +2195,32 @@ def get_meetings(
 
 @mcp.tool(annotations=READ_ONLY)
 def get_sessions(
-    year: Annotated[int | None, Field(ge=2000, le=2100, description="会期の年（例 2025）")] = None,
+    year: Annotated[int | None, Field(ge=2000, le=2100, description="会期の年（例 2025）。newsletters の時は発行の年")] = None,
+    newsletters: Annotated[bool, Field(description="会期の代わりに、区議会だより（区議会の広報紙）の号の一覧（2010年の第194号から）を返す")] = False,
     limit: Limit = 50,
     offset: Offset = 0,
 ) -> dict[str, Any]:
-    """区議会の会期（定例会・臨時会。新しい順）：期間・議決の結果の公開の状況・議案と議決・会議・態度表明の数。session_id は get_meetings の絞り込みに使う"""
+    """区議会の会期（定例会・臨時会。新しい順）：期間・議決の結果の公開の状況・議案と議決・会議・態度表明の数・その会期を載せた区議会だよりの号。session_id は get_meetings の絞り込みに使う。
+    newsletters=true で、区議会だよりの号の一覧（号・発行日・載っている会期。PDF の URL は sources）"""
+    if newsletters:
+        where, args = ("n.published_on LIKE ?", [f"{year}-%"]) if year else ("1 = 1", [])
+        with _Query() as c:
+            total = c.execute(f"SELECT count(*) FROM newsletter n WHERE {where}", args).fetchone()[0]
+            items = rows(c, f"SELECT n.id AS newsletter_id, n.number, n.session_label, n.published_on, n.source_id FROM newsletter n WHERE {where} "
+                            "ORDER BY n.number DESC LIMIT ? OFFSET ?", args + [limit, offset])
+            ses = rows(c, "SELECT id AS session_id, name, newsletter_id FROM session WHERE newsletter_id IS NOT NULL ORDER BY start_date")
+        for i in items:
+            nid = i.pop("newsletter_id")
+            i["sessions"] = [{k: v for k, v in s.items() if k != "newsletter_id"} for s in ses if s["newsletter_id"] == nid]
+        return respond({"filter": {"year": year, "newsletters": True}, "items": items, "paging": paging(limit, offset, len(items), total)},
+                       ["区議会だよりは中央区議会の広報紙です。published_on は紙面の発行日で、発行日より前に公開される号があります。sessions は、その号が議決・一般質問を載せている会期です"
+                        "（議案・質問の収集の範囲は2019年5月からのため、それより前の号は空です）。"])
     where, args = ("ss.year = ?", [year]) if year else ("1 = 1", [])
     with _Query() as c:
         total = c.execute(f"SELECT count(*) FROM session ss WHERE {where}", args).fetchone()[0]
         items = rows(c, f"""
             SELECT ss.id AS session_id, ss.name, ss.year, ss.kind, ss.number, ss.start_date, ss.end_date,
-                   ss.results_status = '取得済み' AS results_published, ss.results_checked_on,
+                   ss.results_status = '取得済み' AS results_published, ss.results_checked_on, ss.decisions_loaded,
                    (SELECT count(*) FROM bill b WHERE b.session_id = ss.id) AS bills,
                    (SELECT count(*) FROM decision d JOIN bill b ON b.id = d.bill_id WHERE b.session_id = ss.id) AS decisions,
                    (SELECT count(*) FROM meeting m WHERE m.session_id = ss.id) AS meetings,
@@ -2187,14 +2228,19 @@ def get_sessions(
                    ss.source_id
               FROM session ss WHERE {where}
              ORDER BY ss.start_date DESC, ss.id DESC LIMIT ? OFFSET ?""", args + [limit, offset])
-    notes = ["results_published が false の会期は、区議会の議決結果のページが未公開で、議決を掲載していません（results_checked_on の時点）。"
+        nls = newsletters_by_session(c, [i["session_id"] for i in items])
+    notes = ["results_published が false の会期は、区議会の議決結果のページが未公開です（results_checked_on の時点）。newsletter はその会期の議決・一般質問の要旨を載せた区議会だよりの号です。"
              "bills・decisions はその会期の議案と議決の数（議案の一覧は search_bills の year）、meetings はその会期の会議の数（閉会中の委員会はその前の会期に数えています）、"
              "faction_stances は予算・決算特別委員会での会派の態度表明の数（get_orgs）です。"]
     for i in items:
         i["results_published"] = bool(i["results_published"])
+        i["newsletter"] = nls.get(i["session_id"])
     unpub = [i for i in items if not i["results_published"]]
     for u in unpub:
-        notes.append(f"{u['name']}の議決は、区議会の議決結果のページが未公開のため、掲載していません（{u['results_checked_on'] or ''} 時点）。")
+        notes.append(f"{u['name']}の議決は、区議会の議決結果のページが未公開のため（{u['results_checked_on'] or ''} 時点）、"
+                     + ("区議会だよりの「議案の審議結果」の表から掲載しています。" if u["decisions_loaded"] == "全部" else "掲載していません。"))
+    for i in items:
+        i.pop("decisions_loaded")
     return respond({"filter": {"year": year}, "items": items, "paging": paging(limit, offset, len(items), total)}, notes)
 
 
@@ -2524,7 +2570,7 @@ ABOUT_SECTIONS: list[tuple[str, list[str]]] = [
         "推薦：2019年の選挙公報の候補者の欄の記載です。政党の発表ではありません。",
         "区長と区長選挙の候補者は、議員の一覧・人数には含めていません。"]),
     ("データの収集（収集元と主な内容）", [
-        "中央区議会ホームページ（会議録を含む）：議員名簿、会派、委員会、議決結果と会派別の賛否、請願の件名と審査結果、一般質問、会議録（質問・答弁の原文、出欠、請願の紹介議員、区長の所信表明）、政務活動費の収支報告書",
+        "中央区議会ホームページ（会議録を含む）：議員名簿、会派、委員会、議決結果と会派別の賛否、請願の件名と審査結果、一般質問、区議会だより（号の一覧、令和8年第四回定例会の議案と会派別の賛否、会派の幹事長）、会議録（質問・答弁の原文、出欠、請願の紹介議員、区長の所信表明）、政務活動費の収支報告書",
         "中央区議会ホームページ（議員名簿）：議員の写真",
         "中央区選挙管理委員会（中央区ホームページ）：2027年の選挙の日程、選挙結果、選挙の記録、選挙公報（公約の原文）",
         "中央区ホームページ・中央区オープンデータ：人口・交通・施設・防災・財政の統計、施設の一覧、区長の就任あいさつ・交際費・海外出張、基本計画・予算（案）・行政評価",

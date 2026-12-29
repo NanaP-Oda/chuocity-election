@@ -80,6 +80,7 @@ cand AS (      -- 会派の賛否がある議決 × その日にいたかもし�
     ON b.org_kind = '会派' AND b.s_poss <= d.d1 AND b.e_poss > d.d0
   WHERE NOT d.is_unanimous AND d.ballot = '通常'
     AND EXISTS (SELECT 1 FROM pub.faction_vote fv WHERE fv.decision_id = d.decision_id)
+    AND EXISTS (SELECT 1 FROM pub.v_term_bounds tb WHERE tb.person_id = b.person_id)   -- 任期の記録の無い元議員（会派の役職のためだけに所属の行がある人）には導出しない（2026-12-29 B48）
   GROUP BY d.decision_id, b.person_id, b.org_id          -- 同じ会派の行が2つあっても1つに数える
 ),
 per AS (

@@ -61,8 +61,8 @@ CSV は UTF-8（BOM つき）、改行は LF、空欄は「値が無い」。
 | `site.pledge_text.text` | 許諾した人の分だけ配る | 公約の原文のOSS再配布 | 本人の著作物。サイトには原文のまま載せる（削除の申し出があれば出典へのリンクだけにする）。OSS データには本人が再配布を許諾した分だけ入れる。データのライセンスの対象外 | pledge_source の source_id（→ source.url）・url・page・locator |
 | `pub.activity_participant.self_framing` | 配る（データのライセンスの対象外） |  | 本人の著作物からの引用（本人のサイト・ブログから。X の投稿の本文は引用しない）。データのライセンスの対象外 | activity_participant.source_id → source.url |
 | `pub.activity_report.quote` | 配る（データのライセンスの対象外） |  | 本人の著作物からの引用（本人のサイト・ブログから。X の投稿の本文は引用しない）。データのライセンスの対象外 | activity_report.source_id → source.url（その投稿） |
-| `pub.bill.summary` | 配る（データのライセンスの対象外） |  | 中央区議会「本会議の結果」の記載のまま。念のためデータのライセンスの対象外とする | bill.source_id → source.url |
-| `pub.decision.vote_text` | 配る（データのライセンスの対象外） |  | 中央区議会「本会議の結果」の記載のまま。念のためデータのライセンスの対象外とする | decision.source_id → source.url |
+| `pub.bill.summary` | 配る（データのライセンスの対象外） |  | 中央区議会「本会議の結果」の記載のまま（令和8年第四回定例会の分は、区議会だより 第278号の説明を短くまとめた文）。念のためデータのライセンスの対象外とする | bill.source_id → source.url |
+| `pub.decision.vote_text` | 配る（データのライセンスの対象外） |  | 中央区議会「本会議の結果」の記載のまま（令和8年第四回定例会の分は、区議会だより 第278号の表を文に直した物）。念のためデータのライセンスの対象外とする | decision.source_id → source.url |
 | `pub.media_collection.method` | 配らない（取り方） |  | 出典・投稿の一覧をどう取ったかの記録。配布データと公開用 SQLite には含めない（列ごと除く） | source.url（出典そのもの） |
 | `pub.petition_introducer.quote` | 配らない（出典から取れる） |  | 会議録の原文（各発言者の著作物）。サイト・MCP では著作権法40条1項により表示するが、配布データには含めない（空欄） | petition_introducer.speech_id → speech.minutes_url（会議録のその箇所）・source_id → source.url |
 | `pub.pledge_followup.self_assessment` | 配る（データのライセンスの対象外） |  | 中央区の行政評価の文書からの短い引用。データのライセンスの対象外 | pledge_followup.source_id → source.url |

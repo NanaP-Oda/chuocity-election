@@ -14,6 +14,7 @@
        search.json             ブラウザの中の検索に使う索引（議員名・会派・議案名）
        kihon.json              中央区の基本情報 › 人口・暮らし（pub.stat_value の分野「人口」「暮らし」の値と出典。割合・順位は部品が計算する）
        petitions.json          請願の一覧と、会議録で紹介議員として言及された議員（取消しは出さない。12/15）
+       dayori.json             区議会だよりの号の一覧（pub.newsletter。12/29 B48）
        candidates.json         立候補予定者（政党の公式の発表だけ）と政党ごとの発表の状況（12/15）
        kucho.json              中央区長：2027年の区長選の日程・今の区長の任期の記録・過去の区長選挙の結果（12/18 B15）
        kihon/<分野>.json       中央区の基本情報のほかの分野（分野ごとの書き出しの道具 tools/kihon_<分野>.py。1分野1ページ）
@@ -135,9 +136,10 @@ def place_photo(person: dict, idx: dict, log: list):
 def build_bills(db, members):
     cur = {m["id"]: m for m in members}
     rows = db.q("""select d.*, b.id b_id, b.number, b.kind bill_kind, b.submitter, b.title, b.summary, b.source_id b_source_id,
-                          ss.name session_name, ss.start_date ss_start, m.name meeting_name, m.minutes_url
+                          ss.name session_name, ss.start_date ss_start, m.name meeting_name, m.minutes_url, nl.number nl_number, nl.source_id nl_source_id, ns.url nl_url
                    from pub.decision d join pub.bill b on b.id=d.bill_id
                    left join pub.session ss on ss.id=b.session_id left join pub.meeting m on m.id=d.meeting_id
+                   left join pub.newsletter nl on nl.id=ss.newsletter_id left join pub.source ns on ns.id=nl.source_id
                    order by coalesce(d.decided_earliest, d.decided_latest, ss.start_date), d.id""")
     fv = defaultdict(list)
     for r in db.q("""select fv.*, o.name org_name, o.short_name from pub.faction_vote fv join pub.org o on o.id=fv.org_id
@@ -179,6 +181,8 @@ def build_bills(db, members):
             "result": d["result"], "unanimous": d["is_unanimous"], "ballot": d["ballot"],
             "yes_count": d["yes_count"], "no_count": d["no_count"], "vote_text": d["vote_text"],
             "meeting": d["meeting_name"], "minutes_url": d["minutes_url"],
+            # この会期を載せた区議会だより（12/29 B48）。from_newsletter は、議案・賛否の出典が区議会だよりの物（結果のページが未公開の会期）
+            "newsletter": pj.newsletter_of(d), "from_newsletter": d["source_id"] == d["nl_source_id"],
             "source_ids": S(d["source_id"], d["b_source_id"], *fs_dec[d["id"]]),
             # 会派は正式名（org.name）で出す。略称・出典の書き方（short_name・label_at_time）は絞り込みの文字にだけ使う
             "factions": [{"name": f["org_name"], "org": f["org_name"],
@@ -194,12 +198,23 @@ def build_bills(db, members):
                          "retrieved_on": iso(s["retrieved_on"]), "archive_url": s["archive_url"],
                          "x_post": pj.is_x_source(s)} for s in srcs}
     lic = {(l["schema_name"], l["table_name"], l["column_name"]): l["license_note"] for l in db.q("select * from pub.column_license")}
-    unpublished = db.q("select name, results_checked_on from pub.session where results_status <> '取得済み' order by start_date nulls last")
+    unpublished = db.q("select name, results_checked_on from pub.session where decisions_loaded = 'なし' order by start_date nulls last")
     return {
         "bills": bills, "sources": sources,
         "licenses": {"bill_summary": lic.get(("pub", "bill", "summary")), "decision_vote_text": lic.get(("pub", "decision", "vote_text"))},
         "unpublished_sessions": [{"name": u["name"], "checked_on": iso(u["results_checked_on"])} for u in unpublished],
     }
+
+
+# ------------------------------------------------------------------ 区議会だより（12/29 B48）
+def build_dayori(db):
+    """区議会だよりの号の一覧（新しい順）。会期につながる号はその会期の名前、2019年5月より前の号は号の名前（末尾の「号」を除く）"""
+    ses = defaultdict(list)
+    for r in db.q("select newsletter_id, name from pub.session where newsletter_id is not null order by start_date"):
+        ses[r["newsletter_id"]].append(r["name"])
+    return {"issues": [{"number": r["number"], "published_on": iso(r["published_on"]), "url": r["url"],
+                        "sessions": ses.get(r["id"]) or [r["session_label"].removesuffix("号")]}
+                       for r in db.q("select n.*, s.url from pub.newsletter n join pub.source s on s.id=n.source_id order by n.number desc")]}
 
 
 # ------------------------------------------------------------------ 算出方法（「このサイトについて」の節）
@@ -710,6 +725,7 @@ def main():
         dump(DIST / "data" / "kihon" / f"{key}.json", add_licenses(db, mod.build(db)))
     petitions = build_petitions(db, members)
     dump(DIST / "data" / "petitions.json", petitions)
+    dump(DIST / "data" / "dayori.json", build_dayori(db))
     candidates = build_candidates(db, members)
     dump(DIST / "data" / "candidates.json", candidates)
     for c in candidates["candidates"]:   # 現職でない立候補予定者のページ（12/28 B41）

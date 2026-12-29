@@ -1,4 +1,4 @@
-import { esc, href, join, n, ymd, notesList } from "./util.js";
+import { billNote, esc, href, join, n, ymd, notesList } from "./util.js";
 import { Breadcrumb } from "./SiteHeader.js";
 import { SourceLink, UrlLink } from "./SourceLink.js";
 import { DataTable } from "./DataTable.js";
@@ -17,6 +17,12 @@ export const billYear = (b) => Number(String(b.date_sort ?? "").slice(0, 4)) || 
 export function BillsPage({ bills: B, year = null }) {
   const list = [...B.bills].filter((b) => !year || billYear(b) === year).reverse(); // 新しい順
   const split = list.filter((b) => !b.unanimous).length;
+  const sessions = [...new Map(list.map((b) => [b.session, b])).values()];   // 会期ごとに 1 つ（新しい順）
+  const fromNl = sessions.filter((b) => b.from_newsletter).map((b) => ({ session: b.session, number: b.newsletter.number }));
+  // 区議会だより（12/29 B48）：年のページは会期ごとの号、全部のページは号の一覧へ
+  const dayori = year
+    ? `区議会だより：${join(sessions.filter((b) => b.newsletter), (b, i) => `${i ? "、" : ""}<a href="${esc(b.newsletter.url)}" target="_blank" rel="noopener">${esc(b.session)}（第${b.newsletter.number}号）</a>`)}`
+    : `<a href="${href("dayori/index.html")}">区議会だよりの一覧</a>`;
   const rows = list.map((b) => [
     esc(b.date_uncertain ? "会期中（日は未確認）" : ymd(b.date_sort)),
     `<a href="${href(`gian/${b.id}.html`)}">${esc(b.title)}</a><div class="cell-note">${esc(b.session ?? "")}${b.number ? `・${esc(b.number)}` : ""}</div>`,
@@ -37,6 +43,7 @@ ${year ? Breadcrumb("中央区議会情報", ["議案の賛否", "gian/index.htm
   <div class="section__h"><h1>議案の賛否${year ? `（${year}年）` : ""}</h1></div>
   <p class="section__lead">本会議で議決した ${n(list.length)}件（${esc(ymd(list[list.length - 1]?.date_sort))}〜${esc(ymd(list[0]?.date_sort))}）。全会一致でなかったのは ${n(split)}件です。議案名を選択すると、会派ごとの賛否と、現職議員ごとの賛否を表示します。</p>
   <p class="cap">${BASIS_NOTE()}</p>
+  <p class="cap">${dayori}</p>
   <form class="search search--inline" role="search" data-filter="bills">
     <label class="search__label" for="bq">議案名・番号・会期・会派で絞り込む</label>
     <input id="bq" class="search__input" type="search" autocomplete="off" placeholder="例：補正予算／請願／参政党">
@@ -47,7 +54,7 @@ ${year ? Breadcrumb("中央区議会情報", ["議案の賛否", "gian/index.htm
   ${table}
   ${notesList([
     ...B.unpublished_sessions.map((u) => `${u.name}の議決は、区議会の議決結果のページが未公開のため、掲載していません（${u.checked_on ?? ""} 時点）。`),
-    "議案の要旨・議決の記録は、中央区議会「本会議の結果」の記載のとおりです。",
+    billNote(fromNl),
   ])}
 </section>
 </main>`;
@@ -62,7 +69,7 @@ export function BillPage({ bill: b, bills: B, members }) {
     columns: [{ label: "項目", cls: "nw" }, { label: "内容" }],
     rows: [
       ["議案", `${esc(b.title)}${b.number ? `<div class="cell-note">${esc(b.number)}・${esc(b.kind)}${b.submitter ? `・提出：${esc(b.submitter)}` : ""}</div>` : ""}`],
-      ["会期", esc(b.session ?? "—")],
+      ["会期", `${esc(b.session ?? "—")}${b.newsletter ? UrlLink(b.newsletter.url, `区議会だより 第${b.newsletter.number}号`) : ""}`],
       ["議決の日", `${esc(ymd(b.date))}${b.date_estimated ? `<span class="tag">（推定）</span>` : ""}${b.meeting ? `<div class="cell-note">${esc(b.meeting)}</div>` : ""}`],
       ["結果", `<b>${esc(b.result)}</b>${b.unanimous ? "（全会一致）" : ""}${b.ballot && b.ballot !== "通常" ? `<div class="cell-note">${esc(b.ballot)}</div>` : ""}${b.yes_count != null ? `<div class="cell-note">賛成 ${n(b.yes_count)}・反対 ${n(b.no_count)}</div>` : ""}`],
       ...(b.summary ? [["要旨", esc(b.summary)]] : []),
@@ -100,7 +107,7 @@ ${Breadcrumb("中央区議会情報", ["議案の賛否", "gian/index.html"], b.
   <h3>現職議員ごとの賛否</h3>
   <p class="cap">現職議員のうち、この議決の際に在職していなかった議員は掲載していません。${BASIS_NOTE()}</p>
   ${persons}
-  ${notesList(["議案の要旨・議決の記録は、中央区議会「本会議の結果」の記載のとおりです。"])}
+  ${notesList([b.from_newsletter ? `議決の記録と会派ごとの賛否は「区議会だより」第${b.newsletter.number}号の表によります。${b.summary ? "要旨は短くまとめています。" : ""}` : billNote()])}
 </section>
 </main>`;
 }
