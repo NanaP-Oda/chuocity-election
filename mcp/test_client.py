@@ -272,6 +272,14 @@ CALLS = [
     ("get_meetings", {"person_id": "P0001", "limit": 3}),
     ("get_meetings", {"committee_id": "CM0001", "date_from": "2025-01-01", "limit": 3}),
     ("get_sessions", {}),
+    # 12/29 B49：区議会だよりの第2段（無所属の賛否・改革の会・出典の号の面・会派の態度の要旨・会派の役職の幅）
+    ("get_bill_votes", {"bill_id": "B000091"}),
+    ("get_bill_votes", {"bill_id": "B000794"}),
+    ("get_bill_votes", {"bill_id": "B000223"}),
+    ("get_orgs", {"org_id": "O0049", "limit": 3}),
+    ("get_orgs", {"org_id": "O0014", "limit": 3}),
+    ("get_orgs", {"org_id": "O0011", "limit": 3}),
+    ("get_member", {"person_id": "P0004"}),
     # 12/29 B48：区議会だより・令和8年第四回定例会・会派の幹事長
     ("get_sessions", {"newsletters": True, "limit": 50}),
     ("get_sessions", {"newsletters": True, "year": 2027}),
@@ -708,13 +716,27 @@ EXPECT = {
     ("search_bills", "指定管理者"): lambda b: ([(i["title"], i["decided_on"]) for i in b["items"] if i["session"] == "令和8年第四回定例会"]
                                             == [("指定管理者の指定について（区立図書館）", "2026-12-02"), ("指定管理者の指定について（区立敬老館）", None), ("指定管理者の指定について（区立日本橋公会堂）", "2026-12-02")]
                                             and next(i for i in b["items"] if "敬老館" in i["title"])["decided_text"] == "2026年11月27日か12月2日の本会議"),
+    # 12/29 B49
+    ("get_bill_votes", "B000091"): lambda b: ([(f["faction"], f["choice"]) for f in b["decisions"][0]["faction_votes"] if f["org_id"] == "O0049"] == [("無所属", "賛成")]
+                                              and [v["display_text"] for v in b["decisions"][0]["member_votes"] if v["person_id"] == "P0004"] == ["賛成"]
+                                              and [(x["locator"], x["note"]) for x in b["decisions"][0]["source_details"] if x["source_id"] == "S013816"] == [("6面", "会派ごとの賛否が同じ")]
+                                              and any(s["url"].endswith("/dayori/files/241kugikai.pdf") for s in b["sources"])),
+    ("get_bill_votes", "B000794"): lambda b: (b["decisions"][0]["result"] == "原案可決" and [f["choice"] for f in b["decisions"][0]["faction_votes"] if f["org_id"] == "O0037"] == ["賛成"]
+                                              and [v["display_text"] for v in b["decisions"][0]["member_votes"] if v["person_id"] == "P0030"] == ["賛成"]
+                                              and any("結果は「原案同意」と書かれている" in (x["note"] or "") for x in b["decisions"][0]["source_details"])),
+    ("get_bill_votes", "B000223"): lambda b: b["bill"]["summary"] == "※「決算審査のあらまし」を参照",
+    ("get_orgs", "O0049"): lambda b: (b["org"]["name"] == "無所属" and [m["person_id"] for m in b["org"]["members"]] == ["P0004"] and b["org"]["faction_vote_counts"] == {"賛成": 18}
+                                      and len(b["org"]["stances"]) == 1 and b["org"]["stances"][0]["summary_is_paraphrase"] and any("会派に入っていない議員 1 人の書き方" in n for n in b["notes"])),
+    ("get_orgs", "O0014"): lambda b: [(s["subject"], s["stance"], s.get("summary_is_paraphrase", False)) for s in b["org"]["stances"]] == [("平成30年度各会計決算", "賛成", True), ("令和5年度一般会計予算", "賛成", False)],
+    ("get_orgs", "O0011"): lambda b: b["org"]["name"] == "中央区議会国民民主党" and [a["alias"] for a in b["org"]["aliases"]] == ["国民民主党"],
+    ("get_member", "P0004"): lambda b: [(a["org_name"], [r["title"] for r in a["roles"]]) for a in b["member"]["affiliations"] if a["org_kind"] == "会派"][:1] == [("無所属", ["幹事長"])],
     ("get_bill_votes", "B000807"): lambda b: (sorted(f["faction"] for f in b["decisions"][0]["faction_votes"] if f["choice"] == "反対") == ["中央区議会改革の会", "日本共産党中央区議会議員団"]
                                               and len(b["decisions"][0]["faction_votes"]) == 10 and {v["person_id"] for v in b["decisions"][0]["member_votes"] if v["choice"] == "反対"} == {"P0008", "P0011", "P0030"}
                                               and len(b["decisions"][0]["member_votes"]) == 27 and b["bill"]["newsletter"]["number"] == 278 and any("要旨は短くまとめた文です" in n for n in b["notes"])),
     ("get_bill_votes", "B000810"): lambda b: (b["bill"]["submitter"] == "議員" and b["decisions"][0]["is_unanimous"] and not b["decisions"][0]["faction_votes"]
                                               and {v["display_text"] for v in b["decisions"][0]["member_votes"]} == {"全会一致（出席未確認）"}),
     ("get_orgs", "O0002"): lambda b: ({m["person_id"]: [r["title"] for r in m["roles"]] for m in b["org"]["members"]}
-                                      == {"P0001": ["幹事長"], "P0002": ["政務調査会長"], "P0005": ["政調会長", "政務調査会長", "副幹事長"], "P0006": ["相談役", "幹事長", "副幹事長"], "P0007": ["幹事長"],
+                                      == {"P0001": ["幹事長"], "P0002": ["政務調査会長"], "P0005": ["政調会長", "政務調査会長", "副幹事長"], "P0006": ["相談役", "副幹事長", "幹事長", "副幹事長"], "P0007": ["幹事長"],
                                           "P0012": ["副政調会長", "副幹事長", "幹事長"], "P0021": ["副政調会長"]}),
     ("get_orgs", "O0008"): lambda b: next(m for m in b["org"]["members"] if m["person_id"] == "P0043")["roles"][0]["title"] == "幹事長",
     ("get_member", "P0007"): lambda b: (not b["member"]["is_incumbent"] and [(a["org_name"], a["roles"][0]["title"], a["roles"][0]["end"]) for a in b["member"]["affiliations"] if a["org_kind"] == "会派"]
@@ -740,9 +762,9 @@ EXPECT = {
                                              and "活動の日付・種類・要約と、投稿へのリンクを掲載します" in json.dumps(b["sections"], ensure_ascii=False)),
     ("get_rules", "出典を確認できた範囲"): lambda b: b["paging"]["total"] == 27 and len(b["items"]) == 27,
     ("get_rules", "分類のタグ"): lambda b: b["paging"]["total"] == 114,
-    ("get_rules", "訂正"): lambda b: b["paging"]["total"] == 7,
+    ("get_rules", "訂正"): lambda b: b["paging"]["total"] == 8,
     ("get_member", "P0001"): lambda b: (len(b["member"]["sanctions"]) == 1 and b["member"]["counts"]["meetings_attended"] == 396
-                                        and b["member"]["counts"]["meetings_absent"] == 5 and len(b["member"]["open_items"]) == 18
+                                        and b["member"]["counts"]["meetings_absent"] == 5 and len(b["member"]["open_items"]) == 17
                                         and any(a.get("facts") for a in b["member"]["affiliations"])
                                         and all("election_context" in c for c in b["member"]["candidacies"])),
     ("get_bill_votes", "B000002"): lambda b: any(f.get("reasons") for d in b["decisions"] for f in d["faction_votes"]),
@@ -803,7 +825,7 @@ TABLE_PROBES = {
     "election_precinct": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["precincts"]) == 21),
     "election_age_turnout": ("get_elections", {"year": 2019}, lambda b: len(b["elections"][0]["age_turnout"]) == 21),
     "endorsement": ("get_elections", {"election_id": "E2023"}, lambda b: _any(b["elections"][0]["candidates_list"], lambda x: x["endorsements"])),
-    "org": ("get_orgs", {"limit": 50}, lambda b: b["paging"]["total"] == 48),
+    "org": ("get_orgs", {"limit": 50}, lambda b: b["paging"]["total"] == 49),
     "org_alias": ("get_orgs", {"org_id": "O0027", "limit": 1}, lambda b: len(b["org"]["aliases"]) >= 1),
     "org_lineage": ("get_orgs", {"org_id": "O0005", "limit": 1}, lambda b: len(b["org"]["lineage"]) >= 1),
     "org_role": ("get_member", {"person_id": "P0016"}, lambda b: _any(b["member"]["affiliations"], lambda a: a["roles"])),
@@ -852,7 +874,7 @@ TABLE_PROBES = {
     "contact": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["contacts"]) >= 1),
     "external_id": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["external_ids"]) >= 1),
     "sanction": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["sanctions"]) == 1),
-    "open_item": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["open_items"]) == 18),
+    "open_item": ("get_member", {"person_id": "P0001"}, lambda b: len(b["member"]["open_items"]) == 17),
     "expense_report": ("get_expenses", {"limit": 1}, lambda b: b["paging"]["total"] == 129),
     "expense_item": ("get_expenses", {"person_id": "P0001", "limit": 1}, lambda b: bool(b["items"][0]["items"])),
     "rubric": ("get_rules", {"topic": "活動の数え方"}, lambda b: b["rubric"]["name"] == "活動の数え方"),

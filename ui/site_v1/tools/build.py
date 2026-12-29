@@ -151,7 +151,7 @@ def build_bills(db, members):
         pv[r["decision_id"]].append(r)
     fs_dec = defaultdict(list)
     for f in db.q("select * from pub.fact_source where target_table='decision' order by id"):
-        fs_dec[f["target_id"]].append(f["source_id"])
+        fs_dec[f["target_id"]].append(f)
     used = set()
 
     def S(*ids):
@@ -183,7 +183,9 @@ def build_bills(db, members):
             "meeting": d["meeting_name"], "minutes_url": d["minutes_url"],
             # この会期を載せた区議会だより（12/29 B48）。from_newsletter は、議案・賛否の出典が区議会だよりの物（結果のページが未公開の会期）
             "newsletter": pj.newsletter_of(d), "from_newsletter": d["source_id"] == d["nl_source_id"],
-            "source_ids": S(d["source_id"], d["b_source_id"], *fs_dec[d["id"]]),
+            "source_ids": S(d["source_id"], d["b_source_id"], *[f["source_id"] for f in fs_dec[d["id"]]]),
+            # 出典のバルーンに出す、その出典のどこに何が載っているか（区議会だよりの号の面など。12/29 B49）
+            "cites": {f["source_id"]: {"locator": f["locator"], "note": f["note"]} for f in fs_dec[d["id"]] if f["locator"] or f["note"]},
             # 会派は正式名（org.name）で出す。略称・出典の書き方（short_name・label_at_time）は絞り込みの文字にだけ使う
             "factions": [{"name": f["org_name"], "org": f["org_name"],
                           "choice": f["choice"], "note": f["note"], "source_ids": S(f["source_id"])} for f in fv[d["id"]]],

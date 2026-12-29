@@ -72,6 +72,35 @@ def when_text(earliest, latest, text):
     return None
 
 
+def term_text(r):
+    """会派の所属・役職の期間の短い書き方（月まで。12/29 B49）。資料で確かめられる期間を先に、日付の幅はかっこに：
+    「2023年5月〜2024年5月（長ければ2024年12月まで）」「2026年11月〜現在（早ければ2026年2月から）」。幅の終わりが推定の時は「推定で」。日と根拠は出典のバルーンに"""
+    s0, s1, e0, e1, on = r["start_earliest"], r["start_latest"], r["end_earliest"], r["end_latest"], r["is_ongoing"]
+    if not (s0 and s1 and (on or (e0 and e1))):
+        return None
+
+    def ym(d, near=None):
+        return f"{d.month}月" if near and near.year == d.year else f"{d.year}年{d.month}月"
+
+    def until(d):   # 期間は終わりの日を含まない。月の初めの日で終わる時は前の月まで
+        return d - timedelta(days=1) if d.day == 1 else d
+    head = ym(s1)
+    if on:
+        head += "〜現在"
+    else:
+        a = max(s1, until(e1) if e0 == e1 else e0)
+        if ym(a) != ym(s1):
+            head += "〜" + ym(a, s1)
+    early = None if ym(s0) == ym(s1) else ym(s0) + "から"
+    late = None if on or ym(until(e1)) == ym(a) else ym(until(e1)) + "まで"
+    we, wl = "推定で" if r["start_estimated"] else "早ければ", "推定で" if r["end_estimated"] else "長ければ"
+    if early and late:
+        ext = we + early + (late if we == wl else "、" + wl + late)
+    else:
+        ext = we + early if early else wl + late if late else ""
+    return head + (f"（{ext}）" if ext else "")
+
+
 def is_x_source(s):
     return s["publisher"] == "X" or re.match(r"https?://(x|twitter)\.com/", s["url"] or "") is not None
 
@@ -433,11 +462,11 @@ def factions_of(affs, roles_by_aff, fs_aff, fs_role, S):
         if a["org_kind"] != "会派":
             continue
         factions.append({
-            "name": a["org_name"],
+            "name": a["org_name"], "term": term_text(a),
             "start": when_text(a["start_earliest"], a["start_latest"], a["start_text"]),
             "end": None if a["is_ongoing"] else when_text(a["end_earliest"], a["end_latest"], a["end_text"]),
             "current": bool(a["is_ongoing"]), "certainty": a["certainty"], "note": a["note"],
-            "roles": [{"title": r["title"],
+            "roles": [{"title": r["title"], "term": term_text(r), "note": r["note"],
                        "start": when_text(r["start_earliest"], r["start_latest"], r["start_text"]),
                        "end": None if r["is_ongoing"] else when_text(r["end_earliest"], r["end_latest"], r["end_text"]),
                        "source_ids": S(r["source_id"], *fs_role[r["id"]])} for r in roles_by_aff[a["id"]]],

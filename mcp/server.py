@@ -807,6 +807,20 @@ def newsletters_by_session(c: sqlite3.Connection, sids: list[str]) -> dict[str, 
                                                   WHERE ss.id IN ({','.join('?' * len(ids))})""", ids)}
 
 
+def stance_sources(c: sqlite3.Connection, st: list[dict]) -> list[dict]:
+    """会派の態度の要旨が、区議会だよりの欄を短くまとめた文の時に、印とその出典を付ける（12/29 B49）"""
+    ids = [s["fs_id"] for s in st]
+    src: dict[str, list[str]] = {}
+    for r in rows(c, f"SELECT target_id, source_id FROM fact_source WHERE target_table = 'faction_stance' AND target_column = 'summary' "
+                     f"AND target_id IN ({','.join('?' * len(ids))}) ORDER BY id", ids) if ids else []:
+        src.setdefault(r["target_id"], []).append(r["source_id"])
+    for s in st:
+        got = src.get(s.pop("fs_id"))
+        if got:
+            s["summary_is_paraphrase"], s["summary_source_ids"] = True, got
+    return st
+
+
 def term_start_of(c: sqlite3.Connection, pid: str) -> str | None:
     ts = rows(c, "SELECT start_earliest, is_ongoing FROM term WHERE person_id = ? ORDER BY start_earliest", [pid])
     if not ts:
@@ -1119,11 +1133,14 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
             d["other_source_ids"] = [r["source_id"] for r in rows(c, """SELECT DISTINCT source_id FROM fact_source WHERE target_table = 'decision'
                                                                       AND target_id = ? AND source_id <> COALESCE(?, '') ORDER BY source_id""",
                                                                    [d["decision_id"], d["source_id"]])]
-            st = rows(c, """SELECT o.name AS faction, fs.org_id, fs.subject, fs.stance, fs.speaker_person_id, p.display_name AS speaker, fs.summary, fs.source_id
+            # それぞれの出典のどこに何が載っているか（区議会だよりは号の面と、結果の書き方の違いなど。サイトの議案のページの出典のバルーンと同じ。12/29 B49）
+            d["source_details"] = rows(c, """SELECT source_id, locator, note FROM fact_source WHERE target_table = 'decision' AND target_id = ?
+                                                AND (locator IS NOT NULL OR note IS NOT NULL) ORDER BY id""", [d["decision_id"]])
+            st = rows(c, """SELECT o.name AS faction, fs.org_id, fs.subject, fs.stance, fs.speaker_person_id, p.display_name AS speaker, fs.summary, fs.source_id, fs.id AS fs_id
                               FROM faction_stance fs JOIN org o ON o.id = fs.org_id LEFT JOIN person p ON p.id = fs.speaker_person_id
                              WHERE fs.decision_id = ? ORDER BY o.name""", [d["decision_id"]])
             if st:
-                d["faction_stances"] = st
+                d["faction_stances"] = stance_sources(c, st)
             d["member_votes"] = rows(c, """SELECT v.person_id, p.display_name, v.display_text, v.choice, v.basis, v.derived_from,
                                                   v.certainty, o.is_incumbent, v.source_id
                                              FROM v_person_vote v JOIN person p ON p.id = v.person_id JOIN v_person_overview o ON o.person_id = v.person_id
@@ -1903,7 +1920,8 @@ NOTE_ORG = ("会派は区議会の会派、政党は議員の党籍の記録で�
             "会派は名前を変えると別の org_id になり、前後の会派は lineage（改称・合流）で示します。名前は正式名（name）で、略称は short_name、"
             "出典ごとの書き方は aliases です。")
 NOTE_ORG_STANCE = ("stances は予算・決算特別委員会での会派の態度表明（会期・対象・賛否・読み上げた議員）で、summary は区議会の本会議の結果のページに載った"
-                   "態度表明の要旨（区議会の記載のまま。本サイトのデータのライセンスの対象外）です。")
+                   "態度表明の要旨（区議会の記載のまま。本サイトのデータのライセンスの対象外）です。summary_is_paraphrase が true のものは、"
+                   "区議会だより（summary_source_ids）の要旨の欄を「題：短い言い換え」にまとめた文です。")
 NOTE_ORG_OPPOSED = ("items は、この会派が会派として反対した議決（区議会の本会議の結果の会派別の賛否。令和8年第四回定例会は区議会だよりの表）の一覧（新しい順）です。"
                     "reasons は反対の理由の記録（会議録・会派の議員の公式サイトなど）で、記録の無い議決は空です。賛否の全体は get_bill_votes で参照できます。")
 
@@ -1990,9 +2008,10 @@ def get_orgs(
             m["roles"] = [{k: v for k, v in r.items() if k != "affiliation_id"} for r in roles if r["affiliation_id"] == m["affiliation_id"]]
             m.pop("affiliation_id")
         stances = rows(c, """SELECT fs.session_id, ss.name AS session, fs.subject, fs.stance, fs.decision_id, fs.speaker_person_id,
-                                    p.display_name AS speaker, fs.summary, fs.source_id
+                                    p.display_name AS speaker, fs.summary, fs.source_id, fs.id AS fs_id
                                FROM faction_stance fs LEFT JOIN session ss ON ss.id = fs.session_id LEFT JOIN person p ON p.id = fs.speaker_person_id
                               WHERE fs.org_id = ? ORDER BY ss.start_date, fs.id""", [oid])
+        stance_sources(c, stances)
         votes = {r["choice"]: r["n"] for r in rows(c, "SELECT choice, count(*) AS n FROM faction_vote WHERE org_id = ? GROUP BY choice ORDER BY n DESC", [oid])}
         total = c.execute("SELECT count(*) FROM v_faction_opposed WHERE org_id = ?", [oid]).fetchone()[0]
         items = rows(c, """SELECT fo.decision_id, fo.bill_id, fo.title, fo.result, d.decided_latest AS decided_on, d.decided_earliest AS decided_from, d.decided_text AS decided_words, fo.label_at_time, fo.source_id,
@@ -2008,6 +2027,8 @@ def get_orgs(
                     "faction_vote_counts": votes, "expense_reports": n_exp},
             "items": items, "paging": paging(limit, offset, len(items), total)}
     notes = [NOTE_ORG, NOTE_ORG_OPPOSED]
+    if org["kind"] == "会派" and org["name"] == "無所属":   # 前の任期の、会派に入っていない議員 1 人の書き方（12/29 B49）
+        notes.append("この「無所属」は会派ではなく、会派に入っていない議員 1 人の書き方です。区議会の会派構成のページと区議会だよりが会派と並べて載せているため、会派と同じ形で返しています。")
     if stances:
         notes.append(NOTE_ORG_STANCE)
     if n_exp:
@@ -2570,7 +2591,7 @@ ABOUT_SECTIONS: list[tuple[str, list[str]]] = [
         "推薦：2019年の選挙公報の候補者の欄の記載です。政党の発表ではありません。",
         "区長と区長選挙の候補者は、議員の一覧・人数には含めていません。"]),
     ("データの収集（収集元と主な内容）", [
-        "中央区議会ホームページ（会議録を含む）：議員名簿、会派、委員会、議決結果と会派別の賛否、請願の件名と審査結果、一般質問、区議会だより（号の一覧、令和8年第四回定例会の議案と会派別の賛否、会派の幹事長）、会議録（質問・答弁の原文、出欠、請願の紹介議員、区長の所信表明）、政務活動費の収支報告書",
+        "中央区議会ホームページ（会議録を含む）：議員名簿、会派、委員会、議決結果と会派別の賛否、請願の件名と審査結果、一般質問、区議会だより（号の一覧、議案の審議結果、予算・決算への会派の態度、会派の幹事長と正式名）、会議録（質問・答弁の原文、出欠、請願の紹介議員、区長の所信表明）、政務活動費の収支報告書",
         "中央区議会ホームページ（議員名簿）：議員の写真",
         "中央区選挙管理委員会（中央区ホームページ）：2027年の選挙の日程、選挙結果、選挙の記録、選挙公報（公約の原文）",
         "中央区ホームページ・中央区オープンデータ：人口・交通・施設・防災・財政の統計、施設の一覧、区長の就任あいさつ・交際費・海外出張、基本計画・予算（案）・行政評価",

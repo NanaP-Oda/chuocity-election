@@ -556,3 +556,6 @@ html.is-resizing, html.is-resizing * { cursor: col-resize !important; user-selec
 .media-table td a { overflow-wrap: anywhere; }
 @media (max-width: 640px) { .tbl--stack td a, .tbl--plain td a, .tip__body a { overflow-wrap: anywhere; } }
 .h2sp .section > h2 { margin-top: var(--sp-8); }
+/* 会派の変遷：期間の短い書き方。日付の幅のかっこは途中で折り返さない（12/29 B49） */
+.nw-pc { display: inline-block; }
+.role + .role { margin-top: 4px; }

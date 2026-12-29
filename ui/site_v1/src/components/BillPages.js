@@ -60,6 +60,14 @@ ${year ? Breadcrumb("中央区議会情報", ["議案の賛否", "gian/index.htm
 </main>`;
 }
 
+/** 議決の記録の出典のバルーン（どの資料のどこに何が載っているか。区議会だよりは号と面。12/29 B49） */
+const recordTip = (B, b) => Tip("出典", `<span class="tip__title">議決の記録の出典</span>` + join(b.source_ids.filter((id) => B.sources[id]), (id) => {
+  const s = B.sources[id], c = b.cites?.[id] ?? {};
+  const note = [c.locator, c.note].filter(Boolean).join("：");
+  const title = s.title.replace(/^(本会議の結果) r\d+_\w+-\d+$/, `$1（${b.session}）`);   // ページのファイル名の代わりに会期の名前
+  return `<span class="tip__row"><a class="src" href="${esc(s.archive_url || s.url)}" title="${esc(`${id}／取得 ${s.retrieved_on}`)}" target="_blank" rel="noopener">${esc(title)}</a>${note ? `<span class="cell-note">${esc(note)}</span>` : ""}</span>`;
+}), { wide: true });
+
 /** 議案1件のページ（gian/<D…>.html） */
 export function BillPage({ bill: b, bills: B, members }) {
   const S = (ids, o) => SourceLink(B.sources, ids, o);
@@ -73,7 +81,7 @@ export function BillPage({ bill: b, bills: B, members }) {
       ["議決の日", `${esc(ymd(b.date))}${b.date_estimated ? `<span class="tag">（推定）</span>` : ""}${b.meeting ? `<div class="cell-note">${esc(b.meeting)}</div>` : ""}`],
       ["結果", `<b>${esc(b.result)}</b>${b.unanimous ? "（全会一致）" : ""}${b.ballot && b.ballot !== "通常" ? `<div class="cell-note">${esc(b.ballot)}</div>` : ""}${b.yes_count != null ? `<div class="cell-note">賛成 ${n(b.yes_count)}・反対 ${n(b.no_count)}</div>` : ""}`],
       ...(b.summary ? [["要旨", esc(b.summary)]] : []),
-      ["議決の記録", `${esc(b.vote_text ?? "—")}${S(b.source_ids.slice(0, 3))}${UrlLink(b.minutes_url, "会議録")}`],
+      ["議決の記録", `${esc(b.vote_text ?? "—")}${recordTip(B, b)}${UrlLink(b.minutes_url, "会議録")}`],
     ],
   });
 
@@ -83,7 +91,7 @@ export function BillPage({ bill: b, bills: B, members }) {
     // 会派の賛否の注記（出典の書き方と当てた会派が違う時の判断など）はバルーンに
     rows: b.factions.map((f) => [`${esc(f.name)}${f.note ? Tip("注記", `<span class="tip__title">注記</span>${esc(f.note)}`, { wide: true }) : ""}`, f.choice === "反対" ? `<b>${esc(f.choice)}</b>` : esc(f.choice), S(f.source_ids)]),
     rowClass: (i) => (b.factions[i].choice === "反対" ? "is-mark" : ""),
-  }) : `<p class="small">${b.unanimous ? "全会一致のため、会派ごとの賛否の記録はありません。" : "会派ごとの賛否の記録はありません。"}</p>`;
+  }) : `<p class="small">${b.unanimous ? "全会一致のため、会派ごとの賛否は掲載していません。" : "会派ごとの賛否の記録はありません。"}</p>`;
 
   const persons = b.persons.length ? DataTable({
     mode: "plain", cls: "t-sm",
