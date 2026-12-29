@@ -27,7 +27,7 @@ export const petitionResult = (p) => ({
 export function PetitionList(data) {
   const P = data.petitions;
   if (!P) return "";
-  const counts = ["this", "prev", "earlier"].map((k) => {
+  const counts = (data.past ? ["prev", "earlier"] : ["this", "prev", "earlier"]).map((k) => {
     const c = P.counts[k];
     return `${esc(c.label)} ${c.count == null ? "—" : `${n(c.count)}件`}`;
   }).join("・");
@@ -52,5 +52,5 @@ export function PetitionList(data) {
       ];
     }),
   });
-  return `<p class="small">${counts}（${list}）</p>${table}`;
+  return `<p class="small">${counts}（${list}）${data.past ? "。請願は、平成23年5月以降に受理された分を掲載しています。" : ""}</p>${table}`;
 }

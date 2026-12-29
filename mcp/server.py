@@ -86,6 +86,8 @@ NOTE_SPEECH = ("会議録の発言は各発言者の著作物であり、著作�
 NOTE_VOTE = ("議案への賛否は区議会が会派単位でのみ公表しているため、議員個人の賛否は大半が導出値です。"
              "basis が「導出」の賛否は、会派の賛否・全会一致・会議録の出欠から算出した値であり、本人の記録ではありません。"
              "引用する際は「導出値」と明記してください。表示用の文は display_text です。")
+NOTE_PREV_TERM_VOTES = ("この議決は前の任期（2019年5月〜2023年4月）のものです。member_votes に賛否を掲載しているのは、当時の議員のうち、今の議員と、2027年の選挙の立候補予定者の わたなべ ひろとし（is_incumbent が false）だけで、"
+                        "当時の議員の全員ではありません。会派ごとの賛否は faction_votes を参照してください。")
 NOTE_PLEDGE = ("公約の原文（where の text）は、各候補者の著作物です。選挙公報等の記載を原文のまま掲載しています（要約・改変はしていません。"
                "抜粋の場合は is_excerpt が true です）。本サイトのデータのライセンスは及びません。原文の確認は where の出典（URL・文書内の番号・ページ）で行ってください。"
                "本人から削除の申し出があった項目は、原文を返さず出典のみを返します。"
@@ -350,7 +352,7 @@ INSTRUCTIONS = f"""「中央区長・区議会議員選挙Wiki」の MCP です�
 議会の外の活動（議員本人の発信から運営者の暫定の数え方で判定した件数と一覧）は get_member_activities（判定・年で絞り込み）。
 会議録は search_speeches（発言の一部と speech_id）→ get_speech（質問と答弁のセット）。公約は get_pledges（項目の原文と出典。原文は候補者の著作物。今の議員の2023年の公約には、本人が議会で取り上げた記録と、項目ごとの状態 review。達成の判定ではなく、記録の数で議員を比べない）。いま公開している政策（現職の議員と、現職でない立候補予定者。運営者が短く言い直した文）は get_pledges（kind="いま公開している政策"）。
 請願と紹介議員は get_member_petitions（議員を指定するとその議員が会議録で紹介議員として言及された請願と任期ごとの件数。指定しないと請願の一覧）。
-2027年の選挙の立候補予定者は get_candidates（政党が公式に発表した公認・推薦・支持と、現職の議員 27 人の状況〈政党の発表・本人の表明〉、政党ごとの発表の状況。立候補の届出ではない。「見つかっていない」は立候補しないという意味ではない）。現職でない立候補予定者の経歴・職業・Web・SNS は、その person_id で get_member。
+2027年の選挙の立候補予定者は get_candidates（政党が公式に発表した公認・推薦・支持と、現職の議員 27 人の状況〈政党の発表・本人の表明〉、政党ごとの発表の状況。立候補の届出ではない。「見つかっていない」は立候補しないという意味ではない）。現職でない立候補予定者の経歴・職業・Web・SNS は、その person_id で get_member（2019年5月より後に議員だった人は、その間の質問・賛否・出欠・政務活動費も、議員と同じ道具で参照できる）。
 中央区の統計は get_ward_stats（区・都・国の公式統計、出典と時点つき。分野は人口、暮らし、昼夜間人口（ページの見出しは「昼夜間人口・事業所」）、地価、交通、施設、安全・防災、財政、投票率。引数なしで分野の一覧、field を指定するとその分野の統計の一覧）。比べる際は時点と定義（区分 category・範囲 population_scope・単位 unit・出典の表）をそろえてください。
 施設・場所（学校・交番・避難場所・駅・駐輪場・投票所・地価の地点など）の一覧は get_ward_facilities（件数は一覧を数えた計算した値で、公式の施設数は get_ward_stats の統計）。
 区長は get_mayor（任期・約束とその後の記録〈区の自己評価は区の言葉で、運営者の評価ではない〉・区の計画の指標・所信表明・答弁と議案の数・交際費）、区長選挙の結果は get_mayor_elections。区長本人の答弁は search_speeches（speaker="区長"。検索語なしで一覧）、区長が出した議案は search_bills（submitter="区長"）。区長は search_members・get_member には含みません。
@@ -606,12 +608,13 @@ def get_member(person_id: Annotated[str, Field(max_length=10, description="議�
         # 未確認事項はサイトの議員のページと同じく全部（12/18 B18 で 20 件までの上限を外した）
         open_items = rows(c, "SELECT id, question, reason, opened_on FROM open_item WHERE person_id = ? AND status = '未解決' ORDER BY id", [pid])
         speech_summary = speech_counts(c, pid)
+        past = past_member_note(c, pid)
     body = {"member": {**ov[0], **person, "names": names, "terms": terms_, "seat_history": seat_hist, "candidacies": cands,
                        "candidacy_intents": intents, "election_2027": e2027, "affiliations": affs,
                        "career": career, "occupation_claims": occ, "committees": comms, "contacts": contacts,
                        "media_accounts": media, "external_ids": ext, "sanctions": sanctions,
                        "counts": counts, "speech_summary": speech_summary, "open_items": open_items}}
-    return respond(body, ["日付を幅でしか特定できないものは「最も早い日〜最も遅い日（元の表記）」で示します。終了日はその日を含みません（任期満了が 4/30 の場合は 5/1）。",
+    return respond(body, past + ["日付を幅でしか特定できないものは「最も早い日〜最も遅い日（元の表記）」で示します。終了日はその日を含みません（任期満了が 4/30 の場合は 5/1）。",
                           "birth は生年月日（幅でしか分からない時は幅）、birth_sources はその根拠・補足の出典と注です。",
                           "open_items は、公開情報で確認できなかった事項（未確認事項）です。不明な事項は推測で補っていません。",
                           NOTE_SPEECH_COUNT, NOTE_PROCEDURAL,
@@ -791,19 +794,34 @@ def term_start_of(c: sqlite3.Connection, pid: str) -> str | None:
     ts = rows(c, "SELECT start_earliest, is_ongoing FROM term WHERE person_id = ? ORDER BY start_earliest", [pid])
     if not ts:
         return None
-    cur = next((t for t in ts if t["is_ongoing"]), ts[-1])
-    return cur["start_earliest"]
+    cur = next((t for t in ts if t["is_ongoing"]), None)
+    if cur:
+        return cur["start_earliest"]
+    # 続いている任期の無い人（今の議員ではない人）は、区議会の今の任期の始まり。これより前がすべて「前の任期」になる（12/29 B45。前は最後の任期を今の任期と数えていた）
+    return c.execute("""SELECT max(t.start_earliest) FROM term t JOIN candidacy ca ON ca.id = t.candidacy_id JOIN election e ON e.id = ca.election_id
+                         WHERE t.is_ongoing AND e.office = '区議会議員'""").fetchone()[0]
+
+
+# 今の議員ではないが任期の記録がある人（2027年の立候補予定者のうち、2019年5月より後に議員だった人。12/29 B45）の答えに付ける注
+NOTE_PAST_MEMBER = ("この人は今の議員ではありません。質問・質疑・賛否・出欠の記録は、前の任期（2019年5月〜2023年4月）の分です。this_term が null なのは、今の任期に在職していないためです（0 件ではありません）。"
+                    "それより前の任期の質問・賛否は収集していません。")
+
+
+def past_member_note(c: sqlite3.Connection, pid: str) -> list[str]:
+    r = c.execute("SELECT count(*), max(is_ongoing) FROM term WHERE person_id = ?", [pid]).fetchone()
+    return [NOTE_PAST_MEMBER] if r[0] and not r[1] else []
 
 
 def speech_counts(c: sqlite3.Connection, pid: str) -> dict:
     """一般質問・委員会での質疑の件数（任期ごと）。サイトの議員のページと同じ数え方"""
     start = term_start_of(c, pid)
+    in_office = bool(c.execute("SELECT max(is_ongoing) FROM term WHERE person_id = ?", [pid]).fetchone()[0])
     allsp = rows(c, "SELECT s.kind, m.held_on FROM speech s JOIN meeting m ON m.id = s.meeting_id WHERE s.person_id = ?", [pid])
     sp = [s for s in allsp if s["kind"] not in EXCLUDED_KINDS]
 
     def count(items):
         this = sum(1 for s in items if start and s["held_on"] and s["held_on"] >= start)
-        return {"total": len(items), "this_term": this if start else None,
+        return {"total": len(items), "this_term": this if start and in_office else None,
                 "before_this_term": (len(items) - this) if start else None}
 
     gq = [s for s in sp if s["kind"] in GENERAL_KINDS]
@@ -835,6 +853,7 @@ def get_member_speeches(
     with _Query() as c:
         check_member(c, pid)
         summary = speech_counts(c, pid)
+        past = past_member_note(c, pid)
         start = summary["current_term_start"]
         where, args = ["s.person_id = ?", f"s.kind NOT IN ({EXCLUDED_SQL})"], [pid, *EXCLUDED_KINDS]
         gk = ",".join("?" * len(GENERAL_KINDS))
@@ -879,7 +898,7 @@ def get_member_speeches(
     return respond({"person_id": pid, "summary": summary,
                     "filter": {"kind": kind, "period": period, "date_from": d0, "date_to": d1},
                     "items": items, "paging": paging(limit, offset, len(items), total)},
-                   [NOTE_SPEECH_COUNT, NOTE_PROCEDURAL,
+                   past + [NOTE_SPEECH_COUNT, NOTE_PROCEDURAL,
                     "topics は一般質問・代表質問の項目（区議会の本会議の結果の「主な質問項目」、結果が未掲載の会期は質問事項の一覧の文言）、opening は会議録の最初の発言の冒頭です。全文は get_speech で確認してください。"
                     "minutes_status が「未掲載」のものは会議録がまだ無く、質問の日と項目だけを掲載しています（opening は空）。",
                     NOTE_SPEECH])
@@ -1059,6 +1078,7 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
                                  m.minutes_url, d.source_id
                             FROM decision d LEFT JOIN meeting m ON m.id = d.meeting_id
                            WHERE d.bill_id = ? ORDER BY d.decided_earliest, d.id""", [bid])
+        prev_term = any((d["decided_latest"] or "9999") < "2023-05-01" for d in decs)   # 前の任期の議決か（12/29 B45。span が日付の列を取り除く前に見る）
         for d in decs:
             d["decided"] = span(d, "decided")
             d["faction_votes"] = rows(c, """SELECT fv.id AS fv_id, fv.org_id, o.name AS faction, fv.label_at_time, fv.choice, fv.note, fv.source_id
@@ -1080,8 +1100,8 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
             if st:
                 d["faction_stances"] = st
             d["member_votes"] = rows(c, """SELECT v.person_id, p.display_name, v.display_text, v.choice, v.basis, v.derived_from,
-                                                  v.certainty, v.source_id
-                                             FROM v_person_vote v JOIN person p ON p.id = v.person_id
+                                                  v.certainty, o.is_incumbent, v.source_id
+                                             FROM v_person_vote v JOIN person p ON p.id = v.person_id JOIN v_person_overview o ON o.person_id = v.person_id
                                             WHERE v.decision_id = ? ORDER BY p.display_kana, v.person_id""", [d["decision_id"]])
         pet = rows(c, """SELECT p.id AS petition_id, p.petition_no, p.received_on, p.committee, p.introducer_status, p.unconfirmed_reason,
                                 p.source_id FROM petition p WHERE p.bill_id = ?""", [bid])
@@ -1099,6 +1119,8 @@ def get_bill_votes(bill_id: Annotated[str, Field(max_length=10, description="議
         notes.append("faction_votes の reasons は会派の反対の理由の記録（会議録・会派の議員の公式サイトなど）です。" + NOTE_X_NOTE)
     if any(d.get("faction_stances") for d in decs):
         notes.append(NOTE_ORG_STANCE)
+    if prev_term:
+        notes.append(NOTE_PREV_TERM_VOTES)
     return respond(body, notes)
 
 
@@ -1123,6 +1145,7 @@ def get_member_votes(
                            WHERE v.person_id = ?
                            ORDER BY d.decided_latest DESC, v.decision_id DESC""", [pid])
         attendance = honkaigi_attendance(c, pid)
+        past = past_member_note(c, pid)
     sel = [v for v in allv
            if (not ch or v["choice"] == ch)
            and (not divided_only or not v["is_unanimous"])
@@ -1132,7 +1155,7 @@ def get_member_votes(
         summary[v["display_text"]] = summary.get(v["display_text"], 0) + 1
     items = sel[offset:offset + limit]
     return respond({"person_id": pid, "honkaigi_attendance": attendance, "summary_by_display_text": summary, "items": items,
-                    "paging": paging(limit, offset, len(items), len(sel))}, [NOTE_VOTE, NOTE_HONKAIGI])
+                    "paging": paging(limit, offset, len(items), len(sel))}, past + [NOTE_VOTE, NOTE_HONKAIGI])
 
 
 @mcp.tool(annotations=READ_ONLY)
@@ -1403,7 +1426,7 @@ PETITION_TERM_ELECTIONS = {"今の任期": ("E2023",), "前の任期": ("E2019",
 
 
 def petition_served(c: sqlite3.Connection, pid: str) -> dict[str, bool]:
-    """任期の区分ごとに在職していたか（サイトと同じ。DB の任期〈term〉は 2019 年の選挙からの現職の分だけ。それより前は名簿の期数が DB の任期の数より多ければ在職）。
+    """任期の区分ごとに在職していたか（サイトと同じ。DB の任期〈term〉は 2019 年の選挙からの、現職と、議員だったことのある立候補予定者の分だけ。それより前は名簿の期数が DB の任期の数より多ければ在職）。
     term の行が無い人（現職でない人）もいるので、その区分の一般選挙（E2023・E2019・E2011／E2015）で当選していれば在職とみる（12/15 検証の直し）"""
     ts = rows(c, "SELECT start_earliest, end_earliest, end_latest FROM term WHERE person_id = ?", [pid])
     off = c.execute("SELECT official_term_count FROM v_term_count_check WHERE person_id = ?", [pid]).fetchone()
@@ -1513,7 +1536,7 @@ NOTE_CANDIDATE = ("items は、2027年の中央区長選挙・中央区議会議
                   "member_status は現職の議員 27 人の状況（議席番号順）で、announcements が政党の発表、statement が本人の表明（candidacy_intents と同じ）または探した結果です。"
                   "「見つかっていない」は、公開情報を探しても見つからなかったという意味で、立候補しないという意味ではありません。"
                   "mayor_statements は今の区長の区議会での答弁で、立候補する・しないの表明には数えません。"
-                  "現職でない立候補予定者の経歴・職業・Web・SNS は person_id で get_member、政策は get_pledges（kind=\"いま公開している政策\"）で参照できます（本人や政党が公開しているものだけ。量の違いは公開されている量の違い）。"
+                  "現職でない立候補予定者の経歴・職業・Web・SNS は person_id で get_member、政策は get_pledges（kind=\"いま公開している政策\"）で参照できます（本人や政党が公開しているものだけ。量の違いは公開されている量の違い）。2019年5月より後に議員だった人は、その間の記録も get_member・get_member_speeches・get_member_votes・get_expenses で参照できます。"
                   "年齢・職業・現新の別は発表の記載のとおりです（年齢の時点は age_basis）。"
                   "人の並びはよみの五十音順で、政党ごとの順位ではありません。特定の候補者への投票を勧める用途には使わないでください。")
 
@@ -1636,7 +1659,7 @@ NOTE_MAYOR = ("評価・判定は返しません。約束の followups は、会
               "就任あいさつ（区のページ、2023年4月27日）で区長が選挙中に約束したものとして挙げた分野です。"
               "約束の原文（text）は区長の著作物で、本サイトのデータのライセンスの対象外です。")
 NOTE_MAYOR_COUNTS = ("remarks_summary は会議録の質疑のうち区長本人が答弁したもの（話し手が区長の発言）の数で、副区長・部長などの答弁は数えていません"
-                     "（speeches は質疑の数、remarks は発言の数。2019年5月以降の会議録）。一覧は search_speeches（speaker=\"区長\"）で参照できます。"
+                     "（speeches は質疑の数、remarks は発言の数。2019年5月以降の会議録）。2023年4月までの分は、今の議員と、その期間に議員だった立候補予定者（1人）の質疑への答弁です。ほかの元の議員の質疑は収集していません。一覧は search_speeches（speaker=\"区長\"）で参照できます。"
                      "bills_summary は区長が出した議案の数（会期の年ごと）と、そのうち全会一致でなかった議決のある議案の数です。一覧は search_bills（submitter=\"区長\"）。")
 NOTE_MAYOR_EXPENSE = ("expenses は区長交際費の区の公表の集計の値（年度・項目ごとの件数と金額。年度の途中は period_text の月まで）です。"
                       "令和元年度は平成31年4月27日（今の区長の就任の日）からの値です。")
@@ -2034,7 +2057,7 @@ def get_committees(
 
 # ----------------------------------------------------------------- 会議と出欠・会期
 NOTE_MEETING = ("会議は、会議録を収集した本会議・委員会の会議です（2019年5月以降）。minutes_url は区議会の会議録です。"
-                "出欠（attendance）は会議録の出席者・欠席者の記載で、今の議員（区議会議員 27 人）について記録しています。"
+                "出欠（attendance）は会議録の出席者・欠席者の記載で、今の議員（区議会議員 27 人）と、前の任期（2019年5月〜2023年4月）に議員だった2027年の選挙の立候補予定者 1 人について記録しています。"
                 "議員個人の賛否の導出（全会一致の議決で出席を確認できた議員を賛成とする）に使っています。")
 
 
@@ -2138,7 +2161,7 @@ def get_meetings(
     if summary is not None:
         body["attendance_summary"] = summary
     body.update({"items": items, "paging": paging(limit, offset, len(items), total)})
-    notes = [NOTE_MEETING, "present・absent は会議録の出席者・欠席者の欄の今の議員の数、speeches は質疑の数（議事進行の定型の発言を除く）、decisions はその会議の議決の数です。"]
+    notes = [NOTE_MEETING, "present・absent は会議録の出席者・欠席者の欄の、出欠を記録している人（上の範囲。当時の議員の全員ではありません）の数、speeches は質疑の数（議事進行の定型の発言を除く）、decisions はその会議の議決の数です。"]
     if pid:
         notes.append("attendance_summary は絞り込んだ会議のうち、この議員の出席・欠席の数です。会議録に名前の記載がない会議（委員でない委員会など）は含みません。")
     return respond(body, notes)
@@ -2466,6 +2489,7 @@ ABOUT_SECTIONS: list[tuple[str, list[str]]] = [
         "政党が公式に発表した公認・推薦・支持と、本人がはっきり公表した表明を、分けて掲載しています。報道や第三者の予想は掲載の根拠としていません。",
         "「見つかっていない」は、公開情報を探しても政党の発表・本人の表明が見つからなかったという意味です。立候補しないという意味ではありません。",
         "現職でない立候補予定者のページには、本人や政党が公開している経歴・政策・Web・SNS と、過去の選挙公報の公約を、議員のページと同じ形で掲載しています。量の違いは、公開されている量の違いです。",
+        "現職でない立候補予定者のうち、2019年5月より後に区議会議員だった人は、その間の議案への賛否・質問・委員会・政務活動費などの記録を、議員のページの「前の任期」と同じ基準で掲載しています（2026年12月の時点で1人）。",
         "並びは、政党の発表のある人の表と政策の表がよみの五十音順、現職の議員の状況の表が議席番号順です。",
         "立候補の届出ではありません。届出は告示日に行われます。",
         "政党の機関紙（公明新聞など）に掲載された公認の発表も、政党の公式の発表として扱います。",
@@ -2493,7 +2517,7 @@ ABOUT_SECTIONS: list[tuple[str, list[str]]] = [
         "約束と区の事業・指標のつながりは、言葉と内容から本サイトが付けたものです。約束の文に事業の名前が無いものは推定です。",
         "「区の自己評価」は、中央区の行政評価の文書の言葉の引用です。区が自分の事業を評価したもので、本サイトの評価ではありません。事実の記録とは分けて表示しています。",
         "指標は、区の計画や行政評価に載っている基準・実績・目標の値を、時点と期限を添えて並べたものです。達成したかどうかの判定と差の計算はしていません。目標の期限が先のものもあります。",
-        "議会での答弁：会議録で話し手が区長の発言のある質疑を数えています。副区長・部長などの答弁は数えていません。対象は2019年5月以降の会議です。",
+        "議会での答弁：会議録で話し手が区長の発言のある質疑を数えています。副区長・部長などの答弁は数えていません。対象は2019年5月以降の会議です。2023年4月までの分は、今の議員と、その期間に議員だった立候補予定者（1人）の質疑への答弁です。ほかの元の議員の質疑は収集していません。",
         "区長が出した議案：会期の年ごとに数えています。全会一致でなかった議決が1つでもある議案を「全会一致でなかった」としています。",
         "区長交際費：区が公表している集計表の件数と金額です。令和元年度は2019年4月27日（就任の日）から、年度の途中の年は集計表の月までの値です。",
         "得票率：得票 ÷ 候補者の得票の合計 × 100 で計算した値です（小数第2位まで）。",

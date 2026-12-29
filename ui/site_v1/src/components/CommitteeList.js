@@ -3,7 +3,7 @@ import { SourceLink } from "./SourceLink.js";
 import { DerivedBadge } from "./DerivedBadge.js";
 import { DataTable } from "./DataTable.js";
 
-/** 委員会と役職（pub.committee_member）。今任期と前任期に分ける。委員長・副委員長は太字 */
+/** 委員会と役職（pub.committee_member）。今任期と前任期に分ける（今の議員でない人〈data.past〉は前任期だけ）。委員長・副委員長は太字 */
 export function CommitteeList(data) {
   const table = (items) => DataTable({
     columns: [{ label: "委員会" }, { label: "役職", cls: "nw" }, { label: "期間" }, { label: "出典", cls: "nw" }],
@@ -17,7 +17,7 @@ export function CommitteeList(data) {
   });
   const now = data.committees.filter((m) => m.this_term);
   const prev = data.committees.filter((m) => !m.this_term);
-  return `${table(now)}
+  return `${data.past ? "" : table(now)}
 <p class="cap">期間の終わりは、次の委員に交代した日です。「推定」は、日付の一部を委員の選任日や会期から推定したものです。</p>
 ${prev.length ? `<h4>前の任期（2019〜2023）</h4>${table(prev)}` : ""}`;
 }

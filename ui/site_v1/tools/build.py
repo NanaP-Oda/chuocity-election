@@ -418,7 +418,7 @@ def intents_of(db, S):
 MAYOR_TERM_NAMES = ["1期目", "2期目", "3期目", "4期目"]
 
 
-def build_kucho(db, members, bills):
+def build_kucho(db, members, bills, pages):
     """中央区長の 3 ページ（kucho/index.html・ninki.html・kako.html）の材料。
     今の区長の任期（1期目・2期目）・届出の党派・推薦（2019年の選挙公報の記載）・約束（site.v_pledge_text。議員の公約と同じ扱い）と
     その後の記録（pledge_followup。並べるだけで判定しない）・所信表明・区長本人の答弁（話し手が区長の発言のある質疑）・区長が出した議案・
@@ -524,7 +524,7 @@ def build_kucho(db, members, bills):
                   where exists (select 1 from pub.speech_remark r where r.speech_id = s.id and r.speaker_person_id = %s)
                   order by m.held_on desc, s.id desc""", (pid, pid))
     speeches = [{"id": s["id"], "date": iso(s["held_on"]), "meeting": s["meeting"], "kind": s["kind"],
-                 "asker": s["asker"], "asker_id": s["person_id"], "asker_page": s["person_id"] in cur,
+                 "asker": s["asker"], "asker_id": s["person_id"], "asker_page": f"giin/{s['person_id']}.html" if s["person_id"] in cur else pages.get(s["person_id"]),
                  "remarks": s["n"], "url": s["minutes_url"] or s["m_url"], "term": term_of(s["held_on"])} for s in sp]
 
     # 区長が出した議案（議案ごと。全会一致でなかった議決が 1 つでもあれば「全会一致でなかった」）
@@ -714,8 +714,8 @@ def main():
     dump(DIST / "data" / "candidates.json", candidates)
     for c in candidates["candidates"]:   # 現職でない立候補予定者のページ（12/28 B41）
         if (c["page"] or "").startswith("yotei/") and not a.only:
-            dump(DIST / "data" / "yotei" / f"{c['person_id']}.json", pj.profile(db, c["person_id"], as_of))
-    kucho = build_kucho(db, members, bills)
+            dump(DIST / "data" / "yotei" / f"{c['person_id']}.json", pj.profile(db, c["person_id"], as_of, DIST / "data" / "remarks"))
+    kucho = build_kucho(db, members, bills, {c["person_id"]: c["page"] for c in candidates["candidates"] if c["page"]})
     dump(DIST / "data" / "kucho.json", json.loads(json.dumps(kucho, default=num_or)))  # 数の列（Decimal）を JSON の数に
 
     # 検索の索引（ブラウザの中だけで引く）。会議録の発言の全文は重い（約1,800万字）ので入れない

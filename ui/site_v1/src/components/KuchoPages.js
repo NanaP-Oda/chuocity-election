@@ -189,7 +189,7 @@ export function KuchoNinkiPage({ kucho: D }) {
       { label: "区長の発言", cls: "r nw" }, { label: "会議録", cls: "nw" }],
     rows: D.speeches.map((s) => [
       esc(ymd(s.date)), esc(s.meeting), esc(s.kind),
-      s.asker ? (s.asker_page ? `<a href="${href(`giin/${s.asker_id}.html`)}">${esc(s.asker)}</a>` : esc(s.asker)) : muted,
+      s.asker ? (s.asker_page ? `<a href="${href(s.asker_page)}">${esc(s.asker)}</a>` : esc(s.asker)) : muted,
       `${n(s.remarks)}回`,
       s.url ? `<a class="src" href="${esc(s.url)}" target="_blank" rel="noopener">会議録</a>` : muted,
     ]),

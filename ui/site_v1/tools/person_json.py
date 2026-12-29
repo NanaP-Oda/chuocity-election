@@ -396,116 +396,8 @@ def source_rows(db, used):
     return out
 
 
-def profile(db, pid, as_of):
-    """現職でない立候補予定者のページ（yotei/<P…>.html。12/28 B41）。議員のページと同じ部品に渡す形"""
-    used = set()
-
-    def S(*ids):
-        out = [i for i in dict.fromkeys(ids) if i]
-        used.update(out)
-        return out
-
-    def at(b):
-        return as_of.year - b.year - ((as_of.month, as_of.day) < (b.month, b.day))
-
-    p = db.q("select * from pub.person where id=%s", (pid,))[0]
-    c = db.q("select * from pub.announced_candidate where person_id=%s and status='予定' order by id", (pid,))[0]
-    be, bl = p["birth_earliest"], p["birth_latest"]
-    birth = f"{be.year}年{be.month}月{be.day}日" if be and be == bl else re.sub(r"（.*）$", "", p["birth_text"] or "") or None
-    if birth and p["birth_estimated"]:
-        birth += "（推定）"
-    age = None if not (be and bl) else f"{at(be)}歳" if at(be) == at(bl) else f"{at(bl)}〜{at(be)}歳"
-    fs = [f["source_id"] for f in db.q("""select source_id from pub.fact_source where target_table='person' and target_id=%s
-                                          and target_column='birth' order by id""", (pid,))]
-    elections = {e["id"]: e for e in db.q("select * from pub.election")}
-    lic = {(l["schema_name"], l["table_name"], l["column_name"]): l["license_note"] for l in db.q("select * from pub.column_license")}
-    occ = db.q("select * from pub.occupation_claim where person_id=%s order by coalesce(stated_earliest, stated_latest), id", (pid,))
-    out = {
-        "meta": {"schema": "yotei_page/v1", "id": pid, "as_of": as_of.isoformat()},
-        "person": {"id": pid, "name": p["display_name"], "kana": p["display_kana"], "announced_name": c["announced_name"], "birth_text": birth, "age_text": age,
-                   "birth_source_ids": (S(*fs) or S(p["source_id"])) if birth else []},
-        "election2027": election2027_of(db, pid, S), "occupations": occupations_of(occ, S), "career": career_of(db, pid, S), "media": media_of(db, pid, S),
-        "elections": [{"id": x["election_id"], "name": elections[x["election_id"]]["name"], "vote_date": iso(elections[x["election_id"]]["vote_date"]),
-                       "party": x["filed_party"], "incumbency": x["incumbency"], "votes": num(x["votes"]), "rank": x["rank"], "result": x["result"], "source_ids": S(x["source_id"])}
-                      for x in db.q("select * from pub.candidacy where person_id=%s order by election_id desc", (pid,))],
-        "pledges": pledges_of(db, pid, elections, lic, S),
-    }
-    out["sources"] = source_rows(db, used)
-    return out
-
-
-def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
-    used = set()  # このページで使った出典
-
-    def S(*ids):
-        out = []
-        for i in ids:
-            if i and i not in out:
-                out.append(i)
-                used.add(i)
-        return out
-
-    # ---------------------------------------------------------------- 人
-    ov = db.q("select * from pub.v_person_overview where person_id=%s", (pid,))[0]
-    person = db.q("select * from pub.person where id=%s", (pid,))[0]
-    chk = db.q("select * from pub.v_term_count_check where person_id=%s", (pid,))[0]
-    fs_person = db.q("select * from pub.fact_source where target_table='person' and target_id=%s order by id", (pid,))
-    if as_of is None:  # 基準日は build.py が site.config.json の as_of から渡す（人ごとに別の日を使わない）
-        raise ValueError("as_of（基準日）が無い")
-    bd = person["birth_earliest"] if person["birth_earliest"] == person["birth_latest"] else None
-    def age_at(b):
-        return as_of.year - b.year - ((as_of.month, as_of.day) < (b.month, b.day))
-    age = age_at(bd) if bd else None
-    # 生年月日が「1981年」「1985年12月」のように幅でしか分からない時は、年齢も幅で出す（推測で1つに決めない）
-    age_range = None
-    if bd is None and person["birth_earliest"] and person["birth_latest"]:
-        lo, hi = age_at(person["birth_latest"]), age_at(person["birth_earliest"])
-        age_range = {"min": lo, "max": hi, "birth_text": person["birth_text"]}
-
-    # 生年月日の表示：日まで分かる → 「1982年5月22日」、幅 → birth_text（無ければ日付の幅から）、無い → None（画面で「未確認」）
-    def ja(d):
-        return f"{d.year}年{d.month}月{d.day}日"
-    be, bl = person["birth_earliest"], person["birth_latest"]
-    if bd:
-        birth_text = ja(bd)
-    elif person["birth_text"]:
-        birth_text = person["birth_text"]
-    elif be and bl:
-        birth_text = f"{ja(be)}〜{ja(bl)}"
-    elif be or bl:
-        birth_text = f"{ja(be)} 以降" if be else f"{ja(bl)} 以前"
-    else:
-        birth_text = None
-    if birth_text and person["birth_estimated"] and "推定" not in birth_text:
-        birth_text += "（推定）"
-    # 生年月日を、本人が書いた日付と年齢などから論理的に確定した時（12/20 B22。fact_source の birth・根拠 で注に「論理的に確定」）：
-    # その根拠を出典の先頭に、確定の事情（person.birth_text の括弧の中）を年齢のバルーンに出す。ほかの人の出典の並びは変えない
-    birth_fs = [f for f in fs_person if f["target_column"] == "birth"]
-    confirmed = [f["source_id"] for f in birth_fs if f["role"] == "根拠" and "論理的に確定" in (f["note"] or "")] if bd else []
-    birth_ids = ([*confirmed, person["source_id"], *[f["source_id"] for f in birth_fs]] if confirmed
-                 else [person["source_id"], *[f["source_id"] for f in birth_fs]])
-    m_basis = re.search(r"（([^（）]*確定[^（）]*)）$", person["birth_text"] or "") if confirmed else None
-    birth_basis = m_basis.group(1) if m_basis else None
-
-    terms = db.q("select * from pub.term where person_id=%s order by start_earliest", (pid,))
-    cur_term = next((t for t in terms if t["is_ongoing"]), terms[-1])
-    fs_term = db.q("select * from pub.fact_source where target_table='term' and target_id = any(%s) order by id",
-                   ([t["id"] for t in terms],))
-
-    # 議席の移り変わり：§14 #15（seat の表）が入るまでは、term の note の「8番（2019-05-28〜…）」を読む
-    seat_hist = []
-    for t in terms:
-        for m in re.finditer(r"(\d+)番（(\d{4}-\d\d-\d\d)〜([^）]*)）", t["note"] or ""):
-            seat_hist.append({"seat": int(m.group(1)), "from": m.group(2), "to": m.group(3) or None})
-    seat_src = S(*[f["source_id"] for f in fs_term if f["target_column"] == "seat_number"])
-
-    elections = {e["id"]: e for e in db.q("select * from pub.election")}
-    nxt = [e for e in elections.values() if e["status"] == "予定" and e["office"] == "区議会議員"]   # 同じ日の区長選（E2027K）は議員の次の選挙にしない（12/18 B15）
-    nxt = sorted(nxt, key=lambda e: e["vote_date"])[0] if nxt else None
-
-    cur_aff = db.q("select * from pub.v_current_affiliation where person_id=%s", (pid,))
-    cur_faction = next((a for a in cur_aff if a["org_kind"] == "会派"), None)
-
+def affiliations_of(db, pid):
+    """会派・党籍の所属と役職、その幅の根拠"""
     affs = db.q("""select a.*, o.name org_name, o.short_name, o.kind org_kind from pub.affiliation a
                    join pub.org o on o.id=a.org_id where a.person_id=%s
                    order by coalesce(a.start_earliest, a.start_latest)""", (pid,))
@@ -523,92 +415,11 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                      where fs.target_table='org_role' and fs.role='根拠' and fs.target_id = any(%s) order by fs.id""",
                   ([r["id"] for r in roles],)):
         fs_role[f["target_id"]].append(f["source_id"])
+    return affs, roles_by_aff, fs_aff, fs_role
 
-    cur_role = None
-    if cur_faction:
-        rs = [r for r in roles_by_aff[cur_faction["affiliation_id"]] if r["is_ongoing"]]
-        cur_role = rs[0] if rs else None
 
-    occ = db.q("""select * from pub.occupation_claim where person_id=%s
-                  order by coalesce(stated_earliest, stated_latest), id""", (pid,))
-    card_occ = next((o for o in occ if o["use_for_card"]), None)
-    cands = db.q("select * from pub.candidacy where person_id=%s order by election_id", (pid,))
-    last_c = cands[-1]
-
-    photo = db.q("select * from site.v_person_photo where person_id=%s", (pid,))
-
-    # 次の選挙への本人の表明（12/20 B21。pub.candidacy_intent。政党の発表・立候補の届出とは別）。撤回したものは出さない
-    intents = db.q("""select ci.*, e.office, e.vote_date from pub.candidacy_intent ci join pub.election e on e.id = ci.election_id
-                      where ci.person_id=%s and ci.status='表明' order by ci.stated_earliest, ci.id""", (pid,))
-    fs_intent = defaultdict(list)
-    for f in db.q("""select target_id, source_id, role, note from pub.fact_source
-                     where target_table='candidacy_intent' and target_id = any(%s) order by id""", ([i["id"] for i in intents],)):
-        fs_intent[f["target_id"]].append(f)
-
-    out = {
-        "meta": {
-            "schema": "person_page/v1",
-            "id": pid,
-            "as_of": as_of.isoformat(),
-            "generated_from": "DB chuo_kugikai（pub の表・ビュー、site.v_pledge_text・site.v_person_photo）",
-        },
-        "person": {
-            "id": pid,
-            "name": ov["display_name"],
-            "name_kana": ov["display_kana"],
-            "birth_date": iso(bd),
-            "birth_source_ids": S(*birth_ids),
-            "birth_basis": birth_basis,
-            "age": age,
-            "age_range": age_range,
-            "birth_text": birth_text,
-            "status": "現職" if ov["is_incumbent"] else ("元職" if ov["has_served"] else None),
-            "body": "中央区議会議員",
-            "term_count": {
-                "official": ov["official_term_count"], "as_of": iso(ov["official_term_count_as_of"]),
-                "counted": chk["times_elected_counted"], "check": chk["check_result"],
-                "source_ids": S(*[f["source_id"] for f in fs_person if f["target_column"] == "official_term_count"]) or S(person["source_id"]),
-            },
-            "seat": {"current": ov["seat_number"], "history": seat_hist, "source_ids": seat_src},
-            "term": {
-                "start": when_text(cur_term["start_earliest"], cur_term["start_latest"], cur_term["start_text"]),
-                "start_date": iso(cur_term["start_earliest"]),
-                "end_text": when_text(cur_term["end_earliest"], cur_term["end_latest"], cur_term["end_text"]),
-                "ongoing": cur_term["is_ongoing"],
-                "source_ids": S(cur_term["source_id"]),
-            },
-            "next_election": ({"id": nxt["id"], "notice_date": iso(nxt["notice_date"]), "vote_date": iso(nxt["vote_date"]),
-                               "status": nxt["status"], "source_ids": S(nxt["source_id"])} if nxt else None),
-            "intents": [{
-                "election": i["election_id"], "office": i["office"], "vote_date": iso(i["vote_date"]), "intent": i["intent"],
-                "stated_earliest": iso(i["stated_earliest"]), "stated_latest": iso(i["stated_latest"]), "stated_text": i["stated_text"],
-                "summary": i["summary"], "note": i["note"],
-                "source_ids": S(i["source_id"], *[f["source_id"] for f in fs_intent[i["id"]]]),
-            } for i in intents],
-            "faction": ({"name": cur_faction["org_name"], "short_name": cur_faction["org_short_name"],
-                         "role": cur_role["title"] if cur_role else None,
-                         "source_ids": S(cur_faction["source_id"], *(cur_role and [cur_role["source_id"]] or []))}
-                        if cur_faction else None),
-            "registered_party": {"label": last_c["filed_party"], "election": last_c["election_id"], "source_ids": S(last_c["source_id"])},
-            "card_occupation": ({"main": card_occ["main_short"], "side": card_occ["side_short"],
-                                 "where": card_occ["where_detail"], "source_ids": S(card_occ["source_id"])} if card_occ else None),
-            "photo": ({"url": photo[0]["photo_url"], "credit": photo[0]["credit"]} if photo else None),
-        },
-    }
-
-    # ---------------------------------------------------------------- 連絡先
-    out["contacts"] = [{
-        "kind": c["kind"], "value": c["value"], "published_by": c["published_by"], "as_of": iso(c["as_of"]),
-        "source_ids": S(c["source_id"]),
-    } for c in db.q("select * from pub.contact where person_id=%s order by id", (pid,))]
-
-    # ---------------------------------------------------------------- Web・SNS
-    out["media"] = media_of(db, pid, S)
-
-    # ---------------------------------------------------------------- 経歴
-    out["career"] = career_of(db, pid, S)
-
-    # ---------------------------------------------------------------- 会派・党籍
+def factions_of(affs, roles_by_aff, fs_aff, fs_role, S):
+    """会派の変遷"""
     def fs_for(aid):
         return [f for f in fs_aff if f["target_id"] == aid]
 
@@ -627,34 +438,13 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                        "source_ids": S(r["source_id"], *fs_role[r["id"]])} for r in roles_by_aff[a["id"]]],
             "source_ids": S(a["source_id"], *[f["source_id"] for f in fs_for(a["id"]) if f["role"] == "根拠"]),
         })
-    out["factions"] = factions
+    return factions
 
-    parties = []
-    for a in affs:
-        if a["org_kind"] != "政党":
-            continue
-        facts = []
-        for f in fs_for(a["id"]):
-            x = is_x_source(f)
-            facts.append({"role": f["role"], "text": None if x else f["note"], "x_post": x, "source_ids": S(f["source_id"])})
-        order = {"根拠": 0, "反証": 1, "補足": 2}
-        facts.sort(key=lambda f: order.get(f["role"], 9))
-        parties.append({
-            "name": a["org_name"], "basis": a["basis"], "certainty": a["certainty"],
-            "start": when_text(a["start_earliest"], a["start_latest"], a["start_text"]),
-            "status": next((c["status_text"] for c in cur_aff if c["affiliation_id"] == a["id"]), None),
-            # 終わった党籍は終わりの時期を出す（前は「現在：未確認」と出ていた。12/28 B40）
-            "end": when_text(a["end_earliest"], a["end_latest"], a["end_text"]) if a["is_ongoing"] is False else None,
-            "roles": [{"title": r["title"],
-                       "start": when_text(r["start_earliest"], r["start_latest"], r["start_text"]),
-                       "end": None if r["is_ongoing"] else when_text(r["end_earliest"], r["end_latest"], r["end_text"]),
-                       "source_ids": S(r["source_id"], *fs_role[r["id"]])} for r in roles_by_aff[a["id"]]],
-            "facts": facts, "source_ids": S(a["source_id"]),
-        })
-    out["parties"] = parties
 
-    out["occupations"] = occupations_of(occ, S)
-
+def council_records(db, pid, terms, cur_term, term_start, affs, remarks_dir, S):
+    """委員会・一般質問・質疑（原文のファイルも書く）・賛否・政務活動費。議員のページと、議員だったことのある立候補予定者のページ（12/29 B45）で使う。
+    cur_term は続いている任期（無ければ None）、term_start は区議会の今の任期の始まり（これより前が「前の任期」）"""
+    out = {}
     # ---------------------------------------------------------------- 委員会
     cms = db.q("""select cm.*, c.name, c.kind ckind, c.fiscal_year from pub.committee_member cm
                   join pub.committee c on c.id=cm.committee_id where cm.person_id=%s""", (pid,))
@@ -663,7 +453,6 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
                      where fs.target_table='committee_member' and fs.role='根拠' and fs.target_id = any(%s) order by fs.id""",
                   ([c["id"] for c in cms],)):
         fs_cm[f["target_id"]].append(f["source_id"])
-    term_start = cur_term["start_earliest"]
     # 前の任期（今の任期の前の4年。今は 2019-05-01〜2023-04-30）に区議会議員として在職したか。DB の任期（pub.term）から。
     # 在職していない人（2023年初当選など）は、前の任期の数を 0 ではなく None（画面は「—」）にする（運営者 12/11 21:52）
     prev_from = term_start.replace(year=term_start.year - 4)
@@ -896,6 +685,266 @@ def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
             "person_inferred": "消去法による推定" in (r["note"] or ""),
         } for r in reps],
     }
+    return out
+
+
+COUNCIL_TERM_START = date(2023, 5, 1)   # 区議会の今の任期の始まり（PETITION_TERMS の「今の任期」と同じ）
+
+
+def council_of(db, pid, remarks_dir, S):
+    """2019年5月より後に区議会議員だった立候補予定者の、議員だった時の記録（12/29 B45）。議員のページの「前の任期」と同じ材料・同じ数え方。
+    任期の行（pub.term。2019年の選挙から）の無い人は None。続いている任期は無いので、今の任期の数はどれも出さない"""
+    terms = db.q("""select t.* from pub.term t join pub.candidacy c on c.id = t.candidacy_id join pub.election e on e.id = c.election_id
+                    where t.person_id=%s and e.office = '区議会議員' order by t.start_earliest""", (pid,))
+    if not terms:
+        return None
+    if any(t["is_ongoing"] for t in terms):
+        raise RuntimeError(f"{pid} は今の議員（予定者のページの対象ではない）")
+    affs, roles_by_aff, fs_aff, fs_role = affiliations_of(db, pid)
+    first, last = terms[0]["start_earliest"], terms[-1]["end_latest"] - timedelta(days=1)
+    out = {"from": f"{first.year}年{first.month}月", "to": f"{last.year}年{last.month}月", "factions": factions_of(affs, roles_by_aff, fs_aff, fs_role, S)}
+    out.update(council_records(db, pid, terms, None, COUNCIL_TERM_START, affs, remarks_dir, S))
+    out["votes"]["unpublished_sessions"] = []   # 議決が未公開の会期は、今の任期の物だけ
+    if any(x["this_term"] for x in out["questions"]["items"] + out["committee_speeches"]["items"] + out["committees"]) or [a["term"] for a in out["votes"]["attendance"]] != ["prev"]:
+        raise RuntimeError(f"{pid}: 今の議員でない人に今の任期の記録がある")
+    out["petitions"] = petitions_of(db, pid, terms, S)
+    return out
+
+
+def profile(db, pid, as_of, remarks_dir):
+    """現職でない立候補予定者のページ（yotei/<P…>.html。12/28 B41）。議員のページと同じ部品に渡す形"""
+    used = set()
+
+    def S(*ids):
+        out = [i for i in dict.fromkeys(ids) if i]
+        used.update(out)
+        return out
+
+    def at(b):
+        return as_of.year - b.year - ((as_of.month, as_of.day) < (b.month, b.day))
+
+    p = db.q("select * from pub.person where id=%s", (pid,))[0]
+    c = db.q("select * from pub.announced_candidate where person_id=%s and status='予定' order by id", (pid,))[0]
+    be, bl = p["birth_earliest"], p["birth_latest"]
+    birth = f"{be.year}年{be.month}月{be.day}日" if be and be == bl else re.sub(r"（.*）$", "", p["birth_text"] or "") or None
+    if birth and p["birth_estimated"]:
+        birth += "（推定）"
+    age = None if not (be and bl) else f"{at(be)}歳" if at(be) == at(bl) else f"{at(bl)}〜{at(be)}歳"
+    fs = [f["source_id"] for f in db.q("""select source_id from pub.fact_source where target_table='person' and target_id=%s
+                                          and target_column='birth' order by id""", (pid,))]
+    elections = {e["id"]: e for e in db.q("select * from pub.election")}
+    lic = {(l["schema_name"], l["table_name"], l["column_name"]): l["license_note"] for l in db.q("select * from pub.column_license")}
+    occ = db.q("select * from pub.occupation_claim where person_id=%s order by coalesce(stated_earliest, stated_latest), id", (pid,))
+    out = {
+        "meta": {"schema": "yotei_page/v1", "id": pid, "as_of": as_of.isoformat()},
+        "person": {"id": pid, "name": p["display_name"], "kana": p["display_kana"], "announced_name": c["announced_name"], "birth_text": birth, "age_text": age,
+                   "birth_source_ids": (S(*fs) or S(p["source_id"])) if birth else []},
+        "election2027": election2027_of(db, pid, S), "occupations": occupations_of(occ, S), "career": career_of(db, pid, S), "media": media_of(db, pid, S),
+        "elections": [{"id": x["election_id"], "name": elections[x["election_id"]]["name"], "vote_date": iso(elections[x["election_id"]]["vote_date"]),
+                       "party": x["filed_party"], "incumbency": x["incumbency"], "votes": num(x["votes"]), "rank": x["rank"], "result": x["result"], "source_ids": S(x["source_id"])}
+                      for x in db.q("select * from pub.candidacy where person_id=%s order by election_id desc", (pid,))],
+        "pledges": pledges_of(db, pid, elections, lic, S),
+    }
+    council = council_of(db, pid, remarks_dir, S)
+    if council:   # 議員だったことの無い人には何も足さない
+        out["council"] = council
+    out["sources"] = source_rows(db, used)
+    return out
+
+
+def build(db: DB, pid: str, as_of: date | None, remarks_dir: Path):
+    used = set()  # このページで使った出典
+
+    def S(*ids):
+        out = []
+        for i in ids:
+            if i and i not in out:
+                out.append(i)
+                used.add(i)
+        return out
+
+    # ---------------------------------------------------------------- 人
+    ov = db.q("select * from pub.v_person_overview where person_id=%s", (pid,))[0]
+    person = db.q("select * from pub.person where id=%s", (pid,))[0]
+    chk = db.q("select * from pub.v_term_count_check where person_id=%s", (pid,))[0]
+    fs_person = db.q("select * from pub.fact_source where target_table='person' and target_id=%s order by id", (pid,))
+    if as_of is None:  # 基準日は build.py が site.config.json の as_of から渡す（人ごとに別の日を使わない）
+        raise ValueError("as_of（基準日）が無い")
+    bd = person["birth_earliest"] if person["birth_earliest"] == person["birth_latest"] else None
+    def age_at(b):
+        return as_of.year - b.year - ((as_of.month, as_of.day) < (b.month, b.day))
+    age = age_at(bd) if bd else None
+    # 生年月日が「1981年」「1985年12月」のように幅でしか分からない時は、年齢も幅で出す（推測で1つに決めない）
+    age_range = None
+    if bd is None and person["birth_earliest"] and person["birth_latest"]:
+        lo, hi = age_at(person["birth_latest"]), age_at(person["birth_earliest"])
+        age_range = {"min": lo, "max": hi, "birth_text": person["birth_text"]}
+
+    # 生年月日の表示：日まで分かる → 「1982年5月22日」、幅 → birth_text（無ければ日付の幅から）、無い → None（画面で「未確認」）
+    def ja(d):
+        return f"{d.year}年{d.month}月{d.day}日"
+    be, bl = person["birth_earliest"], person["birth_latest"]
+    if bd:
+        birth_text = ja(bd)
+    elif person["birth_text"]:
+        birth_text = person["birth_text"]
+    elif be and bl:
+        birth_text = f"{ja(be)}〜{ja(bl)}"
+    elif be or bl:
+        birth_text = f"{ja(be)} 以降" if be else f"{ja(bl)} 以前"
+    else:
+        birth_text = None
+    if birth_text and person["birth_estimated"] and "推定" not in birth_text:
+        birth_text += "（推定）"
+    # 生年月日を、本人が書いた日付と年齢などから論理的に確定した時（12/20 B22。fact_source の birth・根拠 で注に「論理的に確定」）：
+    # その根拠を出典の先頭に、確定の事情（person.birth_text の括弧の中）を年齢のバルーンに出す。ほかの人の出典の並びは変えない
+    birth_fs = [f for f in fs_person if f["target_column"] == "birth"]
+    confirmed = [f["source_id"] for f in birth_fs if f["role"] == "根拠" and "論理的に確定" in (f["note"] or "")] if bd else []
+    birth_ids = ([*confirmed, person["source_id"], *[f["source_id"] for f in birth_fs]] if confirmed
+                 else [person["source_id"], *[f["source_id"] for f in birth_fs]])
+    m_basis = re.search(r"（([^（）]*確定[^（）]*)）$", person["birth_text"] or "") if confirmed else None
+    birth_basis = m_basis.group(1) if m_basis else None
+
+    terms = db.q("select * from pub.term where person_id=%s order by start_earliest", (pid,))
+    cur_term = next((t for t in terms if t["is_ongoing"]), terms[-1])
+    fs_term = db.q("select * from pub.fact_source where target_table='term' and target_id = any(%s) order by id",
+                   ([t["id"] for t in terms],))
+
+    # 議席の移り変わり：§14 #15（seat の表）が入るまでは、term の note の「8番（2019-05-28〜…）」を読む
+    seat_hist = []
+    for t in terms:
+        for m in re.finditer(r"(\d+)番（(\d{4}-\d\d-\d\d)〜([^）]*)）", t["note"] or ""):
+            seat_hist.append({"seat": int(m.group(1)), "from": m.group(2), "to": m.group(3) or None})
+    seat_src = S(*[f["source_id"] for f in fs_term if f["target_column"] == "seat_number"])
+
+    elections = {e["id"]: e for e in db.q("select * from pub.election")}
+    nxt = [e for e in elections.values() if e["status"] == "予定" and e["office"] == "区議会議員"]   # 同じ日の区長選（E2027K）は議員の次の選挙にしない（12/18 B15）
+    nxt = sorted(nxt, key=lambda e: e["vote_date"])[0] if nxt else None
+
+    cur_aff = db.q("select * from pub.v_current_affiliation where person_id=%s", (pid,))
+    cur_faction = next((a for a in cur_aff if a["org_kind"] == "会派"), None)
+
+    affs, roles_by_aff, fs_aff, fs_role = affiliations_of(db, pid)
+
+    cur_role = None
+    if cur_faction:
+        rs = [r for r in roles_by_aff[cur_faction["affiliation_id"]] if r["is_ongoing"]]
+        cur_role = rs[0] if rs else None
+
+    occ = db.q("""select * from pub.occupation_claim where person_id=%s
+                  order by coalesce(stated_earliest, stated_latest), id""", (pid,))
+    card_occ = next((o for o in occ if o["use_for_card"]), None)
+    cands = db.q("select * from pub.candidacy where person_id=%s order by election_id", (pid,))
+    last_c = cands[-1]
+
+    photo = db.q("select * from site.v_person_photo where person_id=%s", (pid,))
+
+    # 次の選挙への本人の表明（12/20 B21。pub.candidacy_intent。政党の発表・立候補の届出とは別）。撤回したものは出さない
+    intents = db.q("""select ci.*, e.office, e.vote_date from pub.candidacy_intent ci join pub.election e on e.id = ci.election_id
+                      where ci.person_id=%s and ci.status='表明' order by ci.stated_earliest, ci.id""", (pid,))
+    fs_intent = defaultdict(list)
+    for f in db.q("""select target_id, source_id, role, note from pub.fact_source
+                     where target_table='candidacy_intent' and target_id = any(%s) order by id""", ([i["id"] for i in intents],)):
+        fs_intent[f["target_id"]].append(f)
+
+    out = {
+        "meta": {
+            "schema": "person_page/v1",
+            "id": pid,
+            "as_of": as_of.isoformat(),
+            "generated_from": "DB chuo_kugikai（pub の表・ビュー、site.v_pledge_text・site.v_person_photo）",
+        },
+        "person": {
+            "id": pid,
+            "name": ov["display_name"],
+            "name_kana": ov["display_kana"],
+            "birth_date": iso(bd),
+            "birth_source_ids": S(*birth_ids),
+            "birth_basis": birth_basis,
+            "age": age,
+            "age_range": age_range,
+            "birth_text": birth_text,
+            "status": "現職" if ov["is_incumbent"] else ("元職" if ov["has_served"] else None),
+            "body": "中央区議会議員",
+            "term_count": {
+                "official": ov["official_term_count"], "as_of": iso(ov["official_term_count_as_of"]),
+                "counted": chk["times_elected_counted"], "check": chk["check_result"],
+                "source_ids": S(*[f["source_id"] for f in fs_person if f["target_column"] == "official_term_count"]) or S(person["source_id"]),
+            },
+            "seat": {"current": ov["seat_number"], "history": seat_hist, "source_ids": seat_src},
+            "term": {
+                "start": when_text(cur_term["start_earliest"], cur_term["start_latest"], cur_term["start_text"]),
+                "start_date": iso(cur_term["start_earliest"]),
+                "end_text": when_text(cur_term["end_earliest"], cur_term["end_latest"], cur_term["end_text"]),
+                "ongoing": cur_term["is_ongoing"],
+                "source_ids": S(cur_term["source_id"]),
+            },
+            "next_election": ({"id": nxt["id"], "notice_date": iso(nxt["notice_date"]), "vote_date": iso(nxt["vote_date"]),
+                               "status": nxt["status"], "source_ids": S(nxt["source_id"])} if nxt else None),
+            "intents": [{
+                "election": i["election_id"], "office": i["office"], "vote_date": iso(i["vote_date"]), "intent": i["intent"],
+                "stated_earliest": iso(i["stated_earliest"]), "stated_latest": iso(i["stated_latest"]), "stated_text": i["stated_text"],
+                "summary": i["summary"], "note": i["note"],
+                "source_ids": S(i["source_id"], *[f["source_id"] for f in fs_intent[i["id"]]]),
+            } for i in intents],
+            "faction": ({"name": cur_faction["org_name"], "short_name": cur_faction["org_short_name"],
+                         "role": cur_role["title"] if cur_role else None,
+                         "source_ids": S(cur_faction["source_id"], *(cur_role and [cur_role["source_id"]] or []))}
+                        if cur_faction else None),
+            "registered_party": {"label": last_c["filed_party"], "election": last_c["election_id"], "source_ids": S(last_c["source_id"])},
+            "card_occupation": ({"main": card_occ["main_short"], "side": card_occ["side_short"],
+                                 "where": card_occ["where_detail"], "source_ids": S(card_occ["source_id"])} if card_occ else None),
+            "photo": ({"url": photo[0]["photo_url"], "credit": photo[0]["credit"]} if photo else None),
+        },
+    }
+
+    # ---------------------------------------------------------------- 連絡先
+    out["contacts"] = [{
+        "kind": c["kind"], "value": c["value"], "published_by": c["published_by"], "as_of": iso(c["as_of"]),
+        "source_ids": S(c["source_id"]),
+    } for c in db.q("select * from pub.contact where person_id=%s order by id", (pid,))]
+
+    # ---------------------------------------------------------------- Web・SNS
+    out["media"] = media_of(db, pid, S)
+
+    # ---------------------------------------------------------------- 経歴
+    out["career"] = career_of(db, pid, S)
+
+    # ---------------------------------------------------------------- 会派・党籍
+    def fs_for(aid):
+        return [f for f in fs_aff if f["target_id"] == aid]
+
+    out["factions"] = factions_of(affs, roles_by_aff, fs_aff, fs_role, S)
+
+    parties = []
+    for a in affs:
+        if a["org_kind"] != "政党":
+            continue
+        facts = []
+        for f in fs_for(a["id"]):
+            x = is_x_source(f)
+            facts.append({"role": f["role"], "text": None if x else f["note"], "x_post": x, "source_ids": S(f["source_id"])})
+        order = {"根拠": 0, "反証": 1, "補足": 2}
+        facts.sort(key=lambda f: order.get(f["role"], 9))
+        parties.append({
+            "name": a["org_name"], "basis": a["basis"], "certainty": a["certainty"],
+            "start": when_text(a["start_earliest"], a["start_latest"], a["start_text"]),
+            "status": next((c["status_text"] for c in cur_aff if c["affiliation_id"] == a["id"]), None),
+            # 終わった党籍は終わりの時期を出す（前は「現在：未確認」と出ていた。12/28 B40）
+            "end": when_text(a["end_earliest"], a["end_latest"], a["end_text"]) if a["is_ongoing"] is False else None,
+            "roles": [{"title": r["title"],
+                       "start": when_text(r["start_earliest"], r["start_latest"], r["start_text"]),
+                       "end": None if r["is_ongoing"] else when_text(r["end_earliest"], r["end_latest"], r["end_text"]),
+                       "source_ids": S(r["source_id"], *fs_role[r["id"]])} for r in roles_by_aff[a["id"]]],
+            "facts": facts, "source_ids": S(a["source_id"]),
+        })
+    out["parties"] = parties
+
+    out["occupations"] = occupations_of(occ, S)
+
+    # ---------------------------------------------------------------- 委員会・質問・質疑・賛否・政務活動費（予定者のページと同じ組み立て）
+    term_start = cur_term["start_earliest"]
+    out.update(council_records(db, pid, terms, cur_term, term_start, affs, remarks_dir, S))
 
     # ---------------------------------------------------------------- 処分
     sanc = []
