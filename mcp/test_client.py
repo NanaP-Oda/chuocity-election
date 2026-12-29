@@ -474,7 +474,7 @@ EXPECT = {
     # 参考（公務）は 12/16 B8 の 5 件（副議長の時の 1 と、議長の在任中の委員会の視察など 4。議長として行った公務ではない）、
     # 数える 2026 には議長の公務 4 件（理由に「議長として」）。数え方は第5版（RV0007。12/16 R49K で第3版、12/18 B12 で第4版、12/18 B13 で第5版に版を改めた）
     ("get_member_activities", "P0027"): lambda b: (
-        b["summary"]["total_counted"] == 659 and all(i["verdict"] == b["filter"]["verdict"] for i in b["items"])
+        b["summary"]["total_counted"] == 661 and all(i["verdict"] == b["filter"]["verdict"] for i in b["items"])
         # 12/18 B14：X の範囲に 2023-10-26 より前の 未確認 が残る → 12/18 B16 で今の任期を読み終えて、どれも 確認済み
         and {c["completeness"] for c in b["collections"] if c["platform"] == "x"} == {"確認済み"}
         and b["summary"]["rubric"]["id"] == RUBRIC_ID and b["summary"]["rubric"]["label"] == RUBRIC_LABEL
@@ -493,7 +493,7 @@ EXPECT = {
                  and (b["paging"]["offset"] != 100 or (len(b["items"]) == 39 and sum(map(P0027_B16, b["items"])) >= 20))))
         and (b["filter"]["verdict"] != "数える" or b["filter"].get("year") != 2026
              or {i["activity_id"] for i in b["items"] if "議長として" in (i["reason"] or "")}
-             == {"AC006391", "AC006394", "AC006406", "AC006422", "AC008135", "AC008163"})   # 12/21 B23：特別区議会議長会（2026-12-18）、12/27 B36：同（2026-12-25）
+             == {"AC006391", "AC006394", "AC006406", "AC006422", "AC008135", "AC008163", "AC008251"})   # 12/21 B23：特別区議会議長会（2026-12-18）、12/27 B36：同（2026-12-25）、12/29 B46：区長らとの座談会（2026-12-28）
         # 12/17 B10：2025 年の数える 96 件の 51 件目から。新しい 20（AC007326〜AC007369 の数える）が入り、議長の公務は無い
         # 12/17 B11：2025 年は 101 件。51〜100 件目に B10 の 20 と B11 の 4、101 件目（offset 100）は B11 の AC007422（2025-02-15）だけ
         # 12/18 B12：2025 年は 105 件（第4版で 4 を数えるに：AC007360 2025-04-19・AC007424 02-20・AC007423 02-15・AC007421 02-14）。
@@ -515,7 +515,7 @@ EXPECT = {
              or (b["paging"]["total"] == 187   # 12/28 B39：第8版で 187 件
                  and all("AC007466" <= i["activity_id"] <= "AC007769" for i in b["items"])
                  and len(b["items"]) == {0: 50, 150: 37}[b["paging"]["offset"]]))),
-    ("get_member", "P0027"): lambda b: b["member"]["counts"]["activities_counted"] == 659,
+    ("get_member", "P0027"): lambda b: b["member"]["counts"]["activities_counted"] == 661,
     # 12/18 B16：元の議員 P0007（2025-06-13 まで区議会議員）。数えた活動 100・判定 197、X は 2024-10-14〜 が確認済み・それより前は未確認、
     # 活動の日は在任の終わりまで。2025 年の数える 77
     # 12/18 B17：第6版で 5 を数えないに（家族の学校の行事・家族の部の会・家族のチームの大会・家族と訪れた区外の催し）。数えた活動 95、2025 年の数える 73
@@ -699,7 +699,7 @@ EXPECT = {
                                            and sum(1 for x in b["elections"][0]["candidates_list"] if x["result"] == "当選") == 30),
     ("get_media_stats", "P0002"): lambda b: b["paging"]["total"] == 308 and len(b["accounts"]) == 9,
     ("get_rules", None): lambda b: len(b["topics"]) == 7,
-    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 6156
+    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 6158
                                           and "- 来訪・面会など：" in json.dumps(b, ensure_ascii=False) and "本人が参加・出席したとの記載がなくても数えます" in json.dumps(b, ensure_ascii=False))
                                          if b["rubric"]["is_current"] else
                                          ((b["rubric"]["id"], b["rubric"]["verdict_counts"]["数える"]) in {("RV0007", 5220), ("RV0008", 5243), ("RV0009", 5936)})),

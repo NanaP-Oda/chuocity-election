@@ -23,6 +23,7 @@ import { ExpenseTable } from "./ExpenseTable.js";
  * 本人・政党が公開している物だけを載せる。写真は載せない。data は tools/person_json.py の profile()。
  * 2019年5月より後に区議会議員だった人（data.council がある人）だけ、議員だった時の記録を、議員のページの「前の任期」と同じ部品で載せる（12/29 B45）。
  * 議員だったことの無い人には何も出さない（「記録なし」の節を作らない）。
+ * 並びは全員同じ：政策 → 選挙公約 → 経歴 → これまでの選挙 → 議員だった時の記録 → 本人の Web・SNS（12/29 B46。長い議会の記録の下に政策・公約が隠れないように）。
  */
 function CouncilRecords(data) {
   const c = data.council;
@@ -68,12 +69,12 @@ ${Breadcrumb(["立候補予定者", "senkyo2027.html"], p.name)}
   ${facts}
   <h2 id="policy">いま公開している政策</h2>
   ${PolicyList(data)}
+  ${data.pledges.elections.length ? `<h2 id="pledge">選挙公約</h2>\n  ${PledgeList(data)}` : ""}
   <h2 id="career">経歴</h2>
   ${data.career.length ? CareerTable(data) : `<p>公開されている経歴は見つかっていません。</p>`}
   ${elections}${CouncilRecords(data)}
   <h2 id="media">本人の Web・SNS</h2>
   ${data.media.length ? MediaLinks(data) : `<p>本人の Web・SNS は見つかっていません。</p>`}
-  ${data.pledges.elections.length ? `<h2 id="pledge">選挙公約</h2>\n  ${PledgeList(data)}` : ""}
   <p><a href="${href("senkyo2027.html")}">立候補予定者の一覧へ</a></p>
 </section>
 </main>`;
