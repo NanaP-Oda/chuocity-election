@@ -272,6 +272,11 @@ CALLS = [
     ("get_meetings", {"person_id": "P0001", "limit": 3}),
     ("get_meetings", {"committee_id": "CM0001", "date_from": "2025-01-01", "limit": 3}),
     ("get_sessions", {}),
+    # 12/30 B50：前任期の会派の所属の幅を、区議会だよりの議員の一覧で狭めた（賛成（会派は不確定）の 88 が確定に。賛否の値は同じ）
+    ("get_bill_votes", {"bill_id": "B000086"}),
+    ("get_bill_votes", {"bill_id": "B000396"}),
+    ("get_bill_votes", {"bill_id": "B000184"}),
+    ("get_member", {"person_id": "P0028"}),
     # 12/29 B49：区議会だよりの第2段（無所属の賛否・改革の会・出典の号の面・会派の態度の要旨・会派の役職の幅）
     ("get_bill_votes", {"bill_id": "B000091"}),
     ("get_bill_votes", {"bill_id": "B000794"}),
@@ -570,10 +575,10 @@ EXPECT = {
                                                    and all(c["completeness"] == "確認済み" for c in b["collections"] if c["platform"] in ("note", "web"))),
     ("get_member", "P0012"): lambda b: b["member"]["counts"]["activities_counted"] == 220,
     ("get_member", "P0002"): lambda b: b["member"]["counts"]["activities_counted"] == 157,
-    ("get_member_activities", "P0005"): lambda b: (b["summary"]["total_counted"] == 288
+    ("get_member_activities", "P0005"): lambda b: (b["summary"]["total_counted"] == 289
                                                    and "AC001479" in {i["activity_id"] for i in b["items"]}),
     ("get_member_activities", "P0002"): lambda b: b["summary"]["total_counted"] == 157,
-    ("get_member_activities", "P0003"): lambda b: (b["summary"]["total_counted"] == 1169 and b33(b)
+    ("get_member_activities", "P0003"): lambda b: (b["summary"]["total_counted"] == 1171 and b33(b)
                                                    # 12/25 B34：要約は参加の様子が分かる報告を先に選ぶ（説明会の紹介だけの報告ではなく、伺ったとの報告）
                                                    and (b["filter"].get("year") != 2025
                                                         or "説明会に伺った" in next(i["summary"] for i in b["items"] if i["activity_id"] == "AC001378"))
@@ -716,6 +721,14 @@ EXPECT = {
     ("search_bills", "指定管理者"): lambda b: ([(i["title"], i["decided_on"]) for i in b["items"] if i["session"] == "令和8年第四回定例会"]
                                             == [("指定管理者の指定について（区立図書館）", "2026-12-02"), ("指定管理者の指定について（区立敬老館）", None), ("指定管理者の指定について（区立日本橋公会堂）", "2026-12-02")]
                                             and next(i for i in b["items"] if "敬老館" in i["title"])["decided_text"] == "2026年11月27日か12月2日の本会議"),
+    # 12/30 B50
+    ("get_bill_votes", "B000086"): lambda b: not any("不確定" in v["display_text"] for v in b["decisions"][0]["member_votes"]),
+    ("get_bill_votes", "B000396"): lambda b: ({v["person_id"]: v["display_text"] for v in b["decisions"][0]["member_votes"] if v["person_id"] in ("P0013", "P0028")} == {"P0013": "賛成", "P0028": "賛成"}
+                                              and not any("不確定" in v["display_text"] for v in b["decisions"][0]["member_votes"])),
+    ("get_bill_votes", "B000184"): lambda b: [v["person_id"] for v in b["decisions"][0]["member_votes"] if v["display_text"].startswith("不明")] == ["P0005"],      # 一覧では決まらないので残した
+    ("get_member", "P0028"): lambda b: ([(a["org_name"], "2021年10月16日〜2021年11月11日の間" in a["start"], "2021年10月16日〜2021年11月11日の間" in (a["end"] or "")) for a in b["member"]["affiliations"]
+                                         if a["org_name"] in ("中央区議会区民の風", "中央区議会自由民主党議員団・新青会")] in ([("中央区議会区民の風", False, True), ("中央区議会自由民主党議員団・新青会", True, False)],
+                                                                                                                 [("中央区議会自由民主党議員団・新青会", True, False), ("中央区議会区民の風", False, True)])),
     # 12/29 B49
     ("get_bill_votes", "B000091"): lambda b: ([(f["faction"], f["choice"]) for f in b["decisions"][0]["faction_votes"] if f["org_id"] == "O0049"] == [("無所属", "賛成")]
                                               and [v["display_text"] for v in b["decisions"][0]["member_votes"] if v["person_id"] == "P0004"] == ["賛成"]
@@ -754,7 +767,7 @@ EXPECT = {
                                            and sum(1 for x in b["elections"][0]["candidates_list"] if x["result"] == "当選") == 30),
     ("get_media_stats", "P0002"): lambda b: b["paging"]["total"] == 308 and len(b["accounts"]) == 9,
     ("get_rules", None): lambda b: len(b["topics"]) == 7,
-    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 6158
+    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 6161
                                           and "- 来訪・面会など：" in json.dumps(b, ensure_ascii=False) and "本人が参加・出席したとの記載がなくても数えます" in json.dumps(b, ensure_ascii=False))
                                          if b["rubric"]["is_current"] else
                                          ((b["rubric"]["id"], b["rubric"]["verdict_counts"]["数える"]) in {("RV0007", 5220), ("RV0008", 5243), ("RV0009", 5936)})),
@@ -762,7 +775,7 @@ EXPECT = {
                                              and "活動の日付・種類・要約と、投稿へのリンクを掲載します" in json.dumps(b["sections"], ensure_ascii=False)),
     ("get_rules", "出典を確認できた範囲"): lambda b: b["paging"]["total"] == 27 and len(b["items"]) == 27,
     ("get_rules", "分類のタグ"): lambda b: b["paging"]["total"] == 114,
-    ("get_rules", "訂正"): lambda b: b["paging"]["total"] == 8,
+    ("get_rules", "訂正"): lambda b: b["paging"]["total"] == 9,
     ("get_member", "P0001"): lambda b: (len(b["member"]["sanctions"]) == 1 and b["member"]["counts"]["meetings_attended"] == 396
                                         and b["member"]["counts"]["meetings_absent"] == 5 and len(b["member"]["open_items"]) == 17
                                         and any(a.get("facts") for a in b["member"]["affiliations"])
@@ -860,7 +873,7 @@ TABLE_PROBES = {
     "announced_candidate": ("get_candidates", {}, lambda b: b["counts"]["candidates"] >= 1),
     "announced_endorsement": ("get_candidates", {}, lambda b: _any(b["items"], lambda i: i["endorsements"])),
     "party_announcement": ("get_candidates", {}, lambda b: len(b["parties"]) >= 1),
-    "activity": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: b["paging"]["total"] == 1169),
+    "activity": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: b["paging"]["total"] == 1171),
     "activity_judgment": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: b["items"][0]["verdict"] == "数える"),
     "activity_participant": ("get_member_activities", {"person_id": "P0003", "limit": 1}, lambda b: bool(b["items"][0].get("role"))),
     "activity_report": ("get_member_activities", {"person_id": "P0003", "verdict": "すべて", "limit": 50},
