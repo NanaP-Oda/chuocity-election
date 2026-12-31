@@ -559,3 +559,5 @@ html.is-resizing, html.is-resizing * { cursor: col-resize !important; user-selec
 /* 会派の変遷：期間の短い書き方。日付の幅のかっこは途中で折り返さない（12/29 B49） */
 .nw-pc { display: inline-block; }
 .role + .role { margin-top: 4px; }
+/* 議案のページの現職議員ごとの賛否：「（会派は不確定）」などの注は、スマホでは折り返す（表が画面の幅を超えないように。12/31 B52） */
+@media (max-width: 640px) { td:has(.vnote) { white-space: normal; } .vnote { display: inline-block; } }

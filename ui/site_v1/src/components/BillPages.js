@@ -68,6 +68,9 @@ const recordTip = (B, b) => Tip("出典", `<span class="tip__title">議決の記
   return `<span class="tip__row"><a class="src" href="${esc(s.archive_url || s.url)}" title="${esc(`${id}／取得 ${s.retrieved_on}`)}" target="_blank" rel="noopener">${esc(title)}</a>${note ? `<span class="cell-note">${esc(note)}</span>` : ""}</span>`;
 }), { wide: true });
 
+/** 賛否の文字。後ろの「（…）」（会派は不確定 など）は、スマホでだけ折り返す（components.css の .vnote。12/31 B52） */
+const voteText = (t) => { const i = t.indexOf("（"); return i > 0 ? `<span class="nw">${esc(t.slice(0, i))}</span><span class="vnote">${esc(t.slice(i))}</span>` : esc(t); };
+
 /** 議案1件のページ（gian/<D…>.html） */
 export function BillPage({ bill: b, bills: B, members }) {
   const S = (ids, o) => SourceLink(B.sources, ids, o);
@@ -99,7 +102,7 @@ export function BillPage({ bill: b, bills: B, members }) {
     rows: b.persons.map((p) => [
       esc(mem[p.id]?.seat ?? "—"),
       `<a href="${href(`giin/${p.id}.html`)}">${esc(mem[p.id]?.name ?? p.id)}</a>`,
-      p.display_text.startsWith("反対") ? `<b>${esc(p.display_text)}</b>` : esc(p.display_text),
+      p.display_text.startsWith("反対") ? `<b>${voteText(p.display_text)}</b>` : voteText(p.display_text),
       p.basis === "導出" ? `導出値<span class="muted">（${esc(p.derived_from ?? "")}から）</span>` : esc(p.basis),
     ]),
     rowClass: (i) => (b.persons[i].display_text.startsWith("反対") ? "is-mark" : ""),
