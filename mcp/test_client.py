@@ -557,7 +557,7 @@ EXPECT = {
                  and all("AC007466" <= i["activity_id"] <= "AC007769" or i["activity_id"] == "AC008643" for i in b["items"])
                  and len(b["items"]) == {0: 50, 150: 38}[b["paging"]["offset"]]))),
     ("get_member", "P0027"): lambda b: b["member"]["counts"]["activities_counted"] == 710,
-    ("get_member_activities", "P0009"): lambda b: (b["summary"]["total_counted"] == 71 and years_ok(b) and b["summary"]["years"][-1] == 2027
+    ("get_member_activities", "P0009"): lambda b: (b["summary"]["total_counted"] == 72 and years_ok(b) and b["summary"]["years"][-1] == 2027
                                                    and [(i["activity_id"], i["date"], i["verdict"]) for i in b["items"]] == [(x, "2027-01-01", "数える") for x in ("AC008906", "AC008898", "AC008885")]),
     # 12/18 B16：元の議員 P0007（2025-06-13 まで区議会議員）。数えた活動 100・判定 197、X は 2024-10-14〜 が確認済み・それより前は未確認、
     # 活動の日は在任の終わりまで。2025 年の数える 77
@@ -788,7 +788,7 @@ EXPECT = {
                                            and sum(1 for x in b["elections"][0]["candidates_list"] if x["result"] == "当選") == 30),
     ("get_media_stats", "P0002"): lambda b: b["paging"]["total"] == 308 and len(b["accounts"]) == 9,
     ("get_rules", None): lambda b: len(b["topics"]) == 7,
-    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 6686
+    ("get_rules", "活動の数え方"): lambda b: ((b["rubric"]["id"] == RUBRIC_ID and b["rubric"]["verdict_counts"]["数える"] == 6687
                                           and "- 来訪・面会など：" in json.dumps(b, ensure_ascii=False) and "本人が参加・出席したとの記載がなくても数えます" in json.dumps(b, ensure_ascii=False))
                                          if b["rubric"]["is_current"] else
                                          ((b["rubric"]["id"], b["rubric"]["verdict_counts"]["数える"]) in {("RV0007", 5220), ("RV0008", 5243), ("RV0009", 5936)})),

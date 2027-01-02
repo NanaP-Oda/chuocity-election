@@ -10736,6 +10736,7 @@ priv.report_body,AR012570,文章,body,X などの投稿の本文（ほかの人�
 priv.report_body,AR012571,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0005,,activity_report,S014472,https://x.com/kosakakazuki/status/2138937195742593449,,
 priv.report_body,AR012572,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0009,,activity_report,S014476,https://x.com/tanaka_kotaro/status/2138888836277223662,,
 priv.report_body,AR012573,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0025,,activity_report,S014488,https://x.com/uriumasataka/status/2139112529335087237,,
+priv.report_body,AR012574,文章,body,X などの投稿の本文（ほかの人のアカウント名が入ることがある）,P0009,,activity_report,S007679,https://x.com/tanaka_kotaro/status/2006610970500805068,,
 site.person_photo,P0001,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0001,,person,,,,
 site.person_photo,P0002,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0002,,person,,,,
 site.person_photo,P0003,写真,photo_url;credit,写真（OSS 再配布の許諾が無い。サイトの人のページで見られる）,P0003,,person,,,,
